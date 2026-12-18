@@ -55,6 +55,7 @@ class Cache implements CacheInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function get(string $key, mixed $default = null): mixed
     {
         if (!$this->config->cacheUse) {
