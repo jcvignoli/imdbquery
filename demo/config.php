@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'cacheStore' => $cacheStore,
         'language' => $language,
         'apiUrl' => $apiUrl,
-        'logger' => $logger,
+        'logger' => $logger
     ];
 
     $filePath = getDemoConfigFile();
@@ -41,6 +41,7 @@ $cacheStoreVal = isset($currentData['cacheStore']) ? (bool)$currentData['cacheSt
 $languageVal = $currentData['language'] ?? 'en-US';
 $apiUrlVal = $currentData['apiUrl'] ?? 'https://api.graphql.imdb.com/';
 $loggerVal = $currentData['logger'] ?? 'null';
+$useLocalization = $currentData['useLocalization'] ?? 'null';
 
 ?>
 <!DOCTYPE html>

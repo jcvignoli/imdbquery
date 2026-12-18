@@ -92,6 +92,9 @@ function getDemoConfig(): \Imdb\Config
     if (!empty($data['apiUrl'])) {
         $config->apiUrl = (string)$data['apiUrl'];
     }
+    if (!empty($data['useLocalization'])) {
+        $config->useLocalization = (string)$data['useLocalization'];
+    }
 
     return $config;
 }

@@ -33,6 +33,8 @@ class GraphQL
     }
 
     /**
+     * Build the query.
+     *
      * @param string $query
      * @param string|null $qn
      * @param array{id?:string|null, after?:string|null} $variables
@@ -40,7 +42,16 @@ class GraphQL
      */
     public function query(string $query, ?string $qn = null, array $variables = array()): stdClass
     {
-        $key = "gql.$qn." . ( count($variables) > 0 ? json_encode($variables) : '') . md5($query) . ".json";
+        $localeSuffix = ''; // fr-fr, en-en, etc.
+        if ($this->config->useLocalization === true) {
+            $localeSuffix = '-' . preg_replace(
+                '/[^a-z0-9]+/',
+                '_',
+                strtolower($this->config->language)
+            );
+        }
+        $key = "gql.$qn." . (count($variables) > 0 ? json_encode($variables) : '') . md5($query) . $localeSuffix . ".json";
+
         $fromCache = $this->cache->get($key);
         if ($fromCache !== null) {
             return json_decode($fromCache);
