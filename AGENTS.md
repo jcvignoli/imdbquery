@@ -7,6 +7,7 @@
 - The project is a PHP library for retrieving film and TV information from IMDb. It is located in src folder.
 - This library uses GraphQL API from imdb to get the data.
 - A demo is available in demo folder
+- A former source of the libraries can be found there: https://github.com/duck7000/imdbGraphQLPHP/ check the commits.
 
 ### Version Requirements
 - Target compatibility should match current supported PHP versions in composer.json
@@ -22,6 +23,11 @@
 - Use meaningful variable names, constants, not short ones.
 - Don't use smart code. Don't obfuscate your code.
 - PHP files must include declare( strict_types = 1 );
+- Uses modern PHP features (readonly, union types, etc.)
+
+## Tools you can use
+
+- Phpstan, phan and phpcs
 
 ## Security
 

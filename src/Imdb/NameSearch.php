@@ -82,7 +82,7 @@ EOF;
             is_array($data->mainSearch->edges) &&
             count($data->mainSearch->edges) > 0
         ) {
-            foreach ($data->mainSearch->edges as $key => $edge) {
+            foreach ($data->mainSearch->edges as $edge) {
                 $creditKnownFor = array(
                     'title' => isset($edge->node->entity->knownFor->edges[0]->node->credit->title->titleText->text) ?
                                     $edge->node->entity->knownFor->edges[0]->node->credit->title->titleText->text : null,

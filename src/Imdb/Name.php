@@ -735,7 +735,7 @@ EOF;
                         is_array($spouse->attributes) &&
                         count($spouse->attributes) > 0
                     ) {
-                        foreach ($spouse->attributes as $key => $attribute) {
+                        foreach ($spouse->attributes as $attribute) {
                             if (!empty($attribute->text)) {
                                 if (stripos($attribute->text, "child") !== false) {
                                     $children = (int) preg_replace('/[^0-9]/', '', $attribute->text);
@@ -1661,7 +1661,7 @@ EOF;
                     $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
-                    foreach ($catIdSplit as $catIdKey => $catIdItem) {
+                    foreach ($catIdSplit as $catIdItem) {
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);

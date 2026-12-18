@@ -103,7 +103,7 @@ EOF;
             is_array($data->mainSearch->edges) &&
             count($data->mainSearch->edges) > 0
         ) {
-            foreach ($data->mainSearch->edges as $key => $edge) {
+            foreach ($data->mainSearch->edges as $edge) {
                 $yearRange = null;
                 if (isset($edge->node->entity->releaseYear->year)) {
                     $yearRange .= $edge->node->entity->releaseYear->year;

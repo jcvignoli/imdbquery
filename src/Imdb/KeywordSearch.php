@@ -72,7 +72,7 @@ EOF;
             is_array($data->mainSearch->edges) &&
             count($data->mainSearch->edges) > 0
         ) {
-            foreach ($data->mainSearch->edges as $key => $edge) {
+            foreach ($data->mainSearch->edges as $edge) {
                 $keywordText = isset($edge->node->entity->text->text) ?
                                     $edge->node->entity->text->text : null;
                 if (empty($keywordText)) {

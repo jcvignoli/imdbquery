@@ -79,7 +79,7 @@ EOF;
             is_array($data->mainSearch->edges) &&
             count($data->mainSearch->edges) > 0
         ) {
-            foreach ($data->mainSearch->edges as $key => $edge) {
+            foreach ($data->mainSearch->edges as $edge) {
                 $results[] = array(
                     'id' => isset($edge->node->entity->id) ?
                                 str_replace('co', '', $edge->node->entity->id) : null,

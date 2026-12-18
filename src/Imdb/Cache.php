@@ -53,9 +53,9 @@ class Cache implements CacheInterface
     }
 
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
-    public function get($key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
         if (!$this->config->cacheUse) {
             return $default;
@@ -98,7 +98,7 @@ class Cache implements CacheInterface
     }
 
     /**
-     * @inheritdoc
+     * {@inheritDoc}
      */
     public function set($key, $value, $ttl = null): bool
     {
@@ -165,9 +165,7 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @param iterable<mixed, mixed> $keys
-     * @param mixed $default Default value to return for keys that do not exist.
-     * @return iterable<string, mixed>
+     * {@inheritDoc}
      */
     public function getMultiple($keys, $default = null): iterable
     {
@@ -176,7 +174,7 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @return bool
+     * {@inheritDoc}
      */
     public function clear(): bool
     {
@@ -185,7 +183,7 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @return bool
+     *  {@inheritDoc}
      */
     public function delete($key): bool
     {
@@ -194,8 +192,7 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @param iterable<mixed, mixed> $keys
-     * @return bool
+     * {@inheritDoc}
      */
     public function deleteMultiple($keys): bool
     {
@@ -204,8 +201,7 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @param string $key
-     * @return bool
+     * {@inheritDoc}
      */
     public function has($key): bool
     {
@@ -214,9 +210,9 @@ class Cache implements CacheInterface
 
     /**
      * Some empty functions so we match the interface. These will never be used
-     * @param iterable<mixed, mixed> $values
-     * @param null|int|\DateInterval $ttl Optional. The TTL value of this item.
-     * @return bool
+     * {@inheritDoc}
+     *
+     * @param iterable<mixed> $values
      */
     public function setMultiple($values, $ttl = null): bool
     {

@@ -95,7 +95,7 @@ class Title extends MdbBase
     protected array $parentsGuide = array();
     /** @var list<array{plot: string, author: string}> */
     protected array $plot = array();
-    /** @var array<int, array<int, list<array{imdbid: string, title: string, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}|null, plot: string|null, episode: int|string, imgUrl: string|null}>>> */
+    /** @var array<array-key, list<array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}>> */
     protected array $seasonEpisodes = array();
     /** @var list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}> */
     protected array $soundtracks = array();
@@ -1542,7 +1542,7 @@ EOF;
      * @param bool $thumb boolean true: thumbnail (cropped from center 224x126), false: large (max width 1000 pixels)
      * @param int $yearbased This gives user control if returned episodes are yearbased or season based
      * @version The outer array keys reflects the real season seasonnumber! Episodes can start at 0 (pilot episode)
-     * @return array<int, array<int, list<array{imdbid: string, title: string, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}|null, plot: string|null, episode: int|string, imgUrl: string|null}>>>
+     * @return array<array-key, list<array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}>>
      */
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {
@@ -1599,7 +1599,7 @@ EOF;
                                 }
                             }
                             $episode = array(
-                                    'imdbid' => isset($edge->node->id) ?
+                                    'imdbid' => isset($edge->node->id) && is_string($edge->node->id) ?
                                                     str_replace('tt', '', $edge->node->id) : null,
                                     'title' => isset($edge->node->titleText->text) ?
                                                     $edge->node->titleText->text : null,
@@ -1671,7 +1671,7 @@ EOF;
                     $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
-                    foreach ($catIdSplit as $catIdKey => $catIdItem) {
+                    foreach ($catIdSplit as $catIdItem) {
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);
@@ -1771,7 +1771,7 @@ EOF;
                     $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('-', $catId);
                     $categoryId = '';
-                    foreach ($catIdSplit as $catIdKey => $catIdItem) {
+                    foreach ($catIdSplit as $catIdItem) {
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);
@@ -2048,7 +2048,7 @@ EOF;
                     $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
-                    foreach ($catIdSplit as $catIdKey => $catIdItem) {
+                    foreach ($catIdSplit as $catIdItem) {
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);
@@ -3328,8 +3328,6 @@ query Seasons(\$id: ID!) {
 EOF;
         $seasonsData = $this->graphql->query($querySeasons, "Seasons", ["id" => "tt$this->imdbID"]);
         if (!empty($seasonsData->title->episodes)) {
-            $bySeason = count($seasonsData->title->episodes->displayableSeasons->edges);
-            $byYear = count($seasonsData->title->episodes->displayableYears->edges);
             if ($yearbased === 0) {
                 $data = $seasonsData->title->episodes->displayableSeasons->edges;
             } else {
