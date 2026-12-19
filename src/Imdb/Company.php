@@ -179,9 +179,10 @@ EOF;
                         );
                     }
                 }
+                $staffRawId = $staff->node->name->id ?? null;
                 $keyStaff[] = array(
-                    'id' => isset($staff->node->name->id) ?
-                                  str_replace('nm', '', $staff->node->name->id) : null,
+                    'id' => is_string($staffRawId) ?
+                                  str_replace('nm', '', $staffRawId) : null,
                     'name' => isset($staff->node->name->nameText->text) ?
                                     $staff->node->name->nameText->text : null,
                     'employments' => $employments
@@ -215,9 +216,10 @@ EOF;
                         }
                     }
                 }
+                $titleRawId = $title->node->title->id ?? null;
                 $knownFor[] = array(
-                    'id' => isset($title->node->title->id) ?
-                                  str_replace('tt', '', $title->node->title->id) : null,
+                    'id' => is_string($titleRawId) ?
+                                  str_replace('tt', '', $titleRawId) : null,
                     'name' => isset($title->node->title->titleText->text) ?
                                     $title->node->title->titleText->text : null,
                     'jobs' =>  $jobs,
@@ -244,8 +246,8 @@ EOF;
         }
 
         //MeterRanking
-        $meterRanking = array();
-        if (!empty($data->company->meterRanking->currentRank)) {
+        $meterRanking = null;
+        if (isset($data->company->meterRanking->currentRank)) {
             $meterRanking = array(
                 'currentRank' => $data->company->meterRanking->currentRank,
                 'changeDirection' => isset($data->company->meterRanking->rankChange->changeDirection) ?
@@ -256,9 +258,10 @@ EOF;
         }
 
         // Results
+        $companyRawId = $data->company->id ?? null;
         $companyResults = array(
-            'id' => isset($data->company->id) ?
-                          str_replace('co', '', $data->company->id) : null,
+            'id' => is_string($companyRawId) ?
+                          str_replace('co', '', $companyRawId) : null,
             'name' => isset($data->company->companyText->text) ?
                             $data->company->companyText->text : null,
             'country' => isset($data->company->country->text) ?

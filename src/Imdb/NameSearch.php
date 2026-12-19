@@ -89,8 +89,8 @@ EOF;
                     'titleYear' => isset($edge->node->entity->knownFor->edges[0]->node->credit->title->releaseYear->year) ?
                                         $edge->node->entity->knownFor->edges[0]->node->credit->title->releaseYear->year : null
                 );
-                $id = isset($edge->node->entity->id) ?
-                            str_replace('nm', '', $edge->node->entity->id) : null;
+                $rawId = $edge->node->entity->id ?? null;
+                $id = is_string($rawId) ? str_replace('nm', '', $rawId) : '';
                 $name = isset($edge->node->entity->nameText->text) ?
                             $edge->node->entity->nameText->text : null;
                 $primaryProfession = isset($edge->node->entity->primaryProfessions[0]->category->text) ?

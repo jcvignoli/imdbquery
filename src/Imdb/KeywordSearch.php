@@ -75,13 +75,14 @@ EOF;
             foreach ($data->mainSearch->edges as $edge) {
                 $keywordText = isset($edge->node->entity->text->text) ?
                                     $edge->node->entity->text->text : null;
-                if (empty($keywordText)) {
+                if ($keywordText === null || $keywordText === '') {
                     continue;
                 }
                 $keywordText = lcfirst(str_replace(' ', '', ucwords($keywordText, ' ')));
+                $rawKwId = $edge->node->entity->id ?? null;
                 $results[$keywordText] = array(
-                    'keywordId' => isset($edge->node->entity->id) ?
-                                        str_replace('kw', '', $edge->node->entity->id) : null,
+                    'keywordId' => is_string($rawKwId) ?
+                                        str_replace('kw', '', $rawKwId) : null,
                     'totalTitles' => isset($edge->node->entity->titles->total) ?
                                         $edge->node->entity->titles->total : null
                 );

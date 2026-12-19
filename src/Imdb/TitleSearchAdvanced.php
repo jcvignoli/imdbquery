@@ -256,17 +256,17 @@ EOF;
     ): string|bool {
         $constraint = '{';
 
-        if (!empty(trim((string)$searchTerm))) {
+        if (strlen(trim((string)$searchTerm)) > 0) {
             $constraint .= 'titleTextConstraint:{searchTerm:"' . $searchTerm . '"}';
         }
 
         $checkedGenres = $this->checkItems($genres);
-        if ($checkedGenres !== false) {
+        if (is_string($checkedGenres) && strlen($checkedGenres) > 0) {
             $constraint .= 'genreConstraint:{allGenreIds:["' . $checkedGenres . '"]}';
         }
 
         $checkedTypes = $this->checkItems($types);
-        if ($checkedTypes !== false) {
+        if (is_string($checkedTypes) && strlen($checkedTypes) > 0) {
             $constraint .= 'titleTypeConstraint:{anyTitleTypeIds:["' . $checkedTypes . '"]}';
         }
 
@@ -274,35 +274,35 @@ EOF;
             $creditId = "nm$creditId";
         }
         $checkedCreditId = $this->checkItems($creditId);
-        if ($checkedCreditId !== false) {
+        if (is_string($checkedCreditId) && strlen($checkedCreditId) > 0) {
             $constraint .= 'creditedNameConstraint:{anyNameIds:["' . $checkedCreditId . '"]}';
         }
 
         $dateRange = $this->checkDates($startDate, $endDate);
-        if ($dateRange !== false) {
+        if (is_string($dateRange) && strlen($dateRange) > 0) {
             $constraint .= $dateRange;
         }
 
         $checkedCountryId = $this->checkItems($countryId);
-        if ($checkedCountryId !== false) {
+        if (is_string($checkedCountryId) && strlen($checkedCountryId) > 0) {
             $constraint .= 'originCountryConstraint:{anyCountries:["' . $checkedCountryId . '"]}';
         }
 
         $checkedLanguageId = $this->checkItems($languageId);
-        if ($checkedLanguageId !== false) {
+        if (is_string($checkedLanguageId) && strlen($checkedLanguageId) > 0) {
             $constraint .= 'languageConstraint:{anyLanguages:["' . $checkedLanguageId . '"]}';
         }
 
         $checkedKeywords = $this->checkItems($keywords);
-        if ($checkedKeywords !== false) {
+        if (is_string($checkedKeywords) && strlen($checkedKeywords) > 0) {
             $constraint .= 'keywordConstraint:{anyKeywords:["' . $checkedKeywords . '"]}';
         }
 
-        if (!empty($companyId)) {
+        if (isset($companyId)) {
             $companyId = "co$companyId";
         }
         $checkedCompanyId = $this->checkItems($companyId);
-        if ($checkedCompanyId !== false) {
+        if (is_string($checkedCompanyId) && strlen($checkedCompanyId) > 0) {
             $constraint .= 'creditedCompanyConstraint:{anyCompanyIds:["' . $checkedCompanyId . '"]}';
         }
 

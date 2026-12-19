@@ -80,15 +80,15 @@ EOF;
             count($data->mainSearch->edges) > 0
         ) {
             foreach ($data->mainSearch->edges as $edge) {
+                $rawId = $edge->node->entity->id ?? null;
                 $results[] = array(
-                    'id' => isset($edge->node->entity->id) ?
-                                str_replace('co', '', $edge->node->entity->id) : null,
-                    'name' => isset($edge->node->entity->companyText->text) ?
-                                    $edge->node->entity->companyText->text : null,
-                    'country' => isset($edge->node->entity->country->text) ?
-                                    $edge->node->entity->country->text : null,
-                    'type' => isset($edge->node->entity->companyTypes[0]->text) ?
-                                    $edge->node->entity->companyTypes[0]->text : null
+                    'id' => is_string($rawId) ? str_replace('co', '', $rawId) : '',
+                    'name' => isset($edge->node->entity->companyText->text) && is_string($edge->node->entity->companyText->text) ?
+                                    $edge->node->entity->companyText->text : '',
+                    'country' => isset($edge->node->entity->country->text) && is_string($edge->node->entity->country->text) ?
+                                    $edge->node->entity->country->text : '',
+                    'type' => isset($edge->node->entity->companyTypes[0]->text) && is_string($edge->node->entity->companyTypes[0]->text) ?
+                                    $edge->node->entity->companyTypes[0]->text : ''
                 );
             }
         }

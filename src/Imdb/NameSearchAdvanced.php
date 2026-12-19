@@ -66,7 +66,7 @@ class NameSearchAdvanced extends MdbBase
      *             year: int,
      *             endYear: int|null
      *         }>,
-     *         imgUrl: string
+     *         imgUrl: string|null
      *     }>
      * }|array{}
      */
@@ -176,9 +176,10 @@ EOF;
                 $knownFor = array();
                 if (!empty($edge->node->name->knownFor->edges)) {
                     foreach ($edge->node->name->knownFor->edges as $known) {
+                        $rawTitleId = $known->node->credit->title->id ?? null;
                         $knownFor[] = array(
-                            'titleId' => isset($known->node->credit->title->id) ?
-                                            str_replace('tt', '', $known->node->credit->title->id) : null,
+                            'titleId' => is_string($rawTitleId) ?
+                                            str_replace('tt', '', $rawTitleId) : '',
                             'title' => isset($known->node->credit->title->titleText->text) ?
                                             $known->node->credit->title->titleText->text : null,
                             'year' => isset($known->node->credit->title->releaseYear->year) ?
@@ -191,7 +192,7 @@ EOF;
 
                 // image url
                 $imgUrl = null;
-                if (!empty($edge->node->name->primaryImage->url)) {
+                if (isset($edge->node->name->primaryImage->url, $edge->node->name->primaryImage->width, $edge->node->name->primaryImage->height) && is_string($edge->node->name->primaryImage->url) && $edge->node->name->primaryImage->url !== '') {
                     $fullImageWidth = $edge->node->name->primaryImage->width;
                     $fullImageHeight = $edge->node->name->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->node->name->primaryImage->url);
@@ -200,9 +201,10 @@ EOF;
                 }
 
                 // Found names
+                $rawNameId = $edge->node->name->id ?? null;
                 $names[] = array(
-                    'imdbid' => isset($edge->node->name->id) ?
-                                    str_replace('nm', '', $edge->node->name->id) : null,
+                    'imdbid' => is_string($rawNameId) ?
+                                    str_replace('nm', '', $rawNameId) : '',
                     'name' => isset($edge->node->name->nameText->text) ?
                                     $edge->node->name->nameText->text : null,
                     'bio' => isset($edge->node->name->bio->text->plainText) ?
@@ -290,7 +292,7 @@ EOF;
     private function validateDate(string $date): bool
     {
         $d = \DateTime::createFromFormat('Y-m-d', $date);
-        return $d && $d->format('Y-m-d') === $date;
+        return $d !== false && $d->format('Y-m-d') === $date;
     }
 
     /**

@@ -1,7 +1,7 @@
 includes:
     - vendor/phpstan/phpstan/conf/bleedingEdge.neon
 parameters:
-    level: 6 # set 'max' or '9' to check mixed values
+    level: 8 # set 'max' or '9' to check mixed values
     scanDirectories:
         - src/
     tmpDir: tmp/cache/phpstan

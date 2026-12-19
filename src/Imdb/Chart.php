@@ -120,17 +120,18 @@ EOF;
         ) {
             foreach ($data->titleChartRankings->edges as $edge) {
                 $thumbUrl = null;
-                if (!empty($edge->node->item->primaryImage->url)) {
+                if (isset($edge->node->item->primaryImage->url, $edge->node->item->primaryImage->width, $edge->node->item->primaryImage->height) && is_string($edge->node->item->primaryImage->url) && $edge->node->item->primaryImage->url !== '') {
                     $fullImageWidth = $edge->node->item->primaryImage->width;
                     $fullImageHeight = $edge->node->item->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->node->item->primaryImage->url);
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }
+                $rawId = $edge->node->item->id ?? null;
                 $top250TitleResults[] = array(
                     'title' => $edge->node->item->titleText->text,
-                    'imdbid' => isset($edge->node->item->id) ?
-                                    str_replace('tt', '', $edge->node->item->id) : null,
+                    'imdbid' => is_string($rawId) ?
+                                    str_replace('tt', '', $rawId) : '',
                     'year' => $edge->node->item->releaseYear->year,
                     'rank' => $edge->node->item->ratingsSummary->topRanking->rank,
                     'rating' => $edge->node->item->ratingsSummary->aggregateRating,
@@ -221,8 +222,8 @@ EOF;
             foreach ($data->nameChartRankings->edges as $edge) {
                 $thumbUrl = null;
                 $credits = array();
-                $knownFor = array();
-                if (!empty($edge->node->item->primaryImage->url)) {
+                $knownFor = null;
+                if (isset($edge->node->item->primaryImage->url, $edge->node->item->primaryImage->width, $edge->node->item->primaryImage->height) && is_string($edge->node->item->primaryImage->url) && $edge->node->item->primaryImage->url !== '') {
                     $fullImageWidth = $edge->node->item->primaryImage->width;
                     $fullImageHeight = $edge->node->item->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->node->item->primaryImage->url);
@@ -230,9 +231,10 @@ EOF;
                     $thumbUrl = $img . $parameter;
                 }
                 if (!empty($edge->node->item->knownFor->edges)) {
+                    $rawKnownId = $edge->node->item->knownFor->edges[0]->node->title->id ?? null;
                     $knownFor = array(
-                        'id' => isset($edge->node->item->knownFor->edges[0]->node->title->id) ?
-                                    str_replace('tt', '', $edge->node->item->knownFor->edges[0]->node->title->id) : null,
+                        'id' => is_string($rawKnownId) ?
+                                    str_replace('tt', '', $rawKnownId) : null,
                         'title' => $edge->node->item->knownFor->edges[0]->node->title->titleText->text,
                         'year' => $edge->node->item->knownFor->edges[0]->node->title->releaseYear->year
                     );
@@ -244,10 +246,11 @@ EOF;
                         }
                     }
                 }
+                $rawNameId = $edge->node->item->id ?? null;
                 $top250NameResults[] = array(
                     'name' => $edge->node->item->nameText->text,
-                    'imdbid' => isset($edge->node->item->id) ?
-                                    str_replace('nm', '', $edge->node->item->id) : null,
+                    'imdbid' => is_string($rawNameId) ?
+                                    str_replace('nm', '', $rawNameId) : '',
                     'rank' => $edge->node->rank,
                     'credits' => $credits,
                     'knownFor' => $knownFor,
@@ -338,8 +341,8 @@ EOF;
             foreach ($data->chartNames->edges as $edge) {
                 $thumbUrl = null;
                 $credits = array();
-                $knownFor = array();
-                if (!empty($edge->node->primaryImage->url)) {
+                $knownFor = null;
+                if (isset($edge->node->primaryImage->url, $edge->node->primaryImage->width, $edge->node->primaryImage->height) && is_string($edge->node->primaryImage->url) && $edge->node->primaryImage->url !== '') {
                     $fullImageWidth = $edge->node->primaryImage->width;
                     $fullImageHeight = $edge->node->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->node->primaryImage->url);
@@ -347,9 +350,10 @@ EOF;
                     $thumbUrl = $img . $parameter;
                 }
                 if (!empty($edge->node->knownFor->edges)) {
+                    $rawKnownId = $edge->node->knownFor->edges[0]->node->title->id ?? null;
                     $knownFor = array(
-                        'id' => isset($edge->node->knownFor->edges[0]->node->title->id) ?
-                                    str_replace('tt', '', $edge->node->knownFor->edges[0]->node->title->id) : null,
+                        'id' => is_string($rawKnownId) ?
+                                    str_replace('tt', '', $rawKnownId) : null,
                         'title' => $edge->node->knownFor->edges[0]->node->title->titleText->text,
                         'year' => $edge->node->knownFor->edges[0]->node->title->releaseYear->year
                     );
@@ -361,10 +365,11 @@ EOF;
                         }
                     }
                 }
+                $rawPopNameId = $edge->node->id ?? null;
                 $mostPopularNameResults[] = array(
                     'name' => $edge->node->nameText->text,
-                    'imdbid' => isset($edge->node->id) ?
-                                    str_replace('nm', '', $edge->node->id) : null,
+                    'imdbid' => is_string($rawPopNameId) ?
+                                    str_replace('nm', '', $rawPopNameId) : '',
                     'rank' => $edge->node->rank ?? null,
                     'credits' => $credits,
                     'knownFor' => $knownFor,
@@ -477,7 +482,7 @@ EOF;
         ) {
             foreach ($data->chartTitles->edges as $edge) {
                 $thumbUrl = null;
-                if (!empty($edge->node->primaryImage->url)) {
+                if (isset($edge->node->primaryImage->url, $edge->node->primaryImage->width, $edge->node->primaryImage->height) && is_string($edge->node->primaryImage->url) && $edge->node->primaryImage->url !== '') {
                     $fullImageWidth = $edge->node->primaryImage->width;
                     $fullImageHeight = $edge->node->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->node->primaryImage->url);
@@ -492,10 +497,11 @@ EOF;
                         }
                     }
                 }
+                $rawPopTitleId = $edge->node->id ?? null;
                 $mostPopularTitleResults[] = array(
                     'title' => $edge->node->titleText->text,
-                    'imdbid' => isset($edge->node->id) ?
-                                    str_replace('tt', '', $edge->node->id) : null,
+                    'imdbid' => is_string($rawPopTitleId) ?
+                                    str_replace('tt', '', $rawPopTitleId) : '',
                     'year' => $edge->node->releaseYear->year,
                     'runtimeSeconds' => $edge->node->runtime->seconds ?? null,
                     'runtimeText' => $edge->node->runtime->displayableProperty->value->plainText ?? null,
@@ -592,7 +598,7 @@ EOF;
         ) {
             foreach ($data->boxOfficeWeekendChart->entries as $edge) {
                 $thumbUrl = null;
-                if (!empty($edge->title->primaryImage->url)) {
+                if (isset($edge->title->primaryImage->url, $edge->title->primaryImage->width, $edge->title->primaryImage->height) && is_string($edge->title->primaryImage->url) && $edge->title->primaryImage->url !== '') {
                     $fullImageWidth = $edge->title->primaryImage->width;
                     $fullImageHeight = $edge->title->primaryImage->height;
                     $img = str_replace('.jpg', '', $edge->title->primaryImage->url);
@@ -606,10 +612,11 @@ EOF;
                                 $edge->title->releaseDate->year;
                     $weeks = $this->datediffInWeeks($startDate, date('m/d/Y'));
                 }
+                $rawBoxId = $edge->title->id ?? null;
                 $results[] = array(
                     'title' => $edge->title->titleText->text,
-                    'id' => isset($edge->title->id) ?
-                                str_replace('tt', '', $edge->title->id) : null,
+                    'id' => is_string($rawBoxId) ?
+                                str_replace('tt', '', $rawBoxId) : null,
                     'rating' => $edge->title->ratingsSummary->aggregateRating,
                     'votes' => $edge->title->ratingsSummary->voteCount,
                     'LifetimeGrossAmount' => $edge->title->lifetimeGross->total->amount,
@@ -644,6 +651,11 @@ EOF;
         }
         $first = \DateTime::createFromFormat('m/d/Y', $startDate);
         $second = \DateTime::createFromFormat('m/d/Y', $endDate);
-        return (int) ceil($first->diff($second)->days / 7);
+        if ($first === false || $second === false) {
+            return 0;
+        }
+        $diff = $first->diff($second);
+        $days = $diff->days;
+        return (int) ceil($days / 7);
     }
 }

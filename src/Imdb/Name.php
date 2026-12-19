@@ -66,11 +66,11 @@ class Name extends MdbBase
     protected array $relatives = array();
     /** @phpstan-var list<array{ desc: string, author: string }> */
     protected array $bioBio = array();
-    /** @var array<string, string> */
+    /** @var string[] */
     protected array $bioTrivia = array();
-    /** @var array<string, string> */
+    /** @var string[] */
     protected array $bioQuotes = array();
-    /** @var array<string, string> */
+    /** @var string[] */
     protected array $bioTrademark = array();
     /** @phpstan-var list<SalaryDef> */
     protected array $bioSalary = array();
@@ -111,7 +111,7 @@ class Name extends MdbBase
     /**
      * Create an person object populated with id and name
      * @param string $id name ID
-     * @param string $name person name
+     * @param string|null $name person name
      * @param Config|null $config
      * @param LoggerInterface|null $logger OPTIONAL override default logger
      * @param CacheInterface|null $cache OPTIONAL override default cache
@@ -119,7 +119,7 @@ class Name extends MdbBase
      */
     public static function fromSearchResult(
         string $id,
-        string $name,
+        ?string $name,
         ?Config $config = null,
         ?LoggerInterface $logger = null,
         ?CacheInterface $cache = null
@@ -201,7 +201,7 @@ EOF;
     public function savephoto(string $path, bool $thumb = true): bool
     {
         $photoUrl = $this->photo($thumb);
-        if (!$photoUrl) {
+        if ($photoUrl === false || $photoUrl === null || $photoUrl === '') {
             return false;
         }
 
@@ -213,7 +213,7 @@ EOF;
             strpos($req->getResponseHeader("Content-Type"), 'image/bmp') === 0
         ) {
             $image = $req->getResponseBody();
-            if (!$image) {
+            if ($image === false || $image === '') {
                 $this->logger->error("Failed to find image at {$photoUrl}<br>");
                 return false;
             }
@@ -227,7 +227,7 @@ EOF;
         }
 
         $fp2 = fopen($path, "w");
-        if (!$fp2) {
+        if ($fp2 === false) {
             $this->logger->error("Failed to open [$path] for writing  at " . __FILE__ . " line " . __LINE__ . "...<BR>");
             return false;
         }
@@ -406,8 +406,11 @@ EOF;
             $monthInt = isset($data->name->birthDate->dateComponents->month) ?
                               $data->name->birthDate->dateComponents->month : null;
             $monthName = null;
-            if (!empty($monthInt)) {
-                $monthName = date("F", mktime(0, 0, 0, $monthInt, 10));
+            if (is_int($monthInt) && $monthInt > 0) {
+                $timestamp = mktime(0, 0, 0, $monthInt, 10);
+                if ($timestamp !== false) {
+                    $monthName = date("F", $timestamp);
+                }
             }
             $this->birthday = array(
                 "day" => isset($data->name->birthDate->dateComponents->day) ?
@@ -463,8 +466,11 @@ EOF;
             $monthInt = isset($data->name->deathDate->dateComponents->month) ?
                               $data->name->deathDate->dateComponents->month : null;
             $monthName = null;
-            if (!empty($monthInt)) {
-                $monthName = date("F", mktime(0, 0, 0, $monthInt, 10));
+            if (is_int($monthInt) && $monthInt > 0) {
+                $timestamp = mktime(0, 0, 0, $monthInt, 10);
+                if ($timestamp !== false) {
+                    $monthName = date("F", $timestamp);
+                }
             }
             $this->deathday = array(
                 "day" => isset($data->name->deathDate->dateComponents->day) ?
@@ -693,7 +699,7 @@ EOF;
                     // Spouse id
                     $imdbId = null;
                     if (!empty($spouse->spouse->name)) {
-                        if (!empty($spouse->spouse->name->id)) {
+                        if (isset($spouse->spouse->name->id) && is_string($spouse->spouse->name->id) && $spouse->spouse->name->id !== '') {
                             $imdbId = str_replace('nm', '', $spouse->spouse->name->id);
                         }
                     }
@@ -701,8 +707,11 @@ EOF;
                     $fromDateMonthInt = isset($spouse->timeRange->fromDate->dateComponents->month) ?
                                               $spouse->timeRange->fromDate->dateComponents->month : null;
                     $fromDateMonthName = null;
-                    if (!empty($fromDateMonthInt)) {
-                        $fromDateMonthName = date("F", mktime(0, 0, 0, $fromDateMonthInt, 10));
+                    if (is_int($fromDateMonthInt) && $fromDateMonthInt > 0) {
+                        $fromTimestamp = mktime(0, 0, 0, $fromDateMonthInt, 10);
+                        if ($fromTimestamp !== false) {
+                            $fromDateMonthName = date("F", $fromTimestamp);
+                        }
                     }
                     $fromDate = array(
                         "day" => isset($spouse->timeRange->fromDate->dateComponents->day) ?
@@ -716,8 +725,11 @@ EOF;
                     $toDateMonthInt = isset($spouse->timeRange->toDate->dateComponents->month) ?
                                             $spouse->timeRange->toDate->dateComponents->month : null;
                     $toDateMonthName = null;
-                    if (!empty($toDateMonthInt)) {
-                        $toDateMonthName = date("F", mktime(0, 0, 0, $toDateMonthInt, 10));
+                    if (is_int($toDateMonthInt) && $toDateMonthInt > 0) {
+                        $toTimestamp = mktime(0, 0, 0, $toDateMonthInt, 10);
+                        if ($toTimestamp !== false) {
+                            $toDateMonthName = date("F", $toTimestamp);
+                        }
                     }
                     $toDate = array(
                         "day" => isset($spouse->timeRange->toDate->dateComponents->day) ?
@@ -929,9 +941,10 @@ EOF;
                             }
                         }
                     }
+                    $rawSalaryId = $edge->node->title->id ?? null;
                     $this->bioSalary[] = array(
-                        'imdb' => isset($edge->node->title->id) ?
-                                        str_replace('tt', '', $edge->node->title->id) : null,
+                        'imdb' => is_string($rawSalaryId) ?
+                                        str_replace('tt', '', $rawSalaryId) : null,
                         'name' => isset($edge->node->title->titleText->text) ?
                                         $edge->node->title->titleText->text : null,
                         'year' => isset($edge->node->title->releaseYear->year) ?
@@ -1049,11 +1062,12 @@ EOF;
             $data = $this->graphQlGetAll("PubFilm", "publicityListings", $query, $filter);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
+                    $rawPubMovieId = $edge->node->title->id ?? null;
                     $this->pubMovies[] = array(
                         "title" => isset($edge->node->title->titleText->text) ?
                                         $edge->node->title->titleText->text : null,
-                        "id" => isset($edge->node->title->id) ?
-                                    str_replace('tt', '', $edge->node->title->id) : null,
+                        "id" => is_string($rawPubMovieId) ?
+                                    str_replace('tt', '', $rawPubMovieId) : '',
                         "year" => isset($edge->node->title->releaseYear->year) ?
                                         $edge->node->title->releaseYear->year : null,
                         "seriesTitle" => isset($edge->node->title->series->series->titleText->text) ?
@@ -1098,11 +1112,12 @@ EOF;
             $data = $this->graphQlGetAll("PubPortrayal", "publicityListings", $query, $filter);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
+                    $rawPubPortrayalId = $edge->node->title->id ?? null;
                     $this->pubPortrayal[] = array(
                         'title' => isset($edge->node->title->titleText->text) ?
                                         $edge->node->title->titleText->text : null,
-                        'id' => isset($edge->node->title->id) ?
-                                    str_replace('tt', '', $edge->node->title->id) : null,
+                        'id' => is_string($rawPubPortrayalId) ?
+                                    str_replace('tt', '', $rawPubPortrayalId) : '',
                         'year' => isset($edge->node->title->releaseYear->year) ?
                                         $edge->node->title->releaseYear->year : null
                     );
@@ -1323,9 +1338,9 @@ EOF;
                 count($data->name->images->edges) > 0
             ) {
                 foreach ($data->name->images->edges as $edge) {
-                    if (!empty($edge->node->url)) {
+                    if (isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '') {
                         $imgUrl = str_replace('.jpg', '', $edge->node->url);
-                        if ($thumb === true) {
+                        if ($thumb === true && isset($edge->node->width, $edge->node->height)) {
                             $fullImageWidth = $edge->node->width;
                             $fullImageHeight = $edge->node->height;
                             $newImageHeight = $this->config->mainphotoThumbnailHeight;
@@ -1400,10 +1415,12 @@ EOF;
             $data = $this->graphQlGetAll("Award", "awardNominations", $query, $filter);
             $winnerCount = 0;
             $nomineeCount = 0;
+            /** @phpstan-var array<string, list<AwardsShort>> $awardsByEvent */
+            $awardsByEvent = array();
             if (count($data) > 0) {
                 foreach ($data as $edge) {
-                    $eventName = isset($edge->node->award->event->text) ?
-                                    $edge->node->award->event->text : null;
+                    $eventName = isset($edge->node->award->event->text) && is_string($edge->node->award->event->text) ?
+                                    $edge->node->award->event->text : '';
                     $awardIsWinner = $edge->node->isWinner;
                     $conclusion = $awardIsWinner === true ? "Winner" : "Nominee";
                     $awardIsWinner === true ? $winnerCount++ : $nomineeCount++;
@@ -1417,19 +1434,22 @@ EOF;
                         foreach ($edge->node->awardedEntities->secondaryAwardTitles as $title) {
                             $titleThumbImageUrl = null;
                             $titleFullImageUrl = null;
-                            if (!empty($title->title->primaryImage->url)) {
+                            if (isset($title->title->primaryImage->url) && is_string($title->title->primaryImage->url) && $title->title->primaryImage->url !== '') {
                                 $img = str_replace('.jpg', '', $title->title->primaryImage->url);
                                 $titleFullImageUrl = $img . 'QL100_UX1000_.jpg';
-                                $fullImageWidth = $title->title->primaryImage->width;
-                                $fullImageHeight = $title->title->primaryImage->height;
-                                $newImageWidth = 140;
-                                $newImageHeight = 207;
-                                $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                                $titleThumbImageUrl = $img . $parameter;
+                                if (isset($title->title->primaryImage->width, $title->title->primaryImage->height)) {
+                                    $fullImageWidth = $title->title->primaryImage->width;
+                                    $fullImageHeight = $title->title->primaryImage->height;
+                                    $newImageWidth = 140;
+                                    $newImageHeight = 207;
+                                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
+                                    $titleThumbImageUrl = $img . $parameter;
+                                }
                             }
+                            $rawAwardTitleId = $title->title->id ?? null;
                             $titles[] = array(
-                                'titleId' => isset($title->title->id) ?
-                                                str_replace('tt', '', $title->title->id) : null,
+                                'titleId' => is_string($rawAwardTitleId) ?
+                                                str_replace('tt', '', $rawAwardTitleId) : '',
                                 'titleName' => isset($title->title->titleText->text) ?
                                                     $title->title->titleText->text : null,
                                 'titleNote' => isset($title->note->plainText) ?
@@ -1439,7 +1459,7 @@ EOF;
                             );
                         }
                     }
-                    $this->awards[$eventName][] = array(
+                    $awardsByEvent[$eventName][] = array(
                         'awardYear' => isset($edge->node->award->eventEdition->year) ?
                                             $edge->node->award->eventEdition->year : null,
                         'awardWinner' => $awardIsWinner,
@@ -1454,6 +1474,7 @@ EOF;
                     );
                 }
             }
+            $this->awards = $awardsByEvent;
             if ($winnerCount > 0 || $nomineeCount > 0) {
                 $this->awards['total'] = array(
                     'win' => $winnerCount,
@@ -1526,15 +1547,17 @@ EOF;
                 foreach ($data->name->knownFor->edges as $edge) {
                     $titleThumbImageUrl = null;
                     $titleFullImageUrl = null;
-                    if (!empty($edge->node->credit->title->primaryImage->url)) {
+                    if (isset($edge->node->credit->title->primaryImage->url) && is_string($edge->node->credit->title->primaryImage->url) && $edge->node->credit->title->primaryImage->url !== '') {
                         $img = str_replace('.jpg', '', $edge->node->credit->title->primaryImage->url);
                         $titleFullImageUrl = $img . 'QL100_UX1000_.jpg';
-                        $fullImageWidth = $edge->node->credit->title->primaryImage->width;
-                        $fullImageHeight = $edge->node->credit->title->primaryImage->height;
-                        $newImageWidth = 140;
-                        $newImageHeight = 207;
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                        $titleThumbImageUrl = $img . $parameter;
+                        if (isset($edge->node->credit->title->primaryImage->width, $edge->node->credit->title->primaryImage->height)) {
+                            $fullImageWidth = $edge->node->credit->title->primaryImage->width;
+                            $fullImageHeight = $edge->node->credit->title->primaryImage->height;
+                            $newImageWidth = 140;
+                            $newImageHeight = 207;
+                            $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
+                            $titleThumbImageUrl = $img . $parameter;
+                        }
                     }
                     $characters = array();
                     if (
@@ -1548,11 +1571,12 @@ EOF;
                             }
                         }
                     }
+                    $rawKnownForTitleId = $edge->node->credit->title->id ?? null;
                     $this->creditKnownFor[] = array(
                         'title' => isset($edge->node->credit->title->titleText->text) ?
                                         $edge->node->credit->title->titleText->text : null,
-                        'titleId' => isset($edge->node->credit->title->id) ?
-                                        str_replace('tt', '', $edge->node->credit->title->id) : null,
+                        'titleId' => is_string($rawKnownForTitleId) ?
+                                        str_replace('tt', '', $rawKnownForTitleId) : '',
                         'titleYear' => isset($edge->node->credit->title->releaseYear->year) ?
                                             $edge->node->credit->title->releaseYear->year : null,
                         'titleEndYear' => isset($edge->node->credit->title->releaseYear->endYear) ?
@@ -1647,15 +1671,17 @@ EOF;
                     }
                     $titleThumbImageUrl = null;
                     $titleFullImageUrl = null;
-                    if (!empty($edge->node->title->primaryImage->url)) {
+                    if (isset($edge->node->title->primaryImage->url) && is_string($edge->node->title->primaryImage->url) && $edge->node->title->primaryImage->url !== '') {
                         $img = str_replace('.jpg', '', $edge->node->title->primaryImage->url);
                         $titleFullImageUrl = $img . 'QL100_UX1000_.jpg';
-                        $fullImageWidth = $edge->node->title->primaryImage->width;
-                        $fullImageHeight = $edge->node->title->primaryImage->height;
-                        $newImageWidth = 140;
-                        $newImageHeight = 207;
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                        $titleThumbImageUrl = $img . $parameter;
+                        if (isset($edge->node->title->primaryImage->width, $edge->node->title->primaryImage->height)) {
+                            $fullImageWidth = $edge->node->title->primaryImage->width;
+                            $fullImageHeight = $edge->node->title->primaryImage->height;
+                            $newImageWidth = 140;
+                            $newImageHeight = 207;
+                            $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
+                            $titleThumbImageUrl = $img . $parameter;
+                        }
                     }
                    // category Id
                     $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
@@ -1665,9 +1691,10 @@ EOF;
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);
+                    $rawCreditTitleId = $edge->node->title->id ?? null;
                     $this->credits[$categoryId][] = array(
-                        'titleId' => isset($edge->node->title->id) ?
-                                        str_replace('tt', '', $edge->node->title->id) : null,
+                        'titleId' => is_string($rawCreditTitleId) ?
+                                        str_replace('tt', '', $rawCreditTitleId) : '',
                         'titleName' => isset($edge->node->title->titleText->text) ?
                                             $edge->node->title->titleText->text : null,
                         'titleType' => isset($edge->node->title->titleType->text) ?
@@ -1754,9 +1781,10 @@ EOF;
             ) {
                 foreach ($data->name->primaryVideos->edges as $edge) {
                     $thumbUrl = null;
-                    $videoId = isset($edge->node->id) ?
-                                    str_replace('vi', '', $edge->node->id) : null;
-                    if (!empty($edge->node->thumbnail->url)) {
+                    $rawVideoId = $edge->node->id ?? null;
+                    $videoId = is_string($rawVideoId) ?
+                                    str_replace('vi', '', $rawVideoId) : '';
+                    if (isset($edge->node->thumbnail->url, $edge->node->thumbnail->width, $edge->node->thumbnail->height) && is_string($edge->node->thumbnail->url) && $edge->node->thumbnail->url !== '') {
                         $fullImageWidth = $edge->node->thumbnail->width;
                         $fullImageHeight = $edge->node->thumbnail->height;
                         $img = str_replace('.jpg', '', $edge->node->thumbnail->url);
@@ -1775,8 +1803,8 @@ EOF;
                                             $edge->node->primaryTitle->titleText->text : null,
                         'titleYear' => isset($edge->node->primaryTitle->releaseYear->year) ?
                                             $edge->node->primaryTitle->releaseYear->year : null,
-                        'playbackUrl' => !empty($videoId) ?
-                                                'https://www.imdb.com/video/vi' . $videoId . '/' : null,
+                        'playbackUrl' => $videoId !== '' ?
+                                                'https://www.imdb.com/video/vi' . $videoId . '/' : '',
                         'imageUrl' => $thumbUrl
                     );
                 }
@@ -1849,16 +1877,17 @@ EOF;
             ) {
                 foreach ($data->name->news->edges as $edge) {
                     $thumbUrl = null;
-                    if (!empty($edge->node->image->url)) {
+                    if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
                         $fullImageWidth = $edge->node->image->width;
                         $fullImageHeight = $edge->node->image->height;
                         $img = str_replace('.jpg', '', $edge->node->image->url);
                         $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
                         $thumbUrl = $img . $parameter;
                     }
+                    $rawNewsId = $edge->node->id ?? null;
                     $this->news[] = array(
-                        'id' => isset($edge->node->id) ?
-                                    str_replace('ni', '', $edge->node->id) : null,
+                        'id' => is_string($rawNewsId) ?
+                                    str_replace('ni', '', $rawNewsId) : '',
                         'title' => isset($edge->node->articleTitle->plainText) ?
                                         $edge->node->articleTitle->plainText : null,
                         'author' => isset($edge->node->byline) ?
@@ -1925,8 +1954,8 @@ EOF;
     /**
      * Parse Trivia, Quotes and Trademarks
      * @param string $name
-     * @param array<string, string> $arrayName
-     * @return array<string, string>
+     * @param string[] $arrayName
+     * @return string[]
      */
     protected function dataParse(string $name, array $arrayName): array
     {
@@ -1938,7 +1967,7 @@ EOF;
         $data = $this->graphQlGetAll("Data", $name, $query);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                if (!empty($edge->node->text->plainText)) {
+                if (isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) && $edge->node->text->plainText !== '') {
                     $arrayName[] = $edge->node->text->plainText;
                 }
             }
@@ -1950,7 +1979,7 @@ EOF;
      * Parse children, parents, relatives
      * @param string $name
      *     possible values for $name: CHILDREN, PARENTS, OTHERS
-     * @param array<string, string> $arrayName
+     * @param list<RelativeDef> $arrayName
      * @phpstan-return list<RelativeDef>
      */
     protected function nameDetailsParse(string $name, array $arrayName): array
@@ -1977,8 +2006,9 @@ EOF;
                     continue;
                 }
                 if (!empty($edge->node->relationName->name)) {
-                    $id = isset($edge->node->relationName->name->id) ?
-                                str_replace('nm', '', $edge->node->relationName->name->id) : null;
+                    $rawRelId = $edge->node->relationName->name->id ?? null;
+                    $id = is_string($rawRelId) ?
+                                str_replace('nm', '', $rawRelId) : null;
                     $name = isset($edge->node->relationName->name->nameText->text) ?
                                 $edge->node->relationName->name->nameText->text : null;
                 } else {

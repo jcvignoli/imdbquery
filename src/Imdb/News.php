@@ -93,16 +93,17 @@ EOF;
         ) {
             foreach ($data->news->edges as $edge) {
                 $thumbUrl = null;
-                if (!empty($edge->node->image->url) && isset($edge->node->image->width, $edge->node->image->height)) {
+                if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
                     $fullImageWidth = $edge->node->image->width;
                     $fullImageHeight = $edge->node->image->height;
                     $img = str_replace('.jpg', '', $edge->node->image->url);
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }
+                $rawNewsId = $edge->node->id ?? null;
                 $newsListItems[] = array(
-                    'id' => isset($edge->node->id) ?
-                                str_replace('ni', '', $edge->node->id) : null,
+                    'id' => is_string($rawNewsId) ?
+                                str_replace('ni', '', $rawNewsId) : null,
                     'title' => isset($edge->node->articleTitle->plainText) ?
                                     $edge->node->articleTitle->plainText : null,
                     'author' => isset($edge->node->byline) ?
