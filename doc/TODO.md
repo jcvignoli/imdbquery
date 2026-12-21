@@ -1,0 +1,5 @@
+- refactor TitleCombined and TitleSearch and TitleSearchAdvanced the same way Title was refactored
+- remove ignoreErrors: - '#Construct empty\(\) is not allowed#' in phpstan.neon and address the issues
+- fix all psalm errors
+- refactor Name, NameSearch, NameSearchAdvanced the same way Title was refactored
+- refactor Calendar the same way Title was refactored

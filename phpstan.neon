@@ -6,6 +6,6 @@ parameters:
         - src/
     tmpDir: tmp/cache/phpstan
     paths:
-        - src/Imdb/
+        - src/
     ignoreErrors:
         - '#Construct empty\(\) is not allowed#'
