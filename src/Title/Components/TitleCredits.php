@@ -151,7 +151,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsCinematographer = $cinematographerData;
     }
 
-    /** Get the writer(s)
+    /**
+     * Get the writer(s)
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -165,7 +166,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsWriter = $writerData;
     }
 
-    /** Obtain the producer credits of this title
+    /**
+     * Obtain the producer credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -179,7 +181,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsProducer = $producerData;
     }
 
-    /** Obtain the composer(s) ("Original Music by...")
+    /**
+     * Obtain the composer(s) ("Original Music by...")
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -193,7 +196,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsComposer = $composerData;
     }
 
-    /** Obtain the stunts credits of this title
+    /**
+     * Obtain the stunts credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -207,7 +211,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsStunts = $stuntsData;
     }
 
-    /** Obtain thanks credits of this title
+    /**
+     * Obtain thanks credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -221,7 +226,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsThanks = $thanksData;
     }
 
-    /** Obtain Visual Effects credits of this title
+    /**
+     * Obtain Visual Effects credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -235,7 +241,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsVisualEffects = $visualEffectsData;
     }
 
-    /** Obtain Special Effects credits of this title
+    /**
+     * Obtain Special Effects credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -249,7 +256,8 @@ class TitleCredits extends AbstractTitleComponent
             return $this->creditsSpecialEffects = $specialEffectsData;
     }
 
-    /** helper for stunts, thanks, visualEffects, specialEffects, producer,
+    /**
+     * helper for stunts, thanks, visualEffects, specialEffects, producer,
      *      writer, director, composer, cinematographer
      * @return list<array{imdb: string, name: string, jobs: list<string>, attributes: list<string>, episode: array{total: int|null, year: int|null, endYear: int|null}|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null}>
      * @see IMDB page /fullcredits

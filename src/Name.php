@@ -19,9 +19,9 @@ use Imdb\Image;
  *
  * @phpstan-type RelativeDef array{ imdb: string|null, name: string|null, relType: string|null }
  * @phpstan-type PublicityDef array{ publication: string|null, regionId: string, title: string, date: array{ day: int, month: int, year: int }, reference: string, authors: list<string> }|array{}
-* @phpstan-type DateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null }
+ * @phpstan-type DateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null }
  * @phpstan-type SpouseDef array{ imdb: string|null, name: string|null, from: DateDef, to: DateDef, dateText: string|null, comment: list<string>, children: int, current: string }
-* @phpstan-type SalaryDef array{ imdb: string|null, name: string|null, year: string|null, amount: string|null, currency: string|null, comment: list<string> }
+ * @phpstan-type SalaryDef array{ imdb: string|null, name: string|null, year: string|null, amount: string|null, currency: string|null, comment: list<string> }
  * @phpstan-type AwardsShort = array{ awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardTitles: list<array{ titleId: string, titleName: string, titleNote: string|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null }>, awardNotes: string|null, awardOutcome: string|null }
  * @phpstan-type AwardsWins = array{win?: int, nom?: int}
  */

@@ -35,10 +35,11 @@ class TitleBoxOffice extends AbstractTitleComponent
     /** @var list<array{areatype: string, amount: string|null, currency: string|null}> */
     protected array $grosses = array();
 
-    /** Info about Production Companies
-         * @phpstan-return CompCredits
-         * @see IMDB page /companycredits
-         */
+    /**
+     * Info about Production Companies
+     * @phpstan-return CompCredits
+     * @see IMDB page /companycredits
+     */
     public function prodCompany(): array
     {
         if (empty($this->compCreditsProd)) {
@@ -47,10 +48,11 @@ class TitleBoxOffice extends AbstractTitleComponent
             return $this->compCreditsProd;
     }
 
-    /** Info about distributors
-         * @phpstan-return CompCredits
-         * @see IMDB page /companycredits
-         */
+    /**
+     * Info about distributors
+     * @phpstan-return CompCredits
+     * @see IMDB page /companycredits
+     */
     public function distCompany(): array
     {
         if (empty($this->compCreditsDist)) {
@@ -59,10 +61,11 @@ class TitleBoxOffice extends AbstractTitleComponent
             return $this->compCreditsDist;
     }
 
-    /** Info about Special Effects companies
-         * @phpstan-return CompCredits
-         * @see IMDB page /companycredits
-         */
+    /**
+     * Info about Special Effects companies
+     * @phpstan-return CompCredits
+     * @see IMDB page /companycredits
+     */
     public function specialCompany(): array
     {
         if (empty($this->compCreditsSpecial)) {
@@ -71,10 +74,11 @@ class TitleBoxOffice extends AbstractTitleComponent
             return $this->compCreditsSpecial;
     }
 
-    /** Info about other companies
-         * @phpstan-return CompCredits
-         * @see IMDB page /companycredits
-         */
+    /**
+     * Info about other companies
+     * @phpstan-return CompCredits
+     * @see IMDB page /companycredits
+     */
     public function otherCompany(): array
     {
         if (empty($this->compCreditsOther)) {
@@ -84,10 +88,10 @@ class TitleBoxOffice extends AbstractTitleComponent
     }
 
     /**
-         * Fetch all company credits
-         * @param string $category e.g. distribution, production
-         * @return array<array{name: string, id: string, country: string, attribute: list<string>|string, year: int}>
-         */
+     * Fetch all company credits
+     * @param string $category e.g. distribution, production
+     * @return array<array{name: string, id: string, country: string, attribute: list<string>|string, year: int}>
+     */
     protected function companyCredits(string $category): array
     {
         $filter = ', filter: { categories: ["' . $category . '"] }';
@@ -100,7 +104,8 @@ class TitleBoxOffice extends AbstractTitleComponent
         return $results;
     }
 
-    /** Info about productionBudget
+    /**
+     * Info about productionBudget
      * @return array{amount: int|float|null, currency: string|null}|array{}
      * @see IMDB page /title
      */
@@ -123,10 +128,11 @@ class TitleBoxOffice extends AbstractTitleComponent
             return $this->productionBudget;
     }
 
-    /** Info about Grosses, ranked by amount
-         * @return list<array{areatype: string, amount: string|null, currency: string|null}>
-         * @see IMDB page /title
-         */
+    /**
+     * Info about Grosses, ranked by amount
+     * @return list<array{areatype: string, amount: string|null, currency: string|null}>
+     * @see IMDB page /title
+     */
     public function gross(): array
     {
         if (empty($this->grosses)) {

@@ -96,7 +96,8 @@ class TitleMedia extends AbstractTitleComponent
             return true;
     }
 
-    /** Get the URL for the movies cover image
+    /**
+     * Get the URL for the movies cover image
      * @param bool $thumb get the thumbnail (default) or the
      *        bigger variant (max width 1000 pixels - FALSE)
      * @return string|bool url (string URL or FALSE if none)

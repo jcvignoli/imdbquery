@@ -34,7 +34,7 @@ class TitleQueriesTest extends TestCase
         $reflection = new ReflectionClass(TitleQueries::class);
         $constants = $reflection->getConstants();
 
-        $this->assertCount(46, $constants);
+        $this->assertCount(47, $constants);
 
         foreach ($constants as $name => $value) {
             $this->assertIsString($value, "Constant {$name} must be a string");
@@ -79,5 +79,19 @@ class TitleQueriesTest extends TestCase
             TitleQueries::FRAGMENT_RELEASE_DATES
         );
         $this->assertSame('b0c2cc9c116b6b7757ac58adadea5136', md5($releaseDatesQuery));
+
+        $this->assertSame('f9b550dfae459fcc8e23bdb892f4654e', md5(TitleQueries::QUERY_TITLE_COMBINED_MAIN));
+
+        $searchQuery = TitleQueries::buildMainSearchQuery(10, '2001', '', 'null', 'null');
+        $this->assertSame('ace303cd793d29ba0ed5ae2ad9567367', md5($searchQuery));
+
+        $advancedQuery = TitleQueries::buildAdvancedSearchQuery(
+            10,
+            'POPULARITY',
+            'ASC',
+            '{titleTextConstraint:{searchTerm:"Matrix"}}'
+        );
+        $this->assertStringContainsString('query advancedSearch{', $advancedQuery);
+        $this->assertStringContainsString('advancedTitleSearch(', $advancedQuery);
     }
 }

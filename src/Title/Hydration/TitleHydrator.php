@@ -329,6 +329,97 @@ final class TitleHydrator
     }
 
     /**
+     * Hydrate genre collection from titleGenres->genres
+     *
+     * @param array<mixed> $genreArray
+     * @return list<array{mainGenre: string|null, subGenre: list<string>}>
+     */
+    public static function hydrateGenres(array $genreArray): array
+    {
+        $mainGenres = [];
+        foreach ($genreArray as $edge) {
+            if (!is_object($edge)) {
+                continue;
+            }
+            $subGenres = [];
+            if (
+                isset($edge->subGenres) &&
+                is_array($edge->subGenres)
+            ) {
+                foreach ($edge->subGenres as $subGenre) {
+                    if (
+                        is_object($subGenre)
+                        && isset($subGenre->keyword->text->text)
+                        && is_string($subGenre->keyword->text->text)
+                        && $subGenre->keyword->text->text !== ''
+                    ) {
+                        $subGenres[] = $subGenre->keyword->text->text;
+                    }
+                }
+            }
+            $mainGenre = isset($edge->genre->text) && is_string($edge->genre->text)
+                ? $edge->genre->text
+                : null;
+            $mainGenres[] = array(
+                'mainGenre' => $mainGenre,
+                'subGenre' => $subGenres,
+            );
+        }
+        return $mainGenres;
+    }
+
+    /**
+     * Hydrate principal credits array into category-grouped list
+     *
+     * @param array<mixed> $principalCredits
+     * @return array<string, list<array{name: string|null, imdbid: string|null}>>
+     */
+    public static function hydratePrincipalCredits(array $principalCredits): array
+    {
+        $creditsPrincipal = [];
+        foreach ($principalCredits as $value) {
+            $category = 'Unknown';
+            $credits = [];
+            if (
+                is_object($value)
+                && isset($value->credits[0]->category->text)
+                && is_string($value->credits[0]->category->text)
+                && $value->credits[0]->category->text !== ''
+            ) {
+                $category = $value->credits[0]->category->text;
+                if ($category === 'Actor' || $category === 'Actress') {
+                    $category = 'Star';
+                }
+            }
+            if (
+                is_object($value)
+                && isset($value->credits)
+                && is_array($value->credits)
+                && count($value->credits) > 0
+            ) {
+                foreach ($value->credits as $credit) {
+                    $name = is_object($credit) && isset($credit->name->nameText->text) && is_string($credit->name->nameText->text)
+                        ? $credit->name->nameText->text
+                        : null;
+                    $rawId = is_object($credit) && isset($credit->name->id) && is_string($credit->name->id)
+                        ? $credit->name->id
+                        : null;
+                    $imdbid = is_string($rawId) ? self::cleanId($rawId, 'nm') : null;
+
+                    $credits[] = array(
+                        'name' => $name,
+                        'imdbid' => $imdbid,
+                    );
+                }
+            } elseif ($category === 'Unknown') {
+                continue;
+            }
+            $creditsPrincipal[$category] = $credits;
+        }
+        return $creditsPrincipal;
+    }
+
+    /**
      * Hydrate a company credit edge into a standardized company credit record.
      *
      * @param stdClass $edge Raw GraphQL edge

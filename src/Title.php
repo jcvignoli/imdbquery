@@ -82,11 +82,11 @@ class Title extends MdbBase
     }
 
     /**
-         * @param string $id IMDb ID. e.g. 285331 for https://www.imdb.com/title/tt0285331/
-         * @param Config|null $config OPTIONAL override default config
-         * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
-         * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
-         */
+     * @param string $id IMDb ID. e.g. 285331 for https://www.imdb.com/title/tt0285331/
+     * @param Config|null $config OPTIONAL override default config
+     * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
+     * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     */
     public function __construct(string $id, ?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
     {
             parent::__construct($config, $logger, $cache);
@@ -94,11 +94,12 @@ class Title extends MdbBase
             $this->imageFunctions = new Image();
     }
 
-    /** Get movie type
-         * @return string movietype (TV Series, Movie, TV Episode, TV Special, TV Movie, TV Mini Series, Video Game, TV Short, Video)
-         * @see IMDB page / (TitlePage)
-         * If no movietype has been defined explicitly, it returns 'Movie' -- so this is always set.
-         */
+    /**
+     * Get movie type
+     * @return string movietype (TV Series, Movie, TV Episode, TV Special, TV Movie, TV Mini Series, Video Game, TV Short, Video)
+     * @see IMDB page / (TitlePage)
+     * If no movietype has been defined explicitly, it returns 'Movie' -- so this is always set.
+     */
     public function movietype(): string
     {
         if (empty($this->mainMovietype)) {
@@ -110,10 +111,11 @@ class Title extends MdbBase
             return $this->mainMovietype;
     }
 
-    /** Get movie title
-         * @return null|string title movie title (name)
-         * @see IMDB page / (TitlePage)
-         */
+    /**
+     * Get movie title
+     * @return null|string title movie title (name)
+     * @see IMDB page / (TitlePage)
+     */
     public function title(): ?string
     {
         if (empty($this->mainTitle)) {
@@ -122,10 +124,11 @@ class Title extends MdbBase
             return $this->mainTitle;
     }
 
-    /** Get movie original title
-         * @phpstan-return string|null mainOriginalTitle  movie original title
-         * @see IMDB page / (TitlePage)
-         */
+    /**
+     * Get movie original title
+     * @phpstan-return string|null mainOriginalTitle  movie original title
+     * @see IMDB page / (TitlePage)
+     */
     public function originalTitle(): ?string
     {
         if (empty($this->mainOriginalTitle)) {
@@ -135,10 +138,10 @@ class Title extends MdbBase
     }
 
     /**
-         * Get year
-         * @return int|null year
-         * @see IMDB page / (TitlePage)
-         */
+     * Get year
+     * @return int|null year
+     * @see IMDB page / (TitlePage)
+     */
     public function year(): ?int
     {
         if ($this->mainYear === -1) {
@@ -148,11 +151,11 @@ class Title extends MdbBase
     }
 
     /**
-         * Get end-year
-         * if production spanned multiple years, usually for series
-         * @return int|null endyear|null
-         * @see IMDB page / (TitlePage)
-         */
+     * Get end-year
+     * if production spanned multiple years, usually for series
+     * @return int|null endyear|null
+     * @see IMDB page / (TitlePage)
+     */
     public function endyear(): ?int
     {
         if ($this->mainEndYear === -1) {
@@ -162,10 +165,10 @@ class Title extends MdbBase
     }
 
     /**
-         * Get movie rating
-         * @return int|float or 0
-         * @see IMDB page / (TitlePage)
-         */
+     * Get movie rating
+     * @return int|float or 0
+     * @see IMDB page / (TitlePage)
+     */
     public function rating(): int|float
     {
         if ($this->mainRating === 0.0) {
@@ -179,10 +182,10 @@ class Title extends MdbBase
     }
 
     /**
-         * Return number of votes for this movie
-         * @return int
-         * @see IMDB page / (TitlePage)
-         */
+     * Return number of votes for this movie
+     * @return int
+     * @see IMDB page / (TitlePage)
+     */
     public function votes(): int
     {
         if ($this->mainRatingVotes === 0) {
@@ -195,10 +198,11 @@ class Title extends MdbBase
             return $this->mainRatingVotes;
     }
 
-    /** Get the main Plot outline for the movie as displayed on top of title page
-         * @return string|null plotoutline
-         * @see IMDB page / (TitlePage)
-         */
+    /**
+     * Get the main Plot outline for the movie as displayed on top of title page
+     * @return string|null plotoutline
+     * @see IMDB page / (TitlePage)
+     */
     public function plotoutline(): ?string
     {
         if (empty($this->mainPlotoutline)) {
@@ -211,11 +215,12 @@ class Title extends MdbBase
             return $this->mainPlotoutline;
     }
 
-    /** Get movie plots without Spoilers
-         * @param bool $spoil boolean if true spoilers are also included, default: false.
-         * @return list<array{plot: string, author: string|null}>
-         * @see IMDB page /plotsummary
-         */
+    /**
+     * Get movie plots without Spoilers
+     * @param bool $spoil boolean if true spoilers are also included, default: false.
+     * @return list<array{plot: string, author: string|null}>
+     * @see IMDB page /plotsummary
+     */
     public function plot(bool $spoil = false): array
     {
         if (empty($this->plot)) {
@@ -245,10 +250,10 @@ class Title extends MdbBase
     }
 
     /**
-         * Get all available taglines for the movie
-         * @return string[] taglines
-         * @see IMDB page /taglines
-         */
+     * Get all available taglines for the movie
+     * @return string[] taglines
+     * @see IMDB page /taglines
+     */
     public function tagline(): array
     {
         if (empty($this->taglines)) {
@@ -273,8 +278,8 @@ class Title extends MdbBase
     }
 
     /**
-         * Setup title and year properties
-         */
+     * Setup title and year properties
+     */
     protected function titleYear(): void
     {
             $query = TitleQueries::QUERY_TITLE_YEAR;
@@ -290,13 +295,13 @@ class Title extends MdbBase
     }
 
     /**
-         * Get all edges of a field in the title type
-         * @param string $queryName The cached query name
-         * @param string $propertyName The field on title you want to get
-         * @param string $query Graphql query that fits inside node { }
-         * @param string $filter Add's extra Graphql query filters like categories
-         * @return \stdClass[]
-         */
+     * Get all edges of a field in the title type
+     * @param string $queryName The cached query name
+     * @param string $propertyName The field on title you want to get
+     * @param string $query Graphql query that fits inside node { }
+     * @param string $filter Add's extra Graphql query filters like categories
+     * @return \stdClass[]
+     */
     protected function graphQlGetAll(string $queryName, string $propertyName, string $query, string $filter = ''): array
     {
             $results = array();
@@ -326,13 +331,13 @@ class Title extends MdbBase
     }
 
     /**
-         * Check if imdbid is redirected to another id or not.
-         * It sometimes happens that imdb redirects an existing id to a new id.
-         * If user uses search class this check isn't nessecary as the returned results already contain a possible new imdbid
-         *
-         * @return string|false $titleImdbId (the new redirected imdbId) or false (no redirect)
-         * @see IMDB page / (TitlePage)
-         */
+     * Check if imdbid is redirected to another id or not.
+     * It sometimes happens that imdb redirects an existing id to a new id.
+     * If user uses search class this check isn't nessecary as the returned results already contain a possible new imdbid
+     *
+     * @return string|false $titleImdbId (the new redirected imdbId) or false (no redirect)
+     * @see IMDB page / (TitlePage)
+     */
     public function checkRedirect(): string|false
     {
             $query = TitleQueries::QUERY_REDIRECT;
@@ -499,7 +504,8 @@ class Title extends MdbBase
         return $this->technicalComponent;
     }
 
-    /** Info about Production Companies
+    /**
+     * Info about Production Companies
      * @phpstan-return CompCredits
      * @see IMDB page /companycredits
      */
@@ -508,7 +514,8 @@ class Title extends MdbBase
         return $this->boxOffice()->prodCompany();
     }
 
-    /** Info about distributors
+    /**
+     * Info about distributors
      * @phpstan-return CompCredits
      * @see IMDB page /companycredits
      */
@@ -517,7 +524,8 @@ class Title extends MdbBase
         return $this->boxOffice()->distCompany();
     }
 
-    /** Info about Special Effects companies
+    /**
+     * Info about Special Effects companies
      * @phpstan-return CompCredits
      * @see IMDB page /companycredits
      */
@@ -526,7 +534,8 @@ class Title extends MdbBase
         return $this->boxOffice()->specialCompany();
     }
 
-    /** Info about other companies
+    /**
+     * Info about other companies
      * @phpstan-return CompCredits
      * @see IMDB page /companycredits
      */
@@ -535,7 +544,8 @@ class Title extends MdbBase
         return $this->boxOffice()->otherCompany();
     }
 
-    /** Info about productionBudget
+    /**
+     * Info about productionBudget
      * @return array{amount: int|float|null, currency: string|null}|array{}
      * @see IMDB page /title
      */
@@ -544,7 +554,8 @@ class Title extends MdbBase
         return $this->boxOffice()->budget();
     }
 
-    /** Info about Grosses, ranked by amount
+    /**
+     * Info about Grosses, ranked by amount
      * @return list<array{areatype: string, amount: string|null, currency: string|null}>
      * @see IMDB page /title
      */
@@ -574,7 +585,8 @@ class Title extends MdbBase
         return $this->community()->recommendation();
     }
 
-    /** Info for parents like Violence, Drugs. Alcohol etc
+    /**
+     * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
      * @return array<string, array{severity: string, severityVotedFor: int, totalSeverityVotes: int, guideItems: list<array{isSpoiler: bool, guideText: string}>}>
      */
@@ -721,7 +733,8 @@ class Title extends MdbBase
         return $this->credits()->cinematographer();
     }
 
-    /** Get the writer(s)
+    /**
+     * Get the writer(s)
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -731,7 +744,8 @@ class Title extends MdbBase
         return $this->credits()->writer();
     }
 
-    /** Obtain the producer credits of this title
+    /**
+     * Obtain the producer credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -741,7 +755,8 @@ class Title extends MdbBase
         return $this->credits()->producer();
     }
 
-    /** Obtain the composer(s) ("Original Music by...")
+    /**
+     * Obtain the composer(s) ("Original Music by...")
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -751,7 +766,8 @@ class Title extends MdbBase
         return $this->credits()->composer();
     }
 
-    /** Obtain the stunts credits of this title
+    /**
+     * Obtain the stunts credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -761,7 +777,8 @@ class Title extends MdbBase
         return $this->credits()->stunts();
     }
 
-    /** Obtain thanks credits of this title
+    /**
+     * Obtain thanks credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -771,7 +788,8 @@ class Title extends MdbBase
         return $this->credits()->thanks();
     }
 
-    /** Obtain Visual Effects credits of this title
+    /**
+     * Obtain Visual Effects credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -781,7 +799,8 @@ class Title extends MdbBase
         return $this->credits()->visualEffects();
     }
 
-    /** Obtain Special Effects credits of this title
+    /**
+     * Obtain Special Effects credits of this title
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
@@ -847,7 +866,8 @@ class Title extends MdbBase
         return $this->media()->savephoto($path, $thumb);
     }
 
-    /** Get the URL for the movies cover image
+    /**
+     * Get the URL for the movies cover image
      * @param bool $thumb get the thumbnail (default) or the
      *        bigger variant (max width 1000 pixels - FALSE)
      * @return string|bool url (string URL or FALSE if none)
@@ -922,7 +942,8 @@ class Title extends MdbBase
         return $this->technical()->rank();
     }
 
-    /** Get all spoken languages spoken in this title
+    /**
+     * Get all spoken languages spoken in this title
      * @return string[]
      * @see IMDB page / (TitlePage)
      */
@@ -931,7 +952,8 @@ class Title extends MdbBase
         return $this->technical()->language();
     }
 
-    /** Get all genres the movie is registered for
+    /**
+     * Get all genres the movie is registered for
      * @return array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
      * @see IMDB page / (TitlePage)
      */
@@ -982,7 +1004,8 @@ class Title extends MdbBase
         return $this->technical()->mpaa();
     }
 
-    /** Info about connections or references with other titles
+    /**
+     * Info about connections or references with other titles
      * @return array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
      * @see IMDB page /companycredits
      */
@@ -991,7 +1014,8 @@ class Title extends MdbBase
         return $this->technical()->connection();
     }
 
-    /** external websites with info of this title, excluding external reviews.
+    /**
+     * external websites with info of this title, excluding external reviews.
      * @return array<array<array{label: string, url: string, language: list<string>}>>
      * @see IMDB page /externalsites
      */
@@ -1080,7 +1104,8 @@ class Title extends MdbBase
         return $this->extras()->crazyCredit();
     }
 
-    /** Get the goofs
+    /**
+     * Get the goofs
      * @param bool $spoil boolean if true spoilers are also included.
      * @return array<array-key, array<array{content: string, isSpoiler: bool}>>
      * @see IMDB page /goofs
@@ -1090,7 +1115,8 @@ class Title extends MdbBase
         return $this->extras()->goof($spoil);
     }
 
-    /** Get the quotes for a given movie
+    /**
+     * Get the quotes for a given movie
      * @return array<array<string>|string>
      * @see IMDB page /quotes
      */

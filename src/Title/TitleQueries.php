@@ -1133,6 +1133,205 @@ EOF;
     }
 
     /**
+     * TitleCombinedMain query
+     */
+    public const QUERY_TITLE_COMBINED_MAIN = <<<'EOF'
+query TitleCombinedMain($id: ID!) {
+  title(id: $id) {
+    titleText {
+      text
+    }
+    originalTitleText {
+      text
+    }
+    titleType {
+      text
+    }
+    releaseYear {
+      year
+      endYear
+    }
+    primaryImage {
+      url
+      width
+      height
+    }
+    runtime {
+      seconds
+    }
+    ratingsSummary {
+      aggregateRating
+    }
+    titleGenres {
+      genres {
+        genre {
+          text
+        }
+        subGenres {
+          keyword {
+            text {
+              text
+            }
+          }
+        }
+      }
+    }
+    plot {
+      plotText {
+        plainText
+      }
+    }
+    principalCredits {
+      credits(limit: 3) {
+        name {
+          nameText {
+            text
+          }
+          id
+        }
+        category {
+          text
+        }
+      }
+    }
+    meta {
+      canonicalId
+    }
+  }
+}
+EOF;
+
+    /**
+     * Build MainSearch query for TitleSearch
+     *
+     * @param int $amount Result count limit
+     * @param string $searchTerms Term to search
+     * @param string $types Comma-separated title types
+     * @param string $startDateVal Formatted start date value (or 'null')
+     * @param string $endDateVal Formatted end date value (or 'null')
+     * @return string
+     */
+    public static function buildMainSearchQuery(
+        int $amount,
+        string $searchTerms,
+        string $types,
+        string $startDateVal,
+        string $endDateVal
+    ): string {
+        return <<<EOF
+query Search{
+  mainSearch(
+    first: $amount
+    options: {
+      searchTerm: "$searchTerms"
+      type: TITLE
+      includeAdult: true
+      titleSearchOptions: {
+        type: [$types]
+        releaseDateRange: {
+          start: $startDateVal
+          end: $endDateVal
+        }
+      }
+    }
+  ) {
+    edges {
+      node{
+        entity {
+          ... on Title {
+            id
+            titleText {
+              text
+            }
+            originalTitleText {
+              text
+            }
+            titleType {
+              text
+            }
+            releaseYear {
+              year
+              endYear
+            }
+          }
+        }
+      }
+    }
+  }
+}
+EOF;
+    }
+
+    /**
+     * Build AdvancedTitleSearch query for TitleSearchAdvanced
+     *
+     * @param int $amount Result count limit
+     * @param string $sortBy Sort field
+     * @param string $sortOrder Sort direction
+     * @param string $constraints Formatted constraints string
+     * @return string
+     */
+    public static function buildAdvancedSearchQuery(
+        int $amount,
+        string $sortBy,
+        string $sortOrder,
+        string $constraints
+    ): string {
+        return <<<EOF
+query advancedSearch{
+  advancedTitleSearch(
+    first: $amount, sort: {sortBy: $sortBy sortOrder: $sortOrder}
+    constraints: $constraints
+  ) {
+    total
+    edges {
+      node{
+        title {
+          id
+          originalTitleText {
+            text
+          }
+          titleText {
+            text
+          }
+          titleType {
+            text
+          }
+          releaseYear {
+            year
+            endYear
+          }
+          primaryImage {
+            url
+            width
+            height
+          }
+          runtime {
+            seconds
+          }
+          ratingsSummary {
+            aggregateRating
+            voteCount
+          }
+          plot {
+            plotText {
+              plainText
+            }
+          }
+          metacritic {
+            metascore {
+              score
+            }
+          }
+        }
+      }
+    }
+  }
+}
+EOF;
+    }
+
+    /**
      * Build Paginated GraphQL Query for graphQlGetAll
      *
      * @param string $queryName Query operation name

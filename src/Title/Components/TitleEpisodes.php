@@ -109,7 +109,8 @@ class TitleEpisodes extends AbstractTitleComponent
             return $filter;
     }
 
-    /** Check if TV Series season or year based
+    /**
+     * Check if TV Series season or year based
      * @param int $yearbased 0: year based, 1: season based
      * @return array<array-key, \stdClass>|bool false
      */

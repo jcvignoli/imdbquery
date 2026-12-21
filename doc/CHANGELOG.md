@@ -2,12 +2,13 @@
 History for IMDbQuery
 ====================
 
-v3.0
+v3.0 beta ongoing
 -------------------
-* Refatored to include typehints in params and returns, reincludd demo from original imdbphp (usefull for tests!), using phpstan/phan/phpcs/phpdd as analytical tools, removed src/psr files (cache and log) that are automatically included in composer.json. Bugs addressed.
+* Refatored to include typehints in params and returns, reincludd demo from original imdbphp (usefull for tests!), using phpstan/phan/phpcs/phpdd as analytical tools, removed src/psr files (cache and log) that are automatically included in composer.json.
 * Removed "colorations" in Title::techSpec(), not provided by IMDb API anymore.
 * Refactored Title architecture: extracted GraphQL queries into TitleQueries, modularized domain logic into lazy-loaded Title\Components classes (TitleCredits, TitleMedia, TitleEpisodes, TitleBoxOffice, TitleTrivia, TitleCommunity, TitleTechnical) with delegating proxy methods directly on Title, and centralized edge/image/date normalization in TitleHydrator.
 * Fixed null-safety warning in TitleEpisodes::isOngoing() when called on non-series titles and updated Title::plot()/budget() PHPDoc types.
+* Refactored TitleCombined, TitleSearch, and TitleSearchAdvanced: extracted GraphQL queries into TitleQueries (`QUERY_TITLE_COMBINED_MAIN`, `buildMainSearchQuery`, `buildAdvancedSearchQuery`), shared hydration into TitleHydrator, and domain logic into lazy-loaded Title\Components classes (`TitleCombinedOverview`, `TitleSearchExecutor`, `TitleSearchConstraints`, `TitleAdvancedSearchExecutor`), with PHPUnit regression tests in TitleSearchAndCombinedTest.
 * Added PHPUnit regression test suite in tests/ backed by demo/cache fixtures.
 
 v2.1.4

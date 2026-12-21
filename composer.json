@@ -32,6 +32,7 @@
     },
     "scripts": {
         "phpcs": "vendor/bin/phpcs",
+        "test": "vendor/bin/phpunit",
         "phpstan": "vendor/bin/phpstan analyse",
         "phanci": "vendor/bin/phan",
         "phpdd": "vendor/bin/phpdd ./src"

@@ -55,7 +55,8 @@ class TitleTrivia extends AbstractTitleComponent
             return $this->crazyCredits;
     }
 
-    /** Get the goofs
+    /**
+     * Get the goofs
      * @param bool $spoil boolean if true spoilers are also included.
      * @return array<array-key, array<array{content: string, isSpoiler: bool}>>
      * @see IMDB page /goofs
@@ -87,7 +88,8 @@ class TitleTrivia extends AbstractTitleComponent
             return $this->goofs;
     }
 
-    /** Get the quotes for a given movie
+    /**
+     * Get the quotes for a given movie
      * @return array<array<string>|string>
      * @see IMDB page /quotes
      */

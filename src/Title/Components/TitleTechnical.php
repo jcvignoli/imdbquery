@@ -158,7 +158,8 @@ class TitleTechnical extends AbstractTitleComponent
             return $this->mainRank;
     }
 
-    /** Get all spoken languages spoken in this title
+    /**
+     * Get all spoken languages spoken in this title
      * @return string[]
      * @see IMDB page / (TitlePage)
      */
@@ -185,7 +186,8 @@ class TitleTechnical extends AbstractTitleComponent
             return $this->languages;
     }
 
-    /** Get all genres the movie is registered for
+    /**
+     * Get all genres the movie is registered for
      * @return array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
      * @see IMDB page / (TitlePage)
      */
@@ -389,7 +391,8 @@ class TitleTechnical extends AbstractTitleComponent
             return $this->mpaas;
     }
 
-    /** Info about connections or references with other titles
+    /**
+     * Info about connections or references with other titles
      * @return array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
      * @see IMDB page /companycredits
      */
@@ -425,7 +428,8 @@ class TitleTechnical extends AbstractTitleComponent
             return $this->connections;
     }
 
-    /** external websites with info of this title, excluding external reviews.
+    /**
+     * external websites with info of this title, excluding external reviews.
      * @return array<array<array{label: string, url: string, language: list<string>}>>
      * @see IMDB page /externalsites
      */

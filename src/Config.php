@@ -65,7 +65,7 @@ class Config
 
 
     #========================================================[ Localization options ]===
-     /**
+    /**
      * leave this to false if you want US American English
      */
     public bool $useLocalization = false;
@@ -199,7 +199,7 @@ class Config
 
     /**
      * Sort order options
-      * Possible values:
+     * Possible values:
      *
      * ASC
      *      Ascending order e.g. 1,2,3

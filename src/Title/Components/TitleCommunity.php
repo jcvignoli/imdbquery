@@ -109,7 +109,8 @@ class TitleCommunity extends AbstractTitleComponent
             return $this->recommendations;
     }
 
-    /** Info for parents like Violence, Drugs. Alcohol etc
+    /**
+     * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
      * @return array<string, array{severity: string, severityVotedFor: int, totalSeverityVotes: int, guideItems: list<array{isSpoiler: bool, guideText: string}>}>
      */
