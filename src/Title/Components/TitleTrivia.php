@@ -36,6 +36,7 @@ class TitleTrivia extends AbstractTitleComponent
 
     /**
      * Get the Crazy Credits
+     *
      * @return string[]
      * @see IMDB page /crazycredits
      */
@@ -52,11 +53,12 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->crazyCredits;
+        return $this->crazyCredits;
     }
 
     /**
      * Get the goofs
+     *
      * @param bool $spoil boolean if true spoilers are also included.
      * @return array<array-key, array<array{content: string, isSpoiler: bool}>>
      * @see IMDB page /goofs
@@ -85,11 +87,12 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->goofs;
+        return $this->goofs;
     }
 
     /**
      * Get the quotes for a given movie
+     *
      * @return array<array<string>|string>
      * @see IMDB page /quotes
      */
@@ -111,11 +114,12 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->quotes;
+        return $this->quotes;
     }
 
     /**
      * Get the trivia info
+     *
      * @param bool $spoil if true spoilers are also included.
      * @phpstan-return TriviaArrayDef
      * @see IMDB page /trivia
@@ -163,11 +167,12 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->trivias;
+        return $this->trivias;
     }
 
     /**
      * Get the soundtrack listing
+     *
      * @return list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
      * @see IMDB page /soundtrack
      */
@@ -274,11 +279,12 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->soundtracks;
+        return $this->soundtracks;
     }
 
     /**
      * Get the Alternate Versions for a given movie
+     *
      * @return string[]
      * @see IMDB page /alternateversions
      */
@@ -295,6 +301,6 @@ class TitleTrivia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->alternateversions;
+        return $this->alternateversions;
     }
 }

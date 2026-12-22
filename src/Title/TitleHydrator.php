@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Imdb\Title\Hydration;
+namespace Imdb\Title;
 
 use Imdb\Image;
 use Imdb\Title;

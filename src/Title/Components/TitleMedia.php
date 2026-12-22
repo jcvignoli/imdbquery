@@ -23,11 +23,11 @@ class TitleMedia extends AbstractTitleComponent
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
     /** @var list<string> */
-    protected array $mainPhoto = array();
+    protected array $mainPhoto = [];
     /** @var list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}> */
-    protected array $trailers = array();
+    protected array $trailers = [];
     /** @var array<string, list<array{id: string|null, name: string, runtime: string, description: string, titleName: string, titleYear: int, playbackUrl: string|null, imageUrl: string|null}>> */
-    protected array $videos = array();
+    protected array $videos = [];
 
     /**
      * Get the main photo image url for thumbnail or full size
@@ -49,7 +49,7 @@ class TitleMedia extends AbstractTitleComponent
         if ($thumb) {
             return $this->mainPosterThumb;
         }
-            return $this->mainPoster;
+        return $this->mainPoster;
     }
 
     /**
@@ -92,8 +92,8 @@ class TitleMedia extends AbstractTitleComponent
             $this->logger->warning("Failed to open [$path] for writing  at " . __FILE__ . " line " . __LINE__ . "...<BR>");
             return false;
         }
-            fputs($fp2, $image);
-            return true;
+        fputs($fp2, $image);
+        return true;
     }
 
     /**
@@ -125,7 +125,7 @@ class TitleMedia extends AbstractTitleComponent
         if ($this->savephoto($path, $thumb)) {
             return $this->config->photodir . "tt{$this->imdbID}" . "{$ext}.jpg";
         }
-            return false;
+        return false;
     }
 
     /**
@@ -190,14 +190,14 @@ class TitleMedia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->mainPhoto;
+        return $this->mainPhoto;
     }
 
     /**
      * Get video URL's and images from videogallery page (Trailers only)
      * @param bool $customThumb Default: true
-     *                  true: old style imdb custom thumb (fixed 200x150)
-     *                  false: new style (fixed 500x281)
+     *    true: old style imdb custom thumb (fixed 200x150)
+     *    false: new style (fixed 500x281)
      *
      * @return list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}>
      */
@@ -281,7 +281,7 @@ class TitleMedia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->trailers;
+        return $this->trailers;
     }
 
     /**
@@ -327,6 +327,6 @@ class TitleMedia extends AbstractTitleComponent
                 }
             }
         }
-            return $this->videos;
+        return $this->videos;
     }
 }

@@ -13,7 +13,7 @@ namespace Imdb\Title\Components;
 use Imdb\Config;
 use Imdb\GraphQL;
 use Imdb\Title;
-use Imdb\Title\Hydration\TitleHydrator;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;

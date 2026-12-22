@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Imdb\Title\Components;
 
 use Imdb\Title;
-use Imdb\Title\Hydration\TitleHydrator;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**
@@ -93,7 +93,7 @@ class TitleCredits extends AbstractTitleComponent
                 }
             }
         }
-            return $this->creditsPrincipal;
+        return $this->creditsPrincipal;
     }
 
     /**
@@ -116,7 +116,7 @@ class TitleCredits extends AbstractTitleComponent
                 );
             }
         }
-            return $this->creditsCast;
+        return $this->creditsCast;
     }
 
     /**
@@ -130,9 +130,9 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsDirector)) {
             return $this->creditsDirector;
         }
-            $directorData = $this->creditHelper("director");
+        $directorData = $this->creditHelper("director");
 
-            return $this->creditsDirector = $directorData;
+        return $this->creditsDirector = $directorData;
     }
 
     /**
@@ -146,9 +146,9 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsCinematographer)) {
             return $this->creditsCinematographer;
         }
-            $cinematographerData = $this->creditHelper("cinematographer");
+        $cinematographerData = $this->creditHelper("cinematographer");
 
-            return $this->creditsCinematographer = $cinematographerData;
+        return $this->creditsCinematographer = $cinematographerData;
     }
 
     /**
@@ -162,8 +162,8 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsWriter)) {
             return $this->creditsWriter;
         }
-            $writerData = $this->creditHelper("writer");
-            return $this->creditsWriter = $writerData;
+        $writerData = $this->creditHelper("writer");
+        return $this->creditsWriter = $writerData;
     }
 
     /**
@@ -192,8 +192,8 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsComposer)) {
             return $this->creditsComposer;
         }
-            $composerData = $this->creditHelper("composer");
-            return $this->creditsComposer = $composerData;
+        $composerData = $this->creditHelper("composer");
+        return $this->creditsComposer = $composerData;
     }
 
     /**
@@ -222,8 +222,8 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsThanks)) {
             return $this->creditsThanks;
         }
-            $thanksData = $this->creditHelper("thanks");
-            return $this->creditsThanks = $thanksData;
+        $thanksData = $this->creditHelper("thanks");
+        return $this->creditsThanks = $thanksData;
     }
 
     /**
@@ -252,13 +252,13 @@ class TitleCredits extends AbstractTitleComponent
         if (!empty($this->creditsSpecialEffects)) {
             return $this->creditsSpecialEffects;
         }
-            $specialEffectsData = $this->creditHelper("special_effects");
-            return $this->creditsSpecialEffects = $specialEffectsData;
+        $specialEffectsData = $this->creditHelper("special_effects");
+        return $this->creditsSpecialEffects = $specialEffectsData;
     }
 
     /**
      * helper for stunts, thanks, visualEffects, specialEffects, producer,
-     *      writer, director, composer, cinematographer
+     *    writer, director, composer, cinematographer
      * @return list<array{imdb: string, name: string, jobs: list<string>, attributes: list<string>, episode: array{total: int|null, year: int|null, endYear: int|null}|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null}>
      * @see IMDB page /fullcredits
      */

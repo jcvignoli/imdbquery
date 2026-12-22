@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
-use Imdb\Title\Hydration\TitleHydrator;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**

@@ -106,7 +106,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
             }
         }
-            return $this->recommendations;
+        return $this->recommendations;
     }
 
     /**
@@ -157,7 +157,7 @@ class TitleCommunity extends AbstractTitleComponent
                 );
             }
         }
-            return $this->parentsGuide;
+        return $this->parentsGuide;
     }
 
     /**
@@ -176,7 +176,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
             }
         }
-            return $this->mainTop250;
+        return $this->mainTop250;
     }
 
     /**
@@ -213,7 +213,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
             }
         }
-            return $this->featuredReviews;
+        return $this->featuredReviews;
     }
 
     /**
@@ -261,7 +261,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
             }
         }
-            return $this->watchOption;
+        return $this->watchOption;
     }
 
     /**
@@ -315,7 +315,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
             }
         }
-            return $this->news;
+        return $this->news;
     }
 
     /**
@@ -345,7 +345,7 @@ class TitleCommunity extends AbstractTitleComponent
                 );
             }
         }
-            return $this->mainAwards;
+        return $this->mainAwards;
     }
 
     /**
@@ -451,7 +451,7 @@ class TitleCommunity extends AbstractTitleComponent
                 );
             }
         }
-            return $this->awards;
+        return $this->awards;
     }
 
     /**
@@ -476,6 +476,6 @@ class TitleCommunity extends AbstractTitleComponent
                 $filter .= 'events:"' . trim($event) . '"}';
             }
         }
-            return $filter;
+        return $filter;
     }
 }

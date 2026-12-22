@@ -56,6 +56,7 @@ class TitleTechnical extends AbstractTitleComponent
 
     /**
      * Retrieve all runtimes and their descriptions
+     *
      * @return list<array{time: int|float|null, country: string|null, annotations: list<string>}>
      * time is the length in minutes, country optionally exists for alternate cuts, annotations is an array of comments
      */
@@ -94,11 +95,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->runtimes;
+        return $this->runtimes;
     }
 
     /**
      * Metacritic data like score and reviews
+     *
      * @return array{url: string|null, score: int, reviewCount: int, reviews: array<int, array{reviewer: string|null, score: int, quote: string|null, siteName: string|null, siteUrl: string|null}>}|array{}
      */
     public function metacritic(): array
@@ -132,11 +134,12 @@ class TitleTechnical extends AbstractTitleComponent
                     'reviews' => $reviews
                 );
         }
-            return $this->mainMetacritics;
+        return $this->mainMetacritics;
     }
 
     /**
      * Get movie popularity rank
+     *
      * @return array{currentRank: int, changeDirection: string, difference: int}|array{}
      * @see IMDB page / (TitlePage)
      */
@@ -155,11 +158,12 @@ class TitleTechnical extends AbstractTitleComponent
                 );
             }
         }
-            return $this->mainRank;
+        return $this->mainRank;
     }
 
     /**
      * Get all spoken languages spoken in this title
+     *
      * @return string[]
      * @see IMDB page / (TitlePage)
      */
@@ -183,11 +187,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->languages;
+        return $this->languages;
     }
 
     /**
      * Get all genres the movie is registered for
+     *
      * @return array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
      * @see IMDB page / (TitlePage)
      */
@@ -225,11 +230,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->genres;
+        return $this->genres;
     }
 
     /**
      * Get country of origin
+     *
      * @return string[]
      * @see IMDB page / (TitlePage)
      */
@@ -253,11 +259,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->countries;
+        return $this->countries;
     }
 
     /**
      * Get all release dates for this title
+     *
      * @return array<array-key, array{country: string, day: int, month: int, year: int, attributes: list<mixed>}|string>
      * @see IMDB page / (TitlePage)
      */
@@ -294,12 +301,13 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->releaseDates;
+        return $this->releaseDates;
     }
 
     /**
      * Get movie's alternative names
      * The first item in the list will be the original title
+     *
      * @return array<array{title: string, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
      * Ordered Ascending by Country
      * @see IMDB page ReleaseInfo
@@ -351,11 +359,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->akas;
+        return $this->akas;
     }
 
     /**
      * Get the MPAA rating / Parental Guidance / Age rating for this title by country
+     *
      * @return list<array{country: string|null, rating: string|null, comment: list<string>}> comment whithout brackets
      * @see IMDB Parental Guidance page / (parentalguide)
      */
@@ -388,11 +397,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->mpaas;
+        return $this->mpaas;
     }
 
     /**
      * Info about connections or references with other titles
+     *
      * @return array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
      * @see IMDB page /companycredits
      */
@@ -425,11 +435,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->connections;
+        return $this->connections;
     }
 
     /**
      * external websites with info of this title, excluding external reviews.
+     *
      * @return array<array<array{label: string, url: string, language: list<string>}>>
      * @see IMDB page /externalsites
      */
@@ -461,11 +472,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->externalSites;
+        return $this->externalSites;
     }
 
     /**
      * Get all keywords from movie
+     *
      * @return array<string, list<array{id: string|null, text: string}>> keywords
      * @see IMDB page /keywords
      */
@@ -488,11 +500,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->keywords;
+        return $this->keywords;
     }
 
     /**
      * Get movie sound mixes
+     *
      * @return list<array<string, list<string>|string>>
      * @see IMDB page / (specifications)
      */
@@ -501,11 +514,12 @@ class TitleTechnical extends AbstractTitleComponent
         if (empty($this->soundMix)) {
             return $this->techSpec("soundMixes", "text", $this->soundMix);
         }
-            return $this->soundMix;
+        return $this->soundMix;
     }
 
     /**
      * Get movie aspect ratio like 1.66:1 or 16:9
+     *
      * @return list<array<string, list<string>|string>>
      * @see IMDB page / (specifications)
      */
@@ -514,11 +528,12 @@ class TitleTechnical extends AbstractTitleComponent
         if (empty($this->aspectRatio)) {
             return $this->techSpec("aspectRatios", "aspectRatio", $this->aspectRatio);
         }
-            return $this->aspectRatio;
+        return $this->aspectRatio;
     }
 
     /**
      * Get cameras used in this title
+     *
      * @return list<array<string, list<string>|string>>
      * @see IMDB page / (specifications)
      */
@@ -527,11 +542,12 @@ class TitleTechnical extends AbstractTitleComponent
         if (empty($this->cameras)) {
             return $this->techSpec("cameras", "camera", $this->cameras);
         }
-            return $this->cameras;
+        return $this->cameras;
     }
 
     /**
      * Get adult status of a title
+     *
      * @return bool|null
      * @see IMDB page / (TitlePage)
      */
@@ -545,11 +561,12 @@ class TitleTechnical extends AbstractTitleComponent
             }
             $this->isAdult = $data->title->isAdult;
         }
-            return $this->isAdult;
+        return $this->isAdult;
     }
 
     /**
      * Get current production status of a title e.g. Released, In Development, Pre-Production, Complete, Production etc
+     *
      * @return string|null status
      */
     public function productionStatus(): ?string
@@ -567,6 +584,7 @@ class TitleTechnical extends AbstractTitleComponent
 
     /**
      * Filming locations
+     *
      * real: Real filming location, movie: location in the movie
      * @return list<array{real: string, movie: list<string>}>
      * @see IMDB page /locations
@@ -598,11 +616,12 @@ class TitleTechnical extends AbstractTitleComponent
                 }
             }
         }
-            return $this->locations;
+        return $this->locations;
     }
 
     /**
      * Get movie tech specs
+     *
      * @param string $spec input techspec type like soundMixes or aspectRatios
      * @param string $property input type like text or soundMix
      * @param list<array<string, list<string>|string>> $target output array name
@@ -632,6 +651,6 @@ class TitleTechnical extends AbstractTitleComponent
             $text = is_object($propObj) && isset($propObj->text) ? $propObj->text : null;
             $target[] = array('text' => $text, 'attributes' => $attributes);
         }
-            return $target;
+        return $target;
     }
 }

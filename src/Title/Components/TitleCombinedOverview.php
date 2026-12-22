@@ -12,7 +12,7 @@ namespace Imdb\Title\Components;
 
 use Imdb\GraphQL;
 use Imdb\Image;
-use Imdb\Title\Hydration\TitleHydrator;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**
