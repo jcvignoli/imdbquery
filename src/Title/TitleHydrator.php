@@ -92,22 +92,22 @@ final class TitleHydrator
     public static function buildHumanDateString(array $date): ?string
     {
         $airDate = null;
-        if (!empty($date['day'])) {
+        if (isset($date['day']) && $date['day'] !== 0) {
             $airDate .= $date['day'];
-            if (!empty($date['month'])) {
+            if (isset($date['month']) && $date['month'] !== 0) {
                 $airDate .= ' ';
             }
         }
-        if (!empty($date['month'])) {
+        if (isset($date['month']) && $date['month'] !== 0) {
             $timestamp = mktime(0, 0, 0, $date['month'], 10);
             if ($timestamp !== false) {
                 $airDate .= date('M', $timestamp) . '.';
             }
-            if (!empty($date['year'])) {
+            if (isset($date['year']) && $date['year'] !== 0) {
                 $airDate .= ' ';
             }
         }
-        if (!empty($date['year'])) {
+        if (isset($date['year']) && $date['year'] !== 0) {
             $airDate .= $date['year'];
         }
         return $airDate;
@@ -208,7 +208,7 @@ final class TitleHydrator
         $result = array();
         if (is_array($attributes)) {
             foreach ($attributes as $attr) {
-                if (is_object($attr) && !empty($attr->text) && is_string($attr->text)) {
+                if (is_object($attr) && isset($attr->text) && is_string($attr->text) && $attr->text !== '') {
                     $result[] = $attr->text;
                 }
             }
@@ -231,7 +231,7 @@ final class TitleHydrator
         $characters = array();
         if (is_object($node) && isset($node->characters) && is_array($node->characters)) {
             foreach ($node->characters as $char) {
-                if (is_object($char) && !empty($char->name) && is_string($char->name)) {
+                if (is_object($char) && isset($char->name) && is_string($char->name) && $char->name !== '') {
                     $characters[] = $char->name;
                 }
             }
@@ -242,7 +242,7 @@ final class TitleHydrator
         $credited = true;
         if (is_object($node) && isset($node->attributes) && is_array($node->attributes)) {
             foreach ($node->attributes as $attr) {
-                if (is_object($attr) && !empty($attr->text) && is_string($attr->text)) {
+                if (is_object($attr) && isset($attr->text) && is_string($attr->text) && $attr->text !== '') {
                     if (str_contains($attr->text, 'as ')) {
                         $nameAlias = trim(ltrim($attr->text, 'as'));
                     } elseif (stripos($attr->text, 'uncredited') !== false) {
@@ -287,14 +287,14 @@ final class TitleHydrator
         $jobs = array();
         if (is_object($node) && isset($node->jobs) && is_array($node->jobs)) {
             foreach ($node->jobs as $job) {
-                if (is_object($job) && !empty($job->text) && is_string($job->text)) {
+                if (is_object($job) && isset($job->text) && is_string($job->text) && $job->text !== '') {
                     $jobs[] = $job->text;
                 }
             }
         }
 
         $episodes = null;
-        if (is_object($node) && !empty($node->episodeCredits) && is_object($node->episodeCredits)) {
+        if (is_object($node) && isset($node->episodeCredits) && is_object($node->episodeCredits)) {
             $epTotal = $node->episodeCredits->total ?? null;
             $yearRange = $node->episodeCredits->yearRange ?? null;
             $episodes = array(

@@ -91,7 +91,7 @@ class NameSearchAdvanced extends MdbBase
             $deathDateRangeEnd,
             $birthPlace
         );
-        if (empty($constraints)) {
+        if ($constraints === '') {
             return $results;
         }
 
@@ -164,9 +164,9 @@ EOF;
             foreach ($data->advancedNameSearch->edges as $edge) {
                 // professions
                 $professions = array();
-                if (!empty($edge->node->name->primaryProfessions)) {
+                if (isset($edge->node->name->primaryProfessions) && is_array($edge->node->name->primaryProfessions)) {
                     foreach ($edge->node->name->primaryProfessions as $profession) {
-                        if (!empty($profession->category->text)) {
+                        if (isset($profession->category->text) && $profession->category->text !== '') {
                             $professions[] = $profession->category->text;
                         }
                     }
@@ -174,7 +174,7 @@ EOF;
 
                 // knownFor
                 $knownFor = array();
-                if (!empty($edge->node->name->knownFor->edges)) {
+                if (isset($edge->node->name->knownFor->edges) && is_array($edge->node->name->knownFor->edges)) {
                     foreach ($edge->node->name->knownFor->edges as $known) {
                         $rawTitleId = $known->node->credit->title->id ?? null;
                         $knownFor[] = array(
@@ -215,7 +215,7 @@ EOF;
                 );
             }
         }
-        if (!empty($names)) {
+        if ($names !== []) {
             $results = array(
                 'totalFoundResults' => isset($data->advancedNameSearch->total) ?
                                              $data->advancedNameSearch->total : null,
@@ -250,7 +250,7 @@ EOF;
         $constraint = '{';
 
         // Name search input
-        if (!empty(trim($searchTerm))) {
+        if (trim($searchTerm) !== '') {
             $constraint .= 'nameTextConstraint: {searchTerm: "' . $searchTerm . '"}';
         }
 
@@ -267,7 +267,7 @@ EOF;
         }
 
         // Birth Place
-        if (!empty(trim($birthPlace))) {
+        if (trim($birthPlace) !== '') {
             $constraint .= ' birthPlaceConstraint: {birthPlace: "' . $birthPlace . '"}';
         }
 
@@ -321,14 +321,14 @@ EOF;
      */
     private function checkBirthDates(string $startDate, string $endDate, string $birthDay): string|bool
     {
-        if (!empty($birthDay) || !empty($startDate) || !empty($endDate)) {
+        if ($birthDay !== '' || $startDate !== '' || $endDate !== '') {
             $constraint = 'birthDateConstraint: {';
-            if (!empty($startDate) && !empty($endDate)) {
+            if ($startDate !== '' && $endDate !== '') {
                 if ($this->validateDate($startDate) !== false && $this->validateDate($endDate) !== false) {
                     $constraint .= 'birthDateRange: {start:"' . $startDate . '"end:"' . $endDate . '"}';
 
                     //birthday?
-                    if (!empty($birthDay) && $this->checkBirthDay($birthDay) !== false) {
+                    if ($birthDay !== '' && $this->checkBirthDay($birthDay) !== false) {
                         $constraint .= 'birthday:"' . $birthDay . '"}';
                     } else {
                         $constraint .= '}';
@@ -337,11 +337,11 @@ EOF;
                     return false;
                 }
             } else {
-                if (!empty($startDate) && $this->validateDate($startDate) !== false) {
+                if ($startDate !== '' && $this->validateDate($startDate) !== false) {
                     $constraint .= 'birthDateRange: {start:"' . $startDate . '"}';
 
                     //birthday?
-                    if (!empty($birthDay) && $this->checkBirthDay($birthDay) !== false) {
+                    if ($birthDay !== '' && $this->checkBirthDay($birthDay) !== false) {
                         $constraint .= 'birthday:"' . $birthDay . '"}';
                     } else {
                         $constraint .= '}';
@@ -351,7 +351,7 @@ EOF;
                         $constraint .= 'birthDateRange: {end:"' . $endDate . '"}';
                     }
                     // birthday only
-                    if (!empty($birthDay) && $this->checkBirthDay($birthDay) !== false) {
+                    if ($birthDay !== '' && $this->checkBirthDay($birthDay) !== false) {
                         $constraint .= 'birthday:"' . $birthDay . '"}';
                     } else {
                         return false;
@@ -372,16 +372,16 @@ EOF;
      */
     private function checkDeathDates(string $startDate, string $endDate): string|bool
     {
-        if (!empty($startDate) || !empty($endDate)) {
+        if ($startDate !== '' || $endDate !== '') {
             $constraint = 'deathDateConstraint: {';
-            if (!empty($startDate) && !empty($endDate)) {
+            if ($startDate !== '' && $endDate !== '') {
                 if ($this->validateDate($startDate) !== false && $this->validateDate($endDate) !== false) {
                     $constraint .= 'deathDateRange: {start:"' . $startDate . '"end:"' . $endDate . '"}}';
                 } else {
                     return false;
                 }
             } else {
-                if (!empty($startDate) && $this->validateDate($startDate) !== false) {
+                if ($startDate !== '' && $this->validateDate($startDate) !== false) {
                     $constraint .= 'deathDateRange: {start:"' . $startDate . '"}}';
                 } else {
                     if ($this->validateDate($endDate) !== false) {

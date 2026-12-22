@@ -87,7 +87,7 @@ class TitleTest extends TestCase
         $config->useLocalization = true;
         $config->language = 'en-US';
 
-        $fromSearch = Title::fromSearchResult('0133093', 'The Matrix', 'The Matrix', '1999', 'Movie', $config);
+        $fromSearch = Title::fromSearchResult('0133093', 'The Matrix', '1999', 'Movie', $config);
         $this->assertSame('The Matrix', $fromSearch->title());
         $this->assertSame(1999, $fromSearch->year());
         $this->assertSame('Movie', $fromSearch->movietype());

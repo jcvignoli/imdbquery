@@ -62,7 +62,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function runtime(): array
     {
-        if (empty($this->runtimes)) {
+        if ($this->runtimes === []) {
             $query = TitleQueries::QUERY_RUNTIMES;
             $data = $this->graphql->query($query, "Runtimes", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -81,7 +81,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->attributes) > 0
                     ) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 $attributes[] = $attribute->text;
                             }
                         }
@@ -105,7 +105,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function metacritic(): array
     {
-        if (empty($this->mainMetacritics)) {
+        if ($this->mainMetacritics === []) {
             $query = TitleQueries::QUERY_METACRITIC;
             $data = $this->graphql->query($query, "Metacritic", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title->metacritic)) {
@@ -145,10 +145,10 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function rank(): array
     {
-        if (empty($this->mainRank)) {
+        if ($this->mainRank === []) {
             $query = TitleQueries::QUERY_RANK;
             $data = $this->graphql->query($query, "Rank", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->meterRanking->currentRank)) {
+            if (isset($data->title->meterRanking->currentRank) && $data->title->meterRanking->currentRank !== 0) {
                 $this->mainRank = array(
                     'currentRank' => $data->title->meterRanking->currentRank,
                     'changeDirection' => isset($data->title->meterRanking->rankChange->changeDirection) ?
@@ -169,7 +169,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function language(): array
     {
-        if (empty($this->languages)) {
+        if ($this->languages === []) {
             $query = TitleQueries::QUERY_LANGUAGES;
             $data = $this->graphql->query($query, "Languages", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -181,7 +181,7 @@ class TitleTechnical extends AbstractTitleComponent
                 count($data->title->spokenLanguages->spokenLanguages) > 0
             ) {
                 foreach ($data->title->spokenLanguages->spokenLanguages as $language) {
-                    if (!empty($language->text)) {
+                    if (isset($language->text) && $language->text !== '') {
                         $this->languages[] = $language->text;
                     }
                 }
@@ -198,7 +198,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function genre(): array
     {
-        if (empty($this->genres)) {
+        if ($this->genres === []) {
             $query = TitleQueries::QUERY_GENRES;
             $data = $this->graphql->query($query, "Genres", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -217,7 +217,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->subGenres) > 0
                     ) {
                         foreach ($edge->subGenres as $subGenre) {
-                            if (!empty($subGenre->keyword->text->text)) {
+                            if (isset($subGenre->keyword->text->text) && $subGenre->keyword->text->text !== '') {
                                 $subGenres[] = ucwords($subGenre->keyword->text->text);
                             }
                         }
@@ -241,7 +241,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function country(): array
     {
-        if (empty($this->countries)) {
+        if ($this->countries === []) {
             $query = TitleQueries::QUERY_COUNTRIES;
             $data = $this->graphql->query($query, "Countries", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -253,7 +253,7 @@ class TitleTechnical extends AbstractTitleComponent
                 count($data->title->countriesOfOrigin->countries) > 0
             ) {
                 foreach ($data->title->countriesOfOrigin->countries as $country) {
-                    if (!empty($country->text)) {
+                    if (isset($country->text) && $country->text !== '') {
                         $this->countries[] = $country->text;
                     }
                 }
@@ -270,7 +270,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function releaseDate(): array
     {
-        if (empty($this->releaseDates)) {
+        if ($this->releaseDates === []) {
             $query = TitleQueries::FRAGMENT_RELEASE_DATES;
             $data = $this->graphQlGetAll("ReleaseDates", "releaseDates", $query);
             if (count($data) > 0) {
@@ -282,7 +282,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->attributes) > 0
                     ) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 $attributes[] = $attribute->text;
                             }
                         }
@@ -314,12 +314,12 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function alsoknow(): array
     {
-        if (empty($this->akas)) {
+        if ($this->akas === []) {
             $filter = ', sort: {order: ASC by: COUNTRY}';
             $query = TitleQueries::FRAGMENT_ALSO_KNOW;
             $data = $this->graphQlGetAll("AlsoKnow", "akas", $query, $filter);
             $originalTitle = $this->title->originalTitle();
-            if (!empty($originalTitle)) {
+            if ($originalTitle !== null && $originalTitle !== '') {
                 $this->akas[] = array(
                     'title' => $originalTitle,
                     'country' => "(Original Title)",
@@ -338,7 +338,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->attributes) > 0
                     ) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 $comments[] = $attribute->text;
                             }
                         }
@@ -370,7 +370,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function mpaa(): array
     {
-        if (empty($this->mpaas)) {
+        if ($this->mpaas === []) {
             $query = TitleQueries::FRAGMENT_MPAA;
             $data = $this->graphQlGetAll("Mpaa", "certificates", $query);
             if (count($data) > 0) {
@@ -382,7 +382,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->attributes) > 0
                     ) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 $comments[] = $attribute->text;
                             }
                         }
@@ -408,13 +408,13 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function connection(): array
     {
-        if (empty($this->connections)) {
+        if ($this->connections === []) {
             $query = TitleQueries::FRAGMENT_CONNECTIONS;
             $edges = $this->graphQlGetAll("Connections", "connections", $query);
             if (count($edges) > 0) {
                 foreach ($edges as $edge) {
                    // category Id
-                    $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
@@ -446,7 +446,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function extSites(): array
     {
-        if (empty($this->externalSites)) {
+        if ($this->externalSites === []) {
             $query = TitleQueries::FRAGMENT_EXT_SITES;
             $filter = ' filter: {excludeCategories: "review"}';
             $edges = $this->graphQlGetAll("ExternalSites", "externalLinks", $query, $filter);
@@ -459,7 +459,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->externalLinkLanguages) > 0
                     ) {
                         foreach ($edge->node->externalLinkLanguages as $lang) {
-                            if (!empty($lang->text)) {
+                            if (isset($lang->text) && $lang->text !== '') {
                                 $language[] = $lang->text;
                             }
                         }
@@ -483,14 +483,14 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function keyword(): array
     {
-        if (empty($this->keywords)) {
+        if ($this->keywords === []) {
             $query = TitleQueries::FRAGMENT_KEYWORDS;
             $data = $this->graphQlGetAll("Keywords", "keywords", $query);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     $category = isset($edge->node->itemCategory->itemCategoryId) ?
                                       $edge->node->itemCategory->itemCategoryId : 'Unknown';
-                    if (!empty($edge->node->keyword->text->text)) {
+                    if (isset($edge->node->keyword->text->text) && $edge->node->keyword->text->text !== '') {
                         $this->keywords[$category][] = array(
                             'id' => isset($edge->node->keyword->id) ?
                                           $edge->node->keyword->id : null,
@@ -511,7 +511,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function sound(): array
     {
-        if (empty($this->soundMix)) {
+        if ($this->soundMix === []) {
             return $this->techSpec("soundMixes", "text", $this->soundMix);
         }
         return $this->soundMix;
@@ -525,7 +525,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function aspectRatio(): array
     {
-        if (empty($this->aspectRatio)) {
+        if ($this->aspectRatio === []) {
             return $this->techSpec("aspectRatios", "aspectRatio", $this->aspectRatio);
         }
         return $this->aspectRatio;
@@ -539,7 +539,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function camera(): array
     {
-        if (empty($this->cameras)) {
+        if ($this->cameras === []) {
             return $this->techSpec("cameras", "camera", $this->cameras);
         }
         return $this->cameras;
@@ -553,7 +553,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function isAdult(): ?bool
     {
-        if (empty($this->isAdult)) {
+        if ($this->isAdult === null) {
             $query = TitleQueries::QUERY_ADULT;
             $data = $this->graphql->query($query, "Adult", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -571,7 +571,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function productionStatus(): ?string
     {
-        if (empty($this->status)) {
+        if ($this->status === null || $this->status === '') {
             $query = TitleQueries::QUERY_PRODUCTION_STATUS;
             $data = $this->graphql->query($query, "ProductionStatus", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -591,7 +591,7 @@ class TitleTechnical extends AbstractTitleComponent
      */
     public function location(): array
     {
-        if (empty($this->locations)) {
+        if ($this->locations === []) {
             $query = TitleQueries::FRAGMENT_LOCATIONS;
             $data = $this->graphQlGetAll("FilmingLocations", "filmingLocations", $query);
             if (count($data) > 0) {
@@ -603,7 +603,7 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->displayableProperty->qualifiersInMarkdownList) > 0
                     ) {
                         foreach ($edge->node->displayableProperty->qualifiersInMarkdownList as $attribute) {
-                            if (!empty($attribute->plainText)) {
+                            if (isset($attribute->plainText) && $attribute->plainText !== '') {
                                 $movie[] = $attribute->plainText;
                             }
                         }
@@ -641,7 +641,7 @@ class TitleTechnical extends AbstractTitleComponent
             $attributes = array();
             if (isset($edge->node->attributes) && is_array($edge->node->attributes) && count($edge->node->attributes) > 0) {
                 foreach ($edge->node->attributes as $attribute) {
-                    if (!empty($attribute->text)) {
+                    if (isset($attribute->text) && $attribute->text !== '') {
                         $attributes[] = $attribute->text;
                     }
                 }

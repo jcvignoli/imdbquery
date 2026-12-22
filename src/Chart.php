@@ -230,7 +230,7 @@ EOF;
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }
-                if (!empty($edge->node->item->knownFor->edges)) {
+                if (isset($edge->node->item->knownFor->edges) && is_array($edge->node->item->knownFor->edges) && count($edge->node->item->knownFor->edges) > 0) {
                     $rawKnownId = $edge->node->item->knownFor->edges[0]->node->title->id ?? null;
                     $knownFor = array(
                         'id' => is_string($rawKnownId) ?
@@ -239,9 +239,9 @@ EOF;
                         'year' => $edge->node->item->knownFor->edges[0]->node->title->releaseYear->year
                     );
                 }
-                if (!empty($edge->node->item->creditSummary->categories)) {
+                if (isset($edge->node->item->creditSummary->categories) && is_array($edge->node->item->creditSummary->categories)) {
                     foreach ($edge->node->item->creditSummary->categories as $item) {
-                        if (!empty($item->category->text)) {
+                        if (isset($item->category->text) && $item->category->text !== '') {
                             $credits[] = $item->category->text;
                         }
                     }
@@ -349,7 +349,7 @@ EOF;
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }
-                if (!empty($edge->node->knownFor->edges)) {
+                if (isset($edge->node->knownFor->edges) && is_array($edge->node->knownFor->edges) && count($edge->node->knownFor->edges) > 0) {
                     $rawKnownId = $edge->node->knownFor->edges[0]->node->title->id ?? null;
                     $knownFor = array(
                         'id' => is_string($rawKnownId) ?
@@ -358,9 +358,9 @@ EOF;
                         'year' => $edge->node->knownFor->edges[0]->node->title->releaseYear->year
                     );
                 }
-                if (!empty($edge->node->creditCategories)) {
+                if (isset($edge->node->creditCategories) && is_array($edge->node->creditCategories)) {
                     foreach ($edge->node->creditCategories as $item) {
-                        if (!empty($item->category->text)) {
+                        if (isset($item->category->text) && $item->category->text !== '') {
                             $credits[] = $item->category->text;
                         }
                     }
@@ -420,7 +420,7 @@ EOF;
     {
         $mostPopularTitleResults = array();
         $filter = '';
-        if (!empty($genreId)) {
+        if ($genreId !== '') {
             $filter = 'genreConstraint:{allGenreIds:["' . $genreId . '"]}';
         }
 
@@ -490,9 +490,9 @@ EOF;
                     $thumbUrl = $img . $parameter;
                 }
                 $genres = array();
-                if (!empty($edge->node->titleGenres->genres)) {
+                if (isset($edge->node->titleGenres->genres) && is_array($edge->node->titleGenres->genres)) {
                     foreach ($edge->node->titleGenres->genres as $genre) {
-                        if (!empty($genre->genre->text)) {
+                        if (isset($genre->genre->text) && $genre->genre->text !== '') {
                             $genres[] = $genre->genre->text;
                         }
                     }
@@ -606,7 +606,12 @@ EOF;
                     $thumbUrl = $img . $parameter;
                 }
                 $weeks = null;
-                if (!empty($edge->title->releaseDate->day) && !empty($edge->title->releaseDate->month) && !empty($edge->title->releaseDate->year)) {
+                if (
+                    isset($edge->title->releaseDate->day, $edge->title->releaseDate->month, $edge->title->releaseDate->year)
+                    && $edge->title->releaseDate->day !== 0
+                    && $edge->title->releaseDate->month !== 0
+                    && $edge->title->releaseDate->year !== 0
+                ) {
                     $startDate = $edge->title->releaseDate->month . '/' .
                                 $edge->title->releaseDate->day . '/' .
                                 $edge->title->releaseDate->year;

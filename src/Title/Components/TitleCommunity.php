@@ -45,7 +45,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function faq(bool $spoil = false): array
     {
-        if (empty($this->faqs)) {
+        if ($this->faqs === []) {
             $filter = $spoil === false ? ', filter: {spoilers: EXCLUDE_SPOILERS}' : '';
             $query = TitleQueries::FRAGMENT_FAQ;
             $data = $this->graphQlGetAll("Faq", "faqs", $query, $filter);
@@ -69,7 +69,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function recommendation(): array
     {
-        if (empty($this->recommendations)) {
+        if ($this->recommendations === []) {
             $query = TitleQueries::QUERY_RECOMMENDATIONS;
             $data = $this->graphql->query($query, "Recommendations", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -170,7 +170,7 @@ class TitleCommunity extends AbstractTitleComponent
         if ($this->mainTop250 === 0) {
             $query = TitleQueries::QUERY_TOP_RATED;
             $data = $this->graphql->query($query, "TopRated", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->ratingsSummary->topRanking->rank)) {
+            if (isset($data->title->ratingsSummary->topRanking->rank) && $data->title->ratingsSummary->topRanking->rank !== 0) {
                 if ($data->title->ratingsSummary->topRanking->rank <= 250) {
                     $this->mainTop250 = $data->title->ratingsSummary->topRanking->rank;
                 }
@@ -186,7 +186,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function featuredReview(): array
     {
-        if (empty($this->featuredReviews)) {
+        if ($this->featuredReviews === []) {
             $query = TitleQueries::QUERY_REVIEWS;
             $data = $this->graphql->query($query, "Reviews", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -223,7 +223,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function watchOption(): array
     {
-        if (empty($this->watchOption)) {
+        if ($this->watchOption === []) {
             $query = TitleQueries::QUERY_WATCH_OPTION;
             $data = $this->graphql->query($query, "WatchOption", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -244,7 +244,7 @@ class TitleCommunity extends AbstractTitleComponent
                     ) {
                         foreach ($item->watchOptions as $option) {
                             $logoUrl = null;
-                            if (!empty($option->provider->logos->icon->url)) {
+                            if (isset($option->provider->logos->icon->url) && $option->provider->logos->icon->url !== '') {
                                 $img = str_replace('.png', '', $option->provider->logos->icon->url);
                                 $logoUrl = $img . 'QL100_UX250_.png';
                             }
@@ -270,7 +270,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function news(): array
     {
-        if (empty($this->news)) {
+        if ($this->news === []) {
             $query = TitleQueries::QUERY_NEWS;
             $data = $this->graphql->query($query, "News", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -329,7 +329,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function mainaward(): array
     {
-        if (empty($this->mainAwards)) {
+        if ($this->mainAwards === []) {
             $this->mainAwards = [
                 'award' => null,
                 'nominations' => null,
@@ -337,7 +337,7 @@ class TitleCommunity extends AbstractTitleComponent
             ];
             $query = TitleQueries::QUERY_MAIN_AWARD;
             $data = $this->graphql->query($query, "MainAward", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->prestigiousAwardSummary)) {
+            if (isset($data->title->prestigiousAwardSummary) && $data->title->prestigiousAwardSummary instanceof \stdClass) {
                 $this->mainAwards = array(
                     'award' => $data->title->prestigiousAwardSummary->award->text,
                     'nominations' => $data->title->prestigiousAwardSummary->nominations,
@@ -378,7 +378,7 @@ class TitleCommunity extends AbstractTitleComponent
     public function award(bool $winsOnly = false, string $event = ""): array
     {
             $filter = $this->awardFilter($winsOnly, $event);
-        if (empty($this->awards)) {
+        if ($this->awards === []) {
             $query = TitleQueries::FRAGMENT_AWARD;
             $data = $this->graphQlGetAll("Award", "awardNominations", $query, $filter);
             $winnerCount = 0;
@@ -463,11 +463,11 @@ class TitleCommunity extends AbstractTitleComponent
     public function awardFilter(bool $winsOnly, string $event): string
     {
             $filter = ', sort: {by: PRESTIGIOUS, order: DESC}';
-        if (!empty($event) || $winsOnly === true) {
+        if ($event !== '' || $winsOnly === true) {
             $filter .= ', filter:{';
             if ($winsOnly === true) {
                 $filter .= 'wins:WINS_ONLY';
-                if (empty($event)) {
+                if ($event === '') {
                     $filter .= '}';
                 } else {
                     $filter .= ', events:"' . trim($event) . '"}';

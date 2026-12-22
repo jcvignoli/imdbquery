@@ -29,7 +29,7 @@ class KeywordSearch extends MdbBase
         $results = array();
 
         // check if $keywords is empty, return empty array
-        if (empty(trim($keywords))) {
+        if (trim($keywords) === '') {
             return $results;
         }
         $inputKeywords = '"' . trim($keywords) . '"';

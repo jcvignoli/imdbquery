@@ -100,7 +100,6 @@ class TitleSearchExecutor
                 $return = Title::fromSearchResult(
                     $id,
                     $title,
-                    $origTitle,
                     $yearRange,
                     $movieType,
                     $this->config,

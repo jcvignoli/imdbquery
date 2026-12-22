@@ -33,7 +33,7 @@ class CompanySearch extends MdbBase
         $results = array();
 
         // check if $company is empty, return empty array
-        if (empty(trim($company))) {
+        if (trim($company) === '') {
             return $results;
         }
         $inputCompany = '"' . trim($company) . '"';

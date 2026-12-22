@@ -28,7 +28,7 @@ final class CalendarHydrator
      */
     public static function buildDateString(array $dateParts): string|false
     {
-        if (!empty($dateParts['month']) && !empty($dateParts['day']) && !empty($dateParts['year'])) {
+        if ($dateParts['month'] !== '' && $dateParts['day'] !== '' && $dateParts['year'] !== '') {
             return $dateParts['month'] . '/' .
                 $dateParts['day'] . '/' .
                 $dateParts['year'];
@@ -52,10 +52,10 @@ final class CalendarHydrator
         int $thumbWidth,
         int $thumbHeight
     ): string {
-        if ($primaryImage !== null && isset($primaryImage->url) && !empty($primaryImage->url)) {
+        if ($primaryImage !== null && isset($primaryImage->url) && is_string($primaryImage->url) && $primaryImage->url !== '') {
             $fullImageWidth = (int) ($primaryImage->width ?? 0);
             $fullImageHeight = (int) ($primaryImage->height ?? 0);
-            $img = str_replace('.jpg', '', (string) $primaryImage->url);
+            $img = str_replace('.jpg', '', $primaryImage->url);
             $parameter = $imageFunctions->resultParameter(
                 $fullImageWidth,
                 $fullImageHeight,
@@ -104,9 +104,13 @@ final class CalendarHydrator
         }
 
         $genres = [];
-        if (!empty($node->titleGenres->genres) && is_array($node->titleGenres->genres)) {
+        if (
+            isset($node->titleGenres->genres)
+            && is_array($node->titleGenres->genres)
+            && count($node->titleGenres->genres) > 0
+        ) {
             foreach ($node->titleGenres->genres as $genre) {
-                if (is_object($genre) && !empty($genre->genre->text)) {
+                if (is_object($genre) && isset($genre->genre->text) && (string) $genre->genre->text !== '') {
                     $genres[] = (string) $genre->genre->text;
                 }
             }
@@ -114,11 +118,16 @@ final class CalendarHydrator
 
         $cast = [];
         if (
-            !empty($node->principalCredits[0]->credits)
+            isset($node->principalCredits[0]->credits)
             && is_array($node->principalCredits[0]->credits)
+            && count($node->principalCredits[0]->credits) > 0
         ) {
             foreach ($node->principalCredits[0]->credits as $credit) {
-                if (is_object($credit) && !empty($credit->name->nameText->text)) {
+                if (
+                    is_object($credit)
+                    && isset($credit->name->nameText->text)
+                    && (string) $credit->name->nameText->text !== ''
+                ) {
                     $cast[] = (string) $credit->name->nameText->text;
                 }
             }
@@ -165,14 +174,14 @@ final class CalendarHydrator
 
         /** @var array<string, list<array{nameId: string, name: string}>> $credits */
         $credits = [];
-        if ($item !== null && !empty($item->principalCredits) && is_array($item->principalCredits)) {
+        if ($item !== null && isset($item->principalCredits) && is_array($item->principalCredits) && count($item->principalCredits) > 0) {
             foreach ($item->principalCredits as $principalCredit) {
                 if (!is_object($principalCredit)) {
                     continue;
                 }
                 $category = (string) ($principalCredit->category->text ?? '');
                 $temp = [];
-                if (!empty($principalCredit->credits) && is_array($principalCredit->credits)) {
+                if (isset($principalCredit->credits) && is_array($principalCredit->credits) && count($principalCredit->credits) > 0) {
                     foreach ($principalCredit->credits as $credit) {
                         if (!is_object($credit)) {
                             continue;

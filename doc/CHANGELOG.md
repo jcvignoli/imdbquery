@@ -10,6 +10,8 @@ v3.0 beta ongoing
 * Fixed null-safety warning in TitleEpisodes::isOngoing() when called on non-series titles and updated Title::plot()/budget() PHPDoc types.
 * Refactored TitleCombined, TitleSearch, and TitleSearchAdvanced: extracted GraphQL queries into TitleQueries (`QUERY_TITLE_COMBINED_MAIN`, `buildMainSearchQuery`, `buildAdvancedSearchQuery`), shared hydration into TitleHydrator, and domain logic into lazy-loaded Title\Components classes (`TitleCombinedOverview`, `TitleSearchExecutor`, `TitleSearchConstraints`, `TitleAdvancedSearchExecutor`), with PHPUnit regression tests in TitleSearchAndCombinedTest.
 * Refactored Calendar architecture: extracted GraphQL queries into Calendar\CalendarQueries, centralized edge/image/release-date normalization in Calendar\CalendarHydrator, and modularized domain logic into lazy-loaded Calendar\Components classes (`ComingSoonCalendar`, `StreamingCalendar`) with delegating proxy methods on Calendar, plus PHPUnit tests in tests/CalendarTest.php and a PHPCS formatting fix in Title\Components\TitleSearchExecutor.
+* Removed unused `$orignalTitle` parameter from `Title::fromSearchResult()` and updated callers (`TitleSearchExecutor`, `TitleTest`).
+* Removed the `Construct empty() is not allowed` ignore rule from `phpstan.neon` and replaced all 246 `empty()` calls across `src/` with strict comparisons (`=== []`, `=== ''`, `=== null`, `isset()`, `instanceof \stdClass`, etc.).
 * Added PHPUnit regression test suite in tests/ backed by demo/cache fixtures.
 
 v2.1.4

@@ -149,7 +149,7 @@ class Name extends MdbBase
      */
     public function name(): ?string
     {
-        if (empty($this->fullName)) {
+        if ($this->fullName === null || $this->fullName === '') {
             $query = <<<EOF
 query Name(\$id: ID!) {
   name(id: \$id) {
@@ -160,7 +160,7 @@ query Name(\$id: ID!) {
 }
 EOF;
             $data = $this->graphql->query($query, "Name", ["id" => "nm$this->imdbID"]);
-            if (!empty($data->name->nameText->text)) {
+            if (isset($data->name->nameText->text) && $data->name->nameText->text !== '') {
                 $this->fullName = $data->name->nameText->text;
             }
         }
@@ -175,13 +175,13 @@ EOF;
      */
     public function photo(bool $thumb = true): string|bool|null
     {
-        if (empty($this->mainPoster)) {
+        if ($this->mainPoster === null || $this->mainPoster === '') {
             $this->populatePoster();
         }
-        if ($thumb === false && empty($this->mainPoster)) {
+        if ($thumb === false && ($this->mainPoster === null || $this->mainPoster === '')) {
             return false;
         }
-        if ($thumb === true && empty($this->mainPosterThumb)) {
+        if ($thumb === true && ($this->mainPosterThumb === null || $this->mainPosterThumb === '')) {
             return false;
         }
         if ($thumb === true) {
@@ -276,7 +276,7 @@ EOF;
      */
     public function birthname(): ?string
     {
-        if (empty($this->birthName)) {
+        if ($this->birthName === null || $this->birthName === '') {
             $query = <<<EOF
 query BirthName(\$id: ID!) {
   name(id: \$id) {
@@ -287,7 +287,7 @@ query BirthName(\$id: ID!) {
 }
 EOF;
             $data = $this->graphql->query($query, "BirthName", ["id" => "nm$this->imdbID"]);
-            if (!empty($data->name->birthName->text)) {
+            if (isset($data->name->birthName->text) && $data->name->birthName->text !== '') {
                 $this->birthName = $data->name->birthName->text;
             }
         }
@@ -301,7 +301,7 @@ EOF;
      */
     public function nickname(): array
     {
-        if (empty($this->nickName)) {
+        if ($this->nickName === []) {
             $query = <<<EOF
 query NickName(\$id: ID!) {
   name(id: \$id) {
@@ -321,7 +321,7 @@ EOF;
                 count($data->name->nickNames) > 0
             ) {
                 foreach ($data->name->nickNames as $nickName) {
-                    if (!empty($nickName->text)) {
+                    if (isset($nickName->text) && $nickName->text !== '') {
                         $this->nickName[] = $nickName->text;
                     }
                 }
@@ -337,7 +337,7 @@ EOF;
      */
     public function akaName(): array
     {
-        if (empty($this->akaName)) {
+        if ($this->akaName === []) {
             $query = <<<EOF
 query AkaName(\$id: ID!) {
   name(id: \$id) {
@@ -361,7 +361,7 @@ EOF;
                 count($data->name->akas->edges) > 0
             ) {
                 foreach ($data->name->akas->edges as $edge) {
-                    if (!empty($edge->node->text)) {
+                    if (isset($edge->node->text) && $edge->node->text !== '') {
                         $this->akaName[] = $edge->node->text;
                     }
                 }
@@ -385,7 +385,7 @@ EOF;
      */
     public function born(): ?array
     {
-        if (empty($this->birthday)) {
+        if ($this->birthday === null || $this->birthday === []) {
             $query = <<<EOF
 query BirthDate(\$id: ID!) {
   name(id: \$id) {
@@ -441,7 +441,7 @@ EOF;
      */
     public function died(): array
     {
-        if (empty($this->deathday)) {
+        if ($this->deathday === []) {
             $query = <<<EOF
 query DeathDate(\$id: ID!) {
   name(id: \$id) {
@@ -497,7 +497,7 @@ EOF;
      */
     public function age(): ?int
     {
-        if (empty($this->age)) {
+        if ($this->age === null) {
             $query = <<<EOF
 query Age(\$id: ID!) {
   name(id: \$id) {
@@ -508,7 +508,7 @@ query Age(\$id: ID!) {
 }
 EOF;
             $data = $this->graphql->query($query, "Age", ["id" => "nm$this->imdbID"]);
-            if (!empty($data->name->age->value)) {
+            if (isset($data->name->age->value) && $data->name->age->value !== 0) {
                 $this->age = $data->name->age->value;
             }
         }
@@ -522,7 +522,7 @@ EOF;
      */
     public function profession(): array
     {
-        if (empty($this->professions)) {
+        if ($this->professions === []) {
             $query = <<<EOF
 query Professions(\$id: ID!) {
   name(id: \$id) {
@@ -544,7 +544,7 @@ EOF;
                 count($data->name->primaryProfessions) > 0
             ) {
                 foreach ($data->name->primaryProfessions as $primaryProfession) {
-                    if (!empty($primaryProfession->category->text)) {
+                    if (isset($primaryProfession->category->text) && $primaryProfession->category->text !== '') {
                         $this->professions[] = $primaryProfession->category->text;
                     }
                 }
@@ -564,7 +564,7 @@ EOF;
      */
     public function rank(): array
     {
-        if (empty($this->popRank)) {
+        if ($this->popRank === []) {
             $query = <<<EOF
 query Rank(\$id: ID!) {
   name(id: \$id) {
@@ -580,7 +580,7 @@ query Rank(\$id: ID!) {
 EOF;
 
             $data = $this->graphql->query($query, "Rank", ["id" => "nm$this->imdbID"]);
-            if (!empty($data->name->meterRanking->currentRank)) {
+            if (isset($data->name->meterRanking->currentRank) && $data->name->meterRanking->currentRank !== 0) {
                 $this->popRank = array(
                     'currentRank' => $data->name->meterRanking->currentRank,
                     'changeDirection' => isset($data->name->meterRanking->rankChange->changeDirection) ?
@@ -604,7 +604,7 @@ EOF;
      */
     public function height(): array
     {
-        if (empty($this->bodyheight)) {
+        if ($this->bodyheight === []) {
             $query = <<<EOF
 query BodyHeight(\$id: ID!) {
   name(id: \$id) {
@@ -617,7 +617,7 @@ query BodyHeight(\$id: ID!) {
 }
 EOF;
             $data = $this->graphql->query($query, "BodyHeight", ["id" => "nm$this->imdbID"]);
-            if (!empty($data->name->height->measurement->value)) {
+            if (isset($data->name->height->measurement->value) && $data->name->height->measurement->value !== 0) {
                 $value = $data->name->height->measurement->value;
                 $inchesTotal = $value * 0.393701;
                 $feet = intval($inchesTotal / 12);
@@ -644,7 +644,7 @@ EOF;
      */
     public function spouse(): array
     {
-        if (empty($this->spouses)) {
+        if ($this->spouses === []) {
             $query = <<<EOF
 query Spouses(\$id: ID!) {
   name(id: \$id) {
@@ -698,7 +698,7 @@ EOF;
                 foreach ($data->name->spouses as $spouse) {
                     // Spouse id
                     $imdbId = null;
-                    if (!empty($spouse->spouse->name)) {
+                    if (isset($spouse->spouse->name) && is_object($spouse->spouse->name)) {
                         if (isset($spouse->spouse->name->id) && is_string($spouse->spouse->name->id) && $spouse->spouse->name->id !== '') {
                             $imdbId = str_replace('nm', '', $spouse->spouse->name->id);
                         }
@@ -748,7 +748,7 @@ EOF;
                         count($spouse->attributes) > 0
                     ) {
                         foreach ($spouse->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 if (stripos($attribute->text, "child") !== false) {
                                     $children = (int) preg_replace('/[^0-9]/', '', $attribute->text);
                                 } else {
@@ -782,7 +782,7 @@ EOF;
      */
     public function children(): array
     {
-        if (empty($this->children)) {
+        if ($this->children === []) {
             return $this->nameDetailsParse("CHILDREN", $this->children);
         }
         return $this->children;
@@ -795,7 +795,7 @@ EOF;
      */
     public function parents(): array
     {
-        if (empty($this->parents)) {
+        if ($this->parents === []) {
             return $this->nameDetailsParse("PARENTS", $this->parents);
         }
         return $this->parents;
@@ -808,7 +808,7 @@ EOF;
      */
     public function relatives(): array
     {
-        if (empty($this->relatives)) {
+        if ($this->relatives === []) {
             return $this->nameDetailsParse("OTHERS", $this->relatives);
         }
         return $this->relatives;
@@ -824,7 +824,7 @@ EOF;
      */
     public function bio(): array
     {
-        if (empty($this->bioBio)) {
+        if ($this->bioBio === []) {
             $query = <<<EOF
 query MiniBio(\$id: ID!) {
   name(id: \$id) {
@@ -872,7 +872,7 @@ EOF;
      */
     public function trivia(): array
     {
-        if (empty($this->bioTrivia)) {
+        if ($this->bioTrivia === []) {
             return $this->dataParse("trivia", $this->bioTrivia);
         }
         return $this->bioTrivia;
@@ -885,7 +885,7 @@ EOF;
      */
     public function quotes(): array
     {
-        if (empty($this->bioQuotes)) {
+        if ($this->bioQuotes === []) {
             return $this->dataParse("quotes", $this->bioQuotes);
         }
         return $this->bioQuotes;
@@ -898,7 +898,7 @@ EOF;
      */
     public function trademark(): array
     {
-        if (empty($this->bioTrademark)) {
+        if ($this->bioTrademark === []) {
             return $this->dataParse("trademarks", $this->bioTrademark);
         }
         return $this->bioTrademark;
@@ -911,7 +911,7 @@ EOF;
      */
     public function salary(): array
     {
-        if (empty($this->bioSalary)) {
+        if ($this->bioSalary === []) {
             $query = <<<EOF
 title {
   titleText {
@@ -934,9 +934,9 @@ EOF;
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     $comments = array();
-                    if (!empty($edge->node->attributes)) {
+                    if (isset($edge->node->attributes) && is_array($edge->node->attributes)) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (!empty($attribute->text)) {
+                            if (isset($attribute->text) && $attribute->text !== '') {
                                 $comments[] = $attribute->text;
                             }
                         }
@@ -975,7 +975,7 @@ EOF;
      */
     public function pubprints(): array
     {
-        if (empty($this->pubPrints)) {
+        if ($this->pubPrints === []) {
             $filter = ', filter: {categories: ["namePrintBiography"]}';
             $query = <<<EOF
 ... on NamePrintBiography {
@@ -993,9 +993,9 @@ EOF;
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     $authors = array();
-                    if (!empty($edge->node->authors)) {
+                    if (isset($edge->node->authors) && is_array($edge->node->authors)) {
                         foreach ($edge->node->authors as $author) {
-                            if (!empty($author->plainText)) {
+                            if (isset($author->plainText) && $author->plainText !== '') {
                                 $authors[] = $author->plainText;
                             }
                         }
@@ -1029,7 +1029,7 @@ EOF;
      */
     public function pubmovies(): array
     {
-        if (empty($this->pubMovies)) {
+        if ($this->pubMovies === []) {
             $filter = ', filter: {categories: ["nameFilmBiography"]}';
             $query = <<<EOF
 ... on NameFilmBiography {
@@ -1094,7 +1094,7 @@ EOF;
      */
     public function pubportrayal(): array
     {
-        if (empty($this->pubPortrayal)) {
+        if ($this->pubPortrayal === []) {
             $filter = ', filter: {categories: ["namePortrayal"]}';
             $query = <<<EOF
 ... on NamePortrayal {
@@ -1134,7 +1134,7 @@ EOF;
      */
     public function pubarticle(): array
     {
-        if (empty($this->pubArticle)) {
+        if ($this->pubArticle === []) {
             $this->pubArticle = $this->pubOtherListing("PublicityArticle");
         }
         return $this->pubArticle;
@@ -1147,7 +1147,7 @@ EOF;
      */
     public function pubinterview(): array
     {
-        if (empty($this->pubInterview)) {
+        if ($this->pubInterview === []) {
             $this->pubInterview = $this->pubOtherListing("PublicityInterview");
         }
         return $this->pubInterview;
@@ -1160,7 +1160,7 @@ EOF;
      */
     public function pubmagazine(): array
     {
-        if (empty($this->pubMagazine)) {
+        if ($this->pubMagazine === []) {
             $this->pubMagazine = $this->pubOtherListing("PublicityMagazineCover");
         }
         return $this->pubMagazine;
@@ -1173,7 +1173,7 @@ EOF;
      */
     public function pubpictorial(): array
     {
-        if (empty($this->pubPictorial)) {
+        if ($this->pubPictorial === []) {
             $this->pubPictorial = $this->pubOtherListing("PublicityPictorial");
         }
         return $this->pubPictorial;
@@ -1199,7 +1199,7 @@ EOF;
      */
     public function otherWorks(): array
     {
-        if (empty($this->otherWorks)) {
+        if ($this->otherWorks === []) {
             $query = <<<EOF
 category {
   text
@@ -1263,7 +1263,7 @@ EOF;
             'sound' => 'sound',
             'misc' => 'misc'
         );
-        if (empty($this->externalSites)) {
+        if ($this->externalSites === []) {
             foreach ($categoryIds as $categoryId) {
                 $this->externalSites[$categoryId] = array();
             }
@@ -1282,17 +1282,17 @@ EOF;
             if (count($edges) > 0) {
                 foreach ($edges as $edge) {
                     $language = array();
-                    if (!empty($edge->node->externalLinkLanguages)) {
+                    if (isset($edge->node->externalLinkLanguages) && is_array($edge->node->externalLinkLanguages)) {
                         foreach ($edge->node->externalLinkLanguages as $lang) {
-                            if (!empty($lang->text)) {
+                            if (isset($lang->text) && $lang->text !== '') {
                                 $language[] = $lang->text;
                             }
                         }
                     }
                     $this->externalSites[$categoryIds[$edge->node->externalLinkCategory->id]][] = array(
-                        'label' => !empty($edge->node->label) ?
+                        'label' => isset($edge->node->label) && $edge->node->label !== '' ?
                                         $edge->node->label : null,
-                        'url' => !empty($edge->node->url) ?
+                        'url' => isset($edge->node->url) && $edge->node->url !== '' ?
                                         $edge->node->url : null,
                         'language' => $language
                     );
@@ -1312,7 +1312,7 @@ EOF;
      */
     public function mainphoto(int $amount = 6, bool $thumb = true): array
     {
-        if (empty($this->mainPhoto)) {
+        if ($this->mainPhoto === []) {
             $query = <<<EOF
 query MainPhoto(\$id: ID!) {
   name(id: \$id) {
@@ -1372,7 +1372,7 @@ EOF;
      */
     public function award(bool $winsOnly = false, string $event = ""): array
     {
-        if (empty($this->awards)) {
+        if ($this->awards === []) {
             $filter = $this->awardFilter($winsOnly, $event);
             $query = <<<EOF
 award {
@@ -1500,7 +1500,7 @@ EOF;
      */
     public function creditKnownFor(): array
     {
-        if (empty($this->creditKnownFor)) {
+        if ($this->creditKnownFor === []) {
             $query = <<<EOF
 query KnownFor(\$id: ID!) {
   name(id: \$id) {
@@ -1566,7 +1566,7 @@ EOF;
                         count($edge->node->credit->characters) > 0
                     ) {
                         foreach ($edge->node->credit->characters as $character) {
-                            if (!empty($character->name)) {
+                            if (isset($character->name) && $character->name !== '') {
                                 $characters[] = $character->name;
                             }
                         }
@@ -1608,7 +1608,7 @@ EOF;
      */
     public function credit(): array
     {
-        if (empty($this->credits)) {
+        if ($this->credits === []) {
             $query = <<<EOF
 category {
   id
@@ -1652,7 +1652,7 @@ EOF;
                         count($edge->node->characters) > 0
                     ) {
                         foreach ($edge->node->characters as $character) {
-                            if (!empty($character->name)) {
+                            if (isset($character->name) && $character->name !== '') {
                                 $characters[] = $character->name;
                             }
                         }
@@ -1664,7 +1664,7 @@ EOF;
                         count($edge->node->jobs) > 0
                     ) {
                         foreach ($edge->node->jobs as $job) {
-                            if (!empty($job->text)) {
+                            if (isset($job->text) && $job->text !== '') {
                                 $jobs[] = $job->text;
                             }
                         }
@@ -1684,7 +1684,7 @@ EOF;
                         }
                     }
                    // category Id
-                    $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
@@ -1729,7 +1729,7 @@ EOF;
      */
     public function video(): array
     {
-        if (empty($this->videos)) {
+        if ($this->videos === []) {
             $query = <<<EOF
 query Video(\$id: ID!) {
   name(id: \$id) {
@@ -1830,7 +1830,7 @@ EOF;
      */
     public function news(): array
     {
-        if (empty($this->news)) {
+        if ($this->news === []) {
             $query = <<<EOF
 query News(\$id: ID!) {
   name(id: \$id) {
@@ -1933,14 +1933,18 @@ query Poster(\$id: ID!) {
 }
 EOF;
         $data = $this->graphql->query($query, "Poster", ["id" => "nm$this->imdbID"]);
-        if (!empty($data->name->primaryImage->url)) {
+        if (isset($data->name->primaryImage->url) && $data->name->primaryImage->url !== '') {
             $img = str_replace('.jpg', '', $data->name->primaryImage->url);
 
             // full image
             $this->mainPoster = $img . 'QL100_UX1000_.jpg';
 
             // thumb image
-            if (!empty($data->name->primaryImage->width) && !empty($data->name->primaryImage->height)) {
+            if (
+                isset($data->name->primaryImage->width, $data->name->primaryImage->height)
+                && $data->name->primaryImage->width !== 0
+                && $data->name->primaryImage->height !== 0
+            ) {
                 $fullImageWidth = $data->name->primaryImage->width;
                 $fullImageHeight = $data->name->primaryImage->height;
                 $newImageWidth = $this->config->namePhotoThumbnailWidth;
@@ -2002,10 +2006,10 @@ EOF;
         $data = $this->graphQlGetAll("Data", "relations", $query, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                if (empty($edge->node->relationName->name) && empty($edge->node->relationName->nameText)) {
+                if (!isset($edge->node->relationName->name) && !isset($edge->node->relationName->nameText)) {
                     continue;
                 }
-                if (!empty($edge->node->relationName->name)) {
+                if (isset($edge->node->relationName->name) && is_object($edge->node->relationName->name)) {
                     $rawRelId = $edge->node->relationName->name->id ?? null;
                     $id = is_string($rawRelId) ?
                                 str_replace('nm', '', $rawRelId) : null;
@@ -2070,7 +2074,7 @@ EOF;
                     count($edge->node->authors) > 0
                 ) {
                     foreach ($edge->node->authors as $author) {
-                        if (!empty($author->plainText)) {
+                        if (isset($author->plainText) && $author->plainText !== '') {
                             $authors[] = $author->plainText;
                         }
                     }
@@ -2191,11 +2195,11 @@ EOF;
     public function awardFilter(bool $winsOnly, string $event): string
     {
         $filter = ', sort: {by: PRESTIGIOUS, order: DESC}';
-        if (!empty($event) || $winsOnly === true) {
+        if ($event !== '' || $winsOnly === true) {
             $filter .= ', filter:{';
             if ($winsOnly === true) {
                 $filter .= 'wins:WINS_ONLY';
-                if (empty($event)) {
+                if ($event === '') {
                     $filter .= '}';
                 } else {
                     $filter .= ', events:"' . trim($event) . '"}';

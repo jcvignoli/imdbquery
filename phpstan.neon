@@ -7,5 +7,3 @@ parameters:
     tmpDir: tmp/cache/phpstan
     paths:
         - src/
-    ignoreErrors:
-        - '#Construct empty\(\) is not allowed#'

@@ -37,13 +37,13 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function photo(bool $thumb = true): string|bool|null
     {
-        if (empty($this->mainPoster)) {
+        if ($this->mainPoster === null || $this->mainPoster === '') {
             $this->populatePoster();
         }
-        if (!$thumb && empty($this->mainPoster)) {
+        if (!$thumb && ($this->mainPoster === null || $this->mainPoster === '')) {
             return false;
         }
-        if ($thumb && empty($this->mainPosterThumb)) {
+        if ($thumb && ($this->mainPosterThumb === null || $this->mainPosterThumb === '')) {
             return false;
         }
         if ($thumb) {
@@ -136,12 +136,16 @@ class TitleMedia extends AbstractTitleComponent
     {
             $query = TitleQueries::QUERY_POSTER;
             $data = $this->graphql->query($query, "Poster", ["id" => "tt$this->imdbID"]);
-        if (!empty($data->title->primaryImage->url)) {
+        if (isset($data->title->primaryImage->url) && $data->title->primaryImage->url !== '') {
             $img = str_replace('.jpg', '', $data->title->primaryImage->url);
             // full image
             $this->mainPoster = $img . 'QL100_SX1000_.jpg';
             // thumb image
-            if (!empty($data->title->primaryImage->width) && !empty($data->title->primaryImage->height)) {
+            if (
+                isset($data->title->primaryImage->width, $data->title->primaryImage->height)
+                && $data->title->primaryImage->width !== 0
+                && $data->title->primaryImage->height !== 0
+            ) {
                 $fullImageWidth = $data->title->primaryImage->width;
                 $fullImageHeight = $data->title->primaryImage->height;
                 $newImageWidth = $this->config->photoThumbnailWidth;
@@ -162,7 +166,7 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function mainphoto(int $amount = 6, bool $thumb = true): array
     {
-        if (empty($this->mainPhoto)) {
+        if ($this->mainPhoto === []) {
             $query = TitleQueries::getMainPhotoQuery($amount);
             $data = $this->graphql->query($query, "MainPhoto", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -203,7 +207,7 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function trailer(bool $customThumb = true): array
     {
-        if (empty($this->trailers)) {
+        if ($this->trailers === []) {
             $query = TitleQueries::QUERY_TRAILERS;
             $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -221,7 +225,7 @@ class TitleMedia extends AbstractTitleComponent
                     }
                     // Embed URL
                     $embedUrl = null;
-                    if (!empty($edge->node->id)) {
+                    if (isset($edge->node->id) && $edge->node->id !== '') {
                         $embedUrl = "https://www.imdb.com/video/imdb/" . $edge->node->id . "/imdb/embed";
                         // Check if embed URL not == 404 or 401
                         $headers = @get_headers($embedUrl);
@@ -240,15 +244,15 @@ class TitleMedia extends AbstractTitleComponent
                     $thumbnailUrl = isset($edge->node->thumbnail->url) ?
                                         $edge->node->thumbnail->url : null;
                     $thumbUrl = '';
-                    if (!empty($thumbnailUrl)) {
+                    if ($thumbnailUrl !== null && $thumbnailUrl !== '') {
                         //CustomThumb
                         if ($customThumb !== false) {
                             $timeString = '';
-                            if (!empty($runtime)) {
+                            if ($runtime !== null && $runtime !== 0) {
                                 $timeString .= sprintf("%02d", ($runtime / 60)) . '%253A' . sprintf("%02d", $runtime % 60);
                             }
                             $title = '';
-                            if (!empty($titleName)) {
+                            if ($titleName !== null && $titleName !== '') {
                                 $title = rawurlencode(rawurlencode($titleName));
                             }
                             $thumbUrl = str_replace('.jpg', '', $thumbnailUrl);
@@ -290,7 +294,7 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function video(): array
     {
-        if (empty($this->videos)) {
+        if ($this->videos === []) {
             $query = TitleQueries::QUERY_VIDEOS;
             $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {

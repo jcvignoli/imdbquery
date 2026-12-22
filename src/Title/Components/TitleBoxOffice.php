@@ -42,7 +42,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function prodCompany(): array
     {
-        if (empty($this->compCreditsProd)) {
+        if ($this->compCreditsProd === []) {
             $this->compCreditsProd = $this->companyCredits("production");
         }
             return $this->compCreditsProd;
@@ -55,7 +55,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function distCompany(): array
     {
-        if (empty($this->compCreditsDist)) {
+        if ($this->compCreditsDist === []) {
             $this->compCreditsDist = $this->companyCredits("distribution");
         }
             return $this->compCreditsDist;
@@ -68,7 +68,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function specialCompany(): array
     {
-        if (empty($this->compCreditsSpecial)) {
+        if ($this->compCreditsSpecial === []) {
             $this->compCreditsSpecial = $this->companyCredits("specialEffects");
         }
             return $this->compCreditsSpecial;
@@ -81,7 +81,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function otherCompany(): array
     {
-        if (empty($this->compCreditsOther)) {
+        if ($this->compCreditsOther === []) {
             $this->compCreditsOther = $this->companyCredits("miscellaneous");
         }
             return $this->compCreditsOther;
@@ -111,13 +111,13 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function budget(): array
     {
-        if (empty($this->productionBudget)) {
+        if ($this->productionBudget === []) {
             $query = TitleQueries::QUERY_PRODUCTION_BUDGET;
             $data = $this->graphql->query($query, "ProductionBudget", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
                 return $this->productionBudget;
             }
-            if (!empty($data->title->productionBudget->budget->amount)) {
+            if (isset($data->title->productionBudget->budget->amount) && $data->title->productionBudget->budget->amount !== 0) {
                 $this->productionBudget = array(
                     'amount' => $data->title->productionBudget->budget->amount,
                     'currency' => isset($data->title->productionBudget->budget->currency) ?
@@ -135,7 +135,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function gross(): array
     {
-        if (empty($this->grosses)) {
+        if ($this->grosses === []) {
             $query = TitleQueries::QUERY_RANKED_LIFETIME_GROSSES;
             $data = $this->graphql->query($query, "RankedLifetimeGrosses", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -147,7 +147,7 @@ class TitleBoxOffice extends AbstractTitleComponent
                 count($data->title->rankedLifetimeGrosses->edges) > 0
             ) {
                 foreach ($data->title->rankedLifetimeGrosses->edges as $edge) {
-                    if (!empty($edge->node->boxOfficeAreaType->text)) {
+                    if (isset($edge->node->boxOfficeAreaType->text) && $edge->node->boxOfficeAreaType->text !== '') {
                         $this->grosses[] = array(
                             'areatype' => $edge->node->boxOfficeAreaType->text,
                             'amount' => $edge->node->total->amount ?? null,

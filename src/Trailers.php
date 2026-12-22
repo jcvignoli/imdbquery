@@ -106,12 +106,14 @@ EOF;
                 $videoId = $rawVideoId !== null ? str_replace('vi', '', $rawVideoId) : null;
 
                 if (
-                    !empty($edge->primaryTitle->primaryImage->url) &&
+                    isset($edge->primaryTitle->primaryImage->url) &&
+                    is_string($edge->primaryTitle->primaryImage->url) &&
+                    $edge->primaryTitle->primaryImage->url !== '' &&
                     isset($edge->primaryTitle->primaryImage->width, $edge->primaryTitle->primaryImage->height)
                 ) {
                     $fullImageWidth = (int) $edge->primaryTitle->primaryImage->width;
                     $fullImageHeight = (int) $edge->primaryTitle->primaryImage->height;
-                    $img = str_replace('.jpg', '', (string) $edge->primaryTitle->primaryImage->url);
+                    $img = str_replace('.jpg', '', $edge->primaryTitle->primaryImage->url);
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }
@@ -124,7 +126,7 @@ EOF;
                     'title' => isset($edge->primaryTitle->titleText->text) && is_string($edge->primaryTitle->titleText->text) ? $edge->primaryTitle->titleText->text : null,
                     'trailerCreateDate' => isset($edge->createdDate) && is_string($edge->createdDate) ? $edge->createdDate : null,
                     'trailerRuntime' => isset($edge->runtime->value) && is_numeric($edge->runtime->value) ? (int) $edge->runtime->value : null,
-                    'playbackUrl' => !empty($videoId) ? 'https://www.imdb.com/video/vi' . $videoId . '/' : null,
+                    'playbackUrl' => $videoId !== null && $videoId !== '' ? 'https://www.imdb.com/video/vi' . $videoId . '/' : null,
                     'thumbnailUrl' => $thumbUrl,
                     'releaseDate' => isset($edge->primaryTitle->releaseDate->displayableProperty->value->plainText) && is_string($edge->primaryTitle->releaseDate->displayableProperty->value->plainText) ? $edge->primaryTitle->releaseDate->displayableProperty->value->plainText : null,
                     'contentType' => isset($edge->name->value) && is_string($edge->name->value) ? $edge->name->value : null
@@ -216,12 +218,14 @@ EOF;
                 }
 
                 if (
-                    !empty($edge->primaryImage->url) &&
+                    isset($edge->primaryImage->url) &&
+                    is_string($edge->primaryImage->url) &&
+                    $edge->primaryImage->url !== '' &&
                     isset($edge->primaryImage->width, $edge->primaryImage->height)
                 ) {
                     $fullImageWidth = (int) $edge->primaryImage->width;
                     $fullImageHeight = (int) $edge->primaryImage->height;
-                    $img = str_replace('.jpg', '', (string) $edge->primaryImage->url);
+                    $img = str_replace('.jpg', '', $edge->primaryImage->url);
                     $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
                     $thumbUrl = $img . $parameter;
                 }

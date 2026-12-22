@@ -153,9 +153,9 @@ EOF;
         }
         //CompanyTypes
         $companyTypes = array();
-        if (!empty($data->company->companyTypes)) {
+        if (isset($data->company->companyTypes) && is_array($data->company->companyTypes)) {
             foreach ($data->company->companyTypes as $companyType) {
-                if (!empty($companyType->text)) {
+                if (isset($companyType->text) && $companyType->text !== '') {
                     $companyTypes[] = $companyType->text;
                 }
             }
@@ -163,11 +163,11 @@ EOF;
 
         // KeyStaff
         $keyStaff = array();
-        if (!empty($data->company->keyStaff->edges)) {
+        if (isset($data->company->keyStaff->edges) && is_array($data->company->keyStaff->edges)) {
             foreach ($data->company->keyStaff->edges as $staff) {
                 // Employments
                 $employments = array();
-                if (!empty($staff->node->summary->employment)) {
+                if (isset($staff->node->summary->employment) && is_array($staff->node->summary->employment)) {
                     foreach ($staff->node->summary->employment as $list) {
                         $employments[] = array(
                             'employmentTitle' => isset($list->title->text) ?
@@ -192,11 +192,11 @@ EOF;
 
         // KnownFor
         $knownFor = array();
-        if (!empty($data->company->knownForTitles->edges)) {
+        if (isset($data->company->knownForTitles->edges) && is_array($data->company->knownForTitles->edges)) {
             foreach ($data->company->knownForTitles->edges as $title) {
                 // Jobs
                 $jobs = array();
-                if (!empty($title->node->summary->jobs)) {
+                if (isset($title->node->summary->jobs) && is_array($title->node->summary->jobs)) {
                     foreach ($title->node->summary->jobs as $job) {
                         $jobs[] = array(
                             'category' => isset($job->category->text) ?
@@ -209,9 +209,9 @@ EOF;
 
                 // Countries
                 $countries = array();
-                if (!empty($title->node->summary->countries)) {
+                if (isset($title->node->summary->countries) && is_array($title->node->summary->countries)) {
                     foreach ($title->node->summary->countries as $country) {
-                        if (!empty($country->text)) {
+                        if (isset($country->text) && $country->text !== '') {
                             $countries[] = $country->text;
                         }
                     }
@@ -234,7 +234,7 @@ EOF;
 
         //Affiliations
         $affiliations = array();
-        if (!empty($data->company->affiliations->edges)) {
+        if (isset($data->company->affiliations->edges) && is_array($data->company->affiliations->edges)) {
             foreach ($data->company->affiliations->edges as $affiliation) {
                     $affiliations[] = array(
                         'companyName' => isset($affiliation->node->company->companyText->text) ?

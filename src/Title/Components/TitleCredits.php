@@ -52,7 +52,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function principalCredits(): array
     {
-        if (empty($this->creditsPrincipal)) {
+        if ($this->creditsPrincipal === []) {
             $query = TitleQueries::QUERY_PRINCIPAL_CREDITS;
             $data = $this->graphql->query($query, "PrincipalCredits", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -103,7 +103,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function cast(): array
     {
-        if (empty($this->creditsCast)) {
+        if ($this->creditsCast === []) {
             $filter = ', filter:{categories:["cast"]}';
             $query = TitleQueries::FRAGMENT_CAST;
             $data = $this->graphQlGetAll("CreditQuery", "credits", $query, $filter);
@@ -127,7 +127,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function director(): array
     {
-        if (!empty($this->creditsDirector)) {
+        if ($this->creditsDirector !== []) {
             return $this->creditsDirector;
         }
         $directorData = $this->creditHelper("director");
@@ -143,7 +143,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function cinematographer(): array
     {
-        if (!empty($this->creditsCinematographer)) {
+        if ($this->creditsCinematographer !== []) {
             return $this->creditsCinematographer;
         }
         $cinematographerData = $this->creditHelper("cinematographer");
@@ -159,7 +159,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function writer(): array
     {
-        if (!empty($this->creditsWriter)) {
+        if ($this->creditsWriter !== []) {
             return $this->creditsWriter;
         }
         $writerData = $this->creditHelper("writer");
@@ -174,7 +174,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function producer(): array
     {
-        if (!empty($this->creditsProducer)) {
+        if ($this->creditsProducer !== []) {
             return $this->creditsProducer;
         }
             $producerData = $this->creditHelper("producer");
@@ -189,7 +189,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function composer(): array
     {
-        if (!empty($this->creditsComposer)) {
+        if ($this->creditsComposer !== []) {
             return $this->creditsComposer;
         }
         $composerData = $this->creditHelper("composer");
@@ -204,7 +204,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function stunts(): array
     {
-        if (!empty($this->creditsStunts)) {
+        if ($this->creditsStunts !== []) {
             return $this->creditsStunts;
         }
             $stuntsData = $this->creditHelper("stunts");
@@ -219,7 +219,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function thanks(): array
     {
-        if (!empty($this->creditsThanks)) {
+        if ($this->creditsThanks !== []) {
             return $this->creditsThanks;
         }
         $thanksData = $this->creditHelper("thanks");
@@ -234,7 +234,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function visualEffects(): array
     {
-        if (!empty($this->creditsVisualEffects)) {
+        if ($this->creditsVisualEffects !== []) {
             return $this->creditsVisualEffects;
         }
             $visualEffectsData = $this->creditHelper("visual_effects");
@@ -249,7 +249,7 @@ class TitleCredits extends AbstractTitleComponent
      */
     public function specialEffects(): array
     {
-        if (!empty($this->creditsSpecialEffects)) {
+        if ($this->creditsSpecialEffects !== []) {
             return $this->creditsSpecialEffects;
         }
         $specialEffectsData = $this->creditHelper("special_effects");

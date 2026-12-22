@@ -69,7 +69,7 @@ abstract class AbstractTitleComponent
             }
             $hasNextPage = $propData->pageInfo->hasNextPage ?? false;
             $endCursor = $propData->pageInfo->endCursor ?? '';
-            if ($hasNextPage && !empty($endCursor)) {
+            if ($hasNextPage === true && is_string($endCursor) && $endCursor !== '') {
                 $after = ', after: "' . $endCursor . '"';
             } else {
                 $hasNextPage = false;

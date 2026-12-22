@@ -35,7 +35,7 @@ class TitleEpisodes extends AbstractTitleComponent
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {
         if ($this->title->movietype() === "TV Series" || $this->title->movietype() === "TV Mini Series") {
-            if (empty($this->seasonEpisodes)) {
+            if ($this->seasonEpisodes === []) {
                 // Check if season or year based
                 $seasonsData = $this->seasonYearCheck($yearbased);
                 if ($seasonsData === false) {
@@ -43,7 +43,7 @@ class TitleEpisodes extends AbstractTitleComponent
                 }
                 if (is_array($seasonsData) && count($seasonsData) > 0) {
                     foreach ($seasonsData as $seasonsDataEdge) {
-                        if (empty($seasonsDataEdge->node->text)) {
+                        if (!isset($seasonsDataEdge->node->text) || $seasonsDataEdge->node->text === '') {
                             return $this->seasonEpisodes;
                         }
                         $seasonYear = $seasonsDataEdge->node->text;
@@ -118,7 +118,7 @@ class TitleEpisodes extends AbstractTitleComponent
     {
             $querySeasons = TitleQueries::QUERY_SEASONS;
             $seasonsData = $this->graphql->query($querySeasons, "Seasons", ["id" => "tt$this->imdbID"]);
-        if (!empty($seasonsData->title->episodes)) {
+        if (isset($seasonsData->title->episodes) && $seasonsData->title->episodes instanceof \stdClass) {
             if ($yearbased === 0) {
                 $data = $seasonsData->title->episodes->displayableSeasons->edges;
             } else {

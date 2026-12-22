@@ -77,8 +77,8 @@ class GraphQL
         $request->addHeaderLine("x-imdb-client-name", "imdb-web-next-localized");
 
         if ($this->config->useLocalization === true) {
-            $request->addHeaderLine("x-imdb-user-country", !empty($this->config->country) ? $this->config->country : "US");
-            $request->addHeaderLine("X-Imdb-User-Language", !empty($this->config->language) ? $this->config->language : "US");
+            $request->addHeaderLine("x-imdb-user-country", $this->config->country !== '' ? $this->config->country : "US");
+            $request->addHeaderLine("X-Imdb-User-Language", $this->config->language !== '' ? $this->config->language : "US");
         }
         $payload = json_encode(
             array(

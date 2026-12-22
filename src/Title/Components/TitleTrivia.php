@@ -42,12 +42,12 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function crazyCredit(): array
     {
-        if (empty($this->crazyCredits)) {
+        if ($this->crazyCredits === []) {
             $query = TitleQueries::FRAGMENT_CRAZY_CREDIT;
             $data = $this->graphQlGetAll("CrazyCredits", "crazyCredits", $query);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
-                    if (!empty($edge->node->text->plainText)) {
+                    if (isset($edge->node->text->plainText) && $edge->node->text->plainText !== '') {
                         $this->crazyCredits[] = preg_replace('/\s\s+/', ' ', $edge->node->text->plainText);
                     }
                 }
@@ -65,14 +65,14 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function goof(bool $spoil = false): array
     {
-        if (empty($this->goofs)) {
+        if ($this->goofs === []) {
             $filter = $spoil === false ? ', filter: {spoilers: EXCLUDE_SPOILERS}' : '';
             $query = TitleQueries::FRAGMENT_GOOFS;
             $data = $this->graphQlGetAll("Goofs", "goofs", $query, $filter);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     // category Id
-                    $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
@@ -98,15 +98,15 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function quote(): array
     {
-        if (empty($this->quotes)) {
+        if ($this->quotes === []) {
             $query = TitleQueries::FRAGMENT_QUOTES;
             $data = $this->graphQlGetAll("Quotes", "quotes", $query);
             if (count($data) > 0) {
                 foreach ($data as $key => $edge) {
-                    if (!empty($edge->node->displayableArticle->body->plaidHtml)) {
+                    if (isset($edge->node->displayableArticle->body->plaidHtml) && $edge->node->displayableArticle->body->plaidHtml !== '') {
                         $quoteParts = explode("<li>", $edge->node->displayableArticle->body->plaidHtml);
                         foreach ($quoteParts as $quoteItem) {
-                            if (!empty(trim(strip_tags($quoteItem)))) {
+                            if (trim(strip_tags($quoteItem)) !== '') {
                                 $this->quotes[$key][] = trim(strip_tags($quoteItem));
                             }
                         }
@@ -126,7 +126,7 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function trivia(bool $spoil = false): array
     {
-        if (empty($this->trivias)) {
+        if ($this->trivias === []) {
             $filter = $spoil === false ? ', filter: {spoilers: EXCLUDE_SPOILERS}' : '';
             $query = TitleQueries::FRAGMENT_TRIVIA;
             $data = $this->graphQlGetAll("Trivia", "trivia", $query, $filter);
@@ -149,7 +149,7 @@ class TitleTrivia extends AbstractTitleComponent
                         }
                     }
                     // category Id
-                    $catId = !empty($edge->node->category->id) ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
                     $catIdSplit = explode('-', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
@@ -178,13 +178,13 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function soundtrack(): array
     {
-        if (empty($this->soundtracks)) {
+        if ($this->soundtracks === []) {
             $query = TitleQueries::FRAGMENT_SOUNDTRACK;
             $data = $this->graphQlGetAll("Soundtrack", "soundtrack", $query);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     $title = 'Unknown';
-                    if (!empty($edge->node->text)) {
+                    if (isset($edge->node->text) && $edge->node->text !== '') {
                         $title = trim($edge->node->text);
                     }
                     $credits = array();
@@ -196,7 +196,7 @@ class TitleTrivia extends AbstractTitleComponent
                         count($edge->node->comments) > 0
                     ) {
                         foreach ($edge->node->comments as $comment) {
-                            if (!empty(trim(strip_tags($comment->plaidHtml)))) {
+                            if (trim(strip_tags($comment->plaidHtml)) !== '') {
                                 $comment = $comment->plaidHtml;
                             } else {
                                 continue;
@@ -225,7 +225,7 @@ class TitleTrivia extends AbstractTitleComponent
                                             $attribute = '';
                                             if (($posAttribute = strripos($value, ">")) !== false) {
                                                 $valueExtention = trim(substr($value, $posAttribute + 1), ' ()[]"');
-                                                if (!empty($valueExtention)) {
+                                                if ($valueExtention !== '') {
                                                     $attribute = $valueExtention;
                                                 }
                                             }
@@ -290,12 +290,12 @@ class TitleTrivia extends AbstractTitleComponent
      */
     public function alternateVersion(): array
     {
-        if (empty($this->alternateversions)) {
+        if ($this->alternateversions === []) {
             $query = TitleQueries::FRAGMENT_ALTERNATE_VERSIONS;
             $data = $this->graphQlGetAll("AlternateVersions", "alternateVersions", $query);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
-                    if (!empty($edge->node->text->plainText)) {
+                    if (isset($edge->node->text->plainText) && $edge->node->text->plainText !== '') {
                         $this->alternateversions[] = $edge->node->text->plainText;
                     }
                 }

@@ -120,8 +120,9 @@ class TitleAdvancedSearchExecutor
 
                 $imgUrl = null;
                 if (
-                    !empty($edge->node->title->primaryImage->url) &&
+                    isset($edge->node->title->primaryImage->url) &&
                     is_string($edge->node->title->primaryImage->url) &&
+                    $edge->node->title->primaryImage->url !== '' &&
                     isset($edge->node->title->primaryImage->width, $edge->node->title->primaryImage->height)
                 ) {
                     $fullImageWidth = (int) $edge->node->title->primaryImage->width;

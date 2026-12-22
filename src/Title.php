@@ -56,7 +56,6 @@ class Title extends MdbBase
      * Create an imdb object populated with id, title, year, and movie type
      * @param string $id imdb ID
      * @param string|null $title film title
-     * @param string|null $orignalTitle Original film title
      * @param string|null $year
      * @param string|null $type
      * @param Config|null $config
@@ -67,7 +66,6 @@ class Title extends MdbBase
     public static function fromSearchResult(
         string $id,
         ?string $title,
-        ?string $orignalTitle,
         ?string $year,
         ?string $type,
         ?Config $config = null,
@@ -102,9 +100,9 @@ class Title extends MdbBase
      */
     public function movietype(): string
     {
-        if (empty($this->mainMovietype)) {
+        if ($this->mainMovietype === null || $this->mainMovietype === '') {
             $this->titleYear();
-            if (empty($this->mainMovietype)) {
+            if ($this->mainMovietype === null || $this->mainMovietype === '') {
                 $this->mainMovietype = 'Movie';
             }
         }
@@ -118,7 +116,7 @@ class Title extends MdbBase
      */
     public function title(): ?string
     {
-        if (empty($this->mainTitle)) {
+        if ($this->mainTitle === null || $this->mainTitle === '') {
             $this->titleYear();
         }
             return $this->mainTitle;
@@ -131,7 +129,7 @@ class Title extends MdbBase
      */
     public function originalTitle(): ?string
     {
-        if (empty($this->mainOriginalTitle)) {
+        if ($this->mainOriginalTitle === null || $this->mainOriginalTitle === '') {
             $this->titleYear();
         }
             return $this->mainOriginalTitle ;
@@ -174,7 +172,7 @@ class Title extends MdbBase
         if ($this->mainRating === 0.0) {
             $query = TitleQueries::QUERY_RATING;
             $data = $this->graphql->query($query, "Rating", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->ratingsSummary->aggregateRating)) {
+            if (isset($data->title->ratingsSummary->aggregateRating) && (float) $data->title->ratingsSummary->aggregateRating !== 0.0) {
                 $this->mainRating = $data->title->ratingsSummary->aggregateRating;
             }
         }
@@ -191,7 +189,7 @@ class Title extends MdbBase
         if ($this->mainRatingVotes === 0) {
             $query = TitleQueries::QUERY_RATING_VOTES;
             $data = $this->graphql->query($query, "RatingVotes", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->ratingsSummary->voteCount)) {
+            if (isset($data->title->ratingsSummary->voteCount) && $data->title->ratingsSummary->voteCount !== 0) {
                 $this->mainRatingVotes = $data->title->ratingsSummary->voteCount;
             }
         }
@@ -205,10 +203,10 @@ class Title extends MdbBase
      */
     public function plotoutline(): ?string
     {
-        if (empty($this->mainPlotoutline)) {
+        if ($this->mainPlotoutline === null || $this->mainPlotoutline === '') {
             $query = TitleQueries::QUERY_PLOT_OUTLINE;
             $data = $this->graphql->query($query, "PlotOutline", ["id" => "tt$this->imdbID"]);
-            if (!empty($data->title->plot->plotText->plainText)) {
+            if (isset($data->title->plot->plotText->plainText) && $data->title->plot->plotText->plainText !== '') {
                 $this->mainPlotoutline = $data->title->plot->plotText->plainText;
             }
         }
@@ -223,7 +221,7 @@ class Title extends MdbBase
      */
     public function plot(bool $spoil = false): array
     {
-        if (empty($this->plot)) {
+        if ($this->plot === []) {
             $filter = $spoil === false ? ',filter:{spoilers:EXCLUDE_SPOILERS}' : '';
             $query = TitleQueries::getPlotsQuery($filter);
             $data = $this->graphql->query($query, "Plots", ["id" => "tt$this->imdbID"]);
@@ -236,7 +234,7 @@ class Title extends MdbBase
                 count($data->title->plots->edges) > 0
             ) {
                 foreach ($data->title->plots->edges as $edge) {
-                    if (!empty($edge->node->plotText->plainText)) {
+                    if (isset($edge->node->plotText->plainText) && $edge->node->plotText->plainText !== '') {
                         $this->plot[] = array(
                             'plot' => $edge->node->plotText->plainText,
                             'author' => isset($edge->node->author) ?
@@ -256,7 +254,7 @@ class Title extends MdbBase
      */
     public function tagline(): array
     {
-        if (empty($this->taglines)) {
+        if ($this->taglines === []) {
             $query = TitleQueries::QUERY_TAGLINES;
             $data = $this->graphql->query($query, "Taglines", ["id" => "tt$this->imdbID"]);
             if (!isset($data->title)) {
@@ -268,7 +266,7 @@ class Title extends MdbBase
                 count($data->title->taglines->edges) > 0
             ) {
                 foreach ($data->title->taglines->edges as $edge) {
-                    if (!empty($edge->node->text)) {
+                    if (isset($edge->node->text) && $edge->node->text !== '') {
                         $this->taglines[] = $edge->node->text;
                     }
                 }
@@ -321,7 +319,7 @@ class Title extends MdbBase
             }
             $hasNextPage = $propData->pageInfo->hasNextPage ?? false;
             $endCursor = $propData->pageInfo->endCursor ?? '';
-            if ($hasNextPage && !empty($endCursor)) {
+            if ($hasNextPage === true && is_string($endCursor) && $endCursor !== '') {
                 $after = ', after: "' . $endCursor . '"';
             } else {
                 $hasNextPage = false;
