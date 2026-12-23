@@ -218,10 +218,12 @@ class GraphQL
 
         $rawBody = $request->getResponseBody();
         $responseStr = is_string($rawBody) ? $rawBody : '';
+        $curlError = $request->getError();
         $this->logger->error(
             '[GraphQL] Failed to retrieve query ' . ($queryName ?? '')
-            . ' (HTTP ' . ($status ?? 'null') . ') Response headers: '
-            . implode(' ', $request->getLastResponseHeaders())
+            . ' (HTTP ' . ($status ?? 'null') . ')'
+            . ($curlError !== '' ? ' cURL error: ' . $curlError : '')
+            . ' Response headers: ' . implode(' ', $request->getLastResponseHeaders())
             . ' Response body: ' . $responseStr
         );
         if ($this->config->throwHttpExceptions) {

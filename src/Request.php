@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Imdb;
 
 use CurlHandle;
-use Imdb\Config;
 
 /**
  * The request class
@@ -20,6 +19,8 @@ use Imdb\Config;
  */
 class Request
 {
+    private const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+
     /**
      * @var CurlHandle cURL handle instance.
      */
@@ -31,7 +32,12 @@ class Request
     private string|false $page = false;
 
     /**
-     * @var array<int, string> List of HTTP request headers to send.
+     * @var string Last cURL transport error message, or empty string on success.
+     */
+    private string $lastError = '';
+
+    /**
+     * @var array<string, string> Map of lowercase header name to formatted "Name: Value" header line.
      */
     private array $requestHeaders = [];
 
@@ -41,9 +47,9 @@ class Request
     private array $responseHeaders = [];
 
     /**
-     * @var Config Configuration object containing timeout and client settings.
+     * @var array<string, string> Parsed response headers keyed by lowercase header name.
      */
-    private Config $config;
+    private array $parsedHeaders = [];
 
     /**
      * Initializes a new HTTP request targeting a specified URL.
@@ -51,31 +57,68 @@ class Request
      * @param string $url Target endpoint URL.
      * @param Config $config Configuration options (e.g. timeout limits).
      */
-    public function __construct(string $url, Config $config)
+    public function __construct(string $url, private readonly Config $config)
     {
-        $this->config = $config;
         $ch = curl_init($url);
         if ($ch === false) {
             throw new Exception('Failed to initialize cURL handle');
         }
         $this->ch = $ch;
 
-        curl_setopt($this->ch, CURLOPT_ACCEPT_ENCODING, "");
-        curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($this->ch, CURLOPT_HEADERFUNCTION, [$this, 'callbackCurlOptHeaderFunction']);
-        curl_setopt($this->ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 6.1; WOW64; rv:47.0) Gecko/20100101 Firefox/47.0');
-        curl_setopt($this->ch, CURLOPT_TIMEOUT, $this->config->curloptTimeout);
+        curl_setopt_array($this->ch, [
+            CURLOPT_ACCEPT_ENCODING => '',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HEADERFUNCTION => [$this, 'callbackCurlOptHeaderFunction'],
+            CURLOPT_USERAGENT => self::DEFAULT_USER_AGENT,
+            CURLOPT_TIMEOUT => $this->config->curloptTimeout,
+            CURLOPT_CONNECTTIMEOUT => min(10, max(1, $this->config->curloptTimeout)),
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 5,
+            CURLOPT_TCP_KEEPALIVE => 1,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2TLS,
+        ]);
     }
 
     /**
-     * Adds a custom HTTP header line to the outbound request.
+     * Adds or replaces a custom HTTP header line on the outbound request.
      *
      * @param string $name Header field name (e.g., 'Accept-Language').
      * @param string $value Header field value (e.g., 'en-US,en;q=0.9').
      */
     public function addHeaderLine(string $name, string $value): void
     {
-        $this->requestHeaders[] = "{$name}: {$value}";
+        $this->setHeader($name, $value);
+    }
+
+    /**
+     * Sets (or overwrites) a custom HTTP header on the outbound request.
+     *
+     * @param string $name Header field name (case-insensitive deduplication).
+     * @param string $value Header field value.
+     */
+    public function setHeader(string $name, string $value): void
+    {
+        $this->requestHeaders[strtolower($name)] = "{$name}: {$value}";
+    }
+
+    /**
+     * Clears all custom outbound HTTP headers.
+     */
+    public function resetHeaders(): void
+    {
+        $this->requestHeaders = [];
+    }
+
+    /**
+     * Sends an HTTP GET request, resetting any previous POST state.
+     *
+     * @return bool True if response content was received, false on cURL execution failure.
+     */
+    public function get(): bool
+    {
+        curl_setopt($this->ch, CURLOPT_HTTPGET, true);
+
+        return $this->sendRequest();
     }
 
     /**
@@ -100,12 +143,31 @@ class Request
     public function sendRequest(): bool
     {
         $this->responseHeaders = [];
-        curl_setopt($this->ch, CURLOPT_HTTPHEADER, $this->requestHeaders);
+        $this->parsedHeaders = [];
+        $this->lastError = '';
+
+        curl_setopt($this->ch, CURLOPT_HTTPHEADER, array_values($this->requestHeaders));
 
         $result = curl_exec($this->ch);
-        $this->page = is_string($result) ? $result : false;
+        if (is_string($result)) {
+            $this->page = $result;
+            return true;
+        }
 
-        return $this->page !== false;
+        $this->page = false;
+        $this->lastError = curl_error($this->ch);
+
+        return false;
+    }
+
+    /**
+     * Gets the last cURL transport error message, if any.
+     *
+     * @return string Error message, or empty string if the last request succeeded.
+     */
+    public function getError(): string
+    {
+        return $this->lastError;
     }
 
     /**
@@ -119,26 +181,14 @@ class Request
     }
 
     /**
-     * Extracts a specific header value from the response.
-     *
-     * Performs a case-insensitive match against response header line prefixes.
+     * Extracts a specific header value from the response in O(1) time.
      *
      * @param string $header Header field name to look up (e.g., 'Content-Type').
      * @return string Trimmed header value, or an empty string if not present.
      */
     public function getResponseHeader(string $header): string
     {
-        $prefix = strtolower($header) . ':';
-        $headers = $this->getLastResponseHeaders();
-
-        foreach ($headers as $head) {
-            if (str_starts_with(strtolower($head), $prefix)) {
-                $parts = explode(':', $head, 2);
-                return isset($parts[1]) ? trim($parts[1]) : '';
-            }
-        }
-
-        return '';
+        return $this->parsedHeaders[strtolower($header)] ?? '';
     }
 
     /**
@@ -168,7 +218,7 @@ class Request
     }
 
     /**
-     * cURL callback function to collect response header lines as they arrive.
+     * cURL callback function to collect and index response header lines as they arrive.
      *
      * @param CurlHandle $ch The cURL handle instance.
      * @param string $str Header line string received.
@@ -179,8 +229,25 @@ class Request
     private function callbackCurlOptHeaderFunction(CurlHandle $ch, string $str): int
     {
         $len = strlen($str);
-        if ($len > 0) {
-            $this->responseHeaders[] = $str;
+        if ($len === 0) {
+            return 0;
+        }
+
+        $trimmed = trim($str);
+        if (str_starts_with(strtoupper($trimmed), 'HTTP/')) {
+            $this->responseHeaders = [];
+            $this->parsedHeaders = [];
+        }
+
+        $this->responseHeaders[] = $str;
+
+        $colonPos = strpos($str, ':');
+        if ($colonPos !== false) {
+            $name = strtolower(trim(substr($str, 0, $colonPos)));
+            $value = trim(substr($str, $colonPos + 1));
+            if ($name !== '') {
+                $this->parsedHeaders[$name] = $value;
+            }
         }
 
         return $len;
