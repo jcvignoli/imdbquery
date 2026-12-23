@@ -54,8 +54,11 @@ class GraphQL
         $key = "gql.$qn." . ($encodedVars !== false ? $encodedVars : '') . md5($query) . $localeSuffix . ".json";
 
         $fromCache = $this->cache->get($key);
-        if ($fromCache !== null) {
-            return json_decode($fromCache);
+        if (is_string($fromCache)) {
+             $decoded = json_decode($fromCache);
+            if ($decoded instanceof stdClass) {
+                return $decoded;
+            }
         }
         // strip spaces from query due to hosters request limit
         $fullQuery = implode("\n", array_map('trim', explode("\n", $query)));
