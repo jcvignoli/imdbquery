@@ -2,6 +2,10 @@
 History for IMDbQuery
 ====================
 
+v3.1
+-------------------
+* Improved `GraphQL`: added L1 in-memory cache, reused `Request` instance for HTTP keep-alive with an optional `$requestFactory` for testability, switched to PSR-16-compliant `xxh128` cache keys, prevented caching failed responses, fixed `$config->throwHttpExceptions` to throw `Imdb\Exception`, and skipped redundant JSON encoding when `Imdb\Cache` has `$cacheStore` disabled; added `tests/GraphQLTest.php`.
+
 v3.0
 -------------------
 * Removed unnecessary singleton properties on all main classes. Removed redundant `$newImageWidth`/`$newImageHeight` properties in favor of `$this->config` thumbnail dimensions where available.
