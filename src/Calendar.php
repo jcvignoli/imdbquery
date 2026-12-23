@@ -18,6 +18,12 @@ use Psr\SimpleCache\CacheInterface;
 /**
  * Obtains information about upcoming movie releases as seen on IMDb
  * https://www.imdb.com/calendar
+ *
+ * @phpstan-type ComingSoonItemDef array{title: string, imdbid: string, genres: list<string>, cast: list<string>, imgUrl: string}
+ * @phpstan-type ComingSoonDef array<string, list<ComingSoonItemDef>>
+ * @phpstan-type ComingSoonStreamingCreditsDef array<string, list<array{nameId: string, name: string}>>
+ * @phpstan-type ComingSoonStreamingItemDef array{id: string, title: string, type: string, year: int, description: string, runtime: int, rating: float, votes: int, metacritic: int, plot: string, thumbUrl: string, credits: ComingSoonStreamingCreditsDef}
+ * @phpstan-type ComingSoonStreamingDef array{listId: string, listName: string, listCreateDate: string, listLastModifiedDate: string, items: list<ComingSoonStreamingItemDef>}|array{}
  */
 class Calendar extends MdbBase
 {
@@ -76,7 +82,7 @@ class Calendar extends MdbBase
      * true only returns populair releases so less results within the given date span
      * there seems to be a limit of 100 titles but i did get more titles so i really don't know
      *
-     * @return array<string, list<array{title: string, imdbid: string, genres: list<string>, cast: list<string>, imgUrl: string}>>
+     * @phpstan-return ComingSoonDef
      */
     public function comingSoon(
         string $region = "US",
@@ -101,29 +107,7 @@ class Calendar extends MdbBase
      *      549641648 (Amazon Prime)
      *      549617029 (Paramount+)
      *      544306775 (TV and Streaming Calendar)
-     * @return array{
-     *     listId: string,
-     *     listName: string,
-     *     listCreateDate: string,
-     *     listLastModifiedDate: string,
-     *     items: list<array{
-     *         id: string,
-     *         title: string,
-     *         type: string,
-     *         year: int,
-     *         description: string,
-     *         runtime: int,
-     *         rating: float,
-     *         votes: int,
-     *         metacritic: int,
-     *         plot: string,
-     *         thumbUrl: string,
-     *         credits: array<string, list<array{
-     *             nameId: string,
-     *             name: string
-     *         }>>
-     *     }>
-     * }|array{}
+     * @phpstan-return ComingSoonStreamingDef
      */
     public function comingSoonStreaming(string $listProviderId): array
     {

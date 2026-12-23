@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Calendar\Components;
 
+use Imdb\Calendar;
 use Imdb\Calendar\CalendarQueries;
 use Imdb\Calendar\CalendarHydrator;
 use Imdb\GraphQL;
@@ -20,6 +21,7 @@ use stdClass;
  * Theatrical and TV upcoming releases calendar component.
  *
  * @see \Imdb\Calendar
+ * @phpstan-import-type ComingSoonDef from Calendar
  */
 class ComingSoonCalendar
 {
@@ -45,7 +47,7 @@ class ComingSoonCalendar
      * @param int $startDateOverride Start date offset in days from today
      * @param int $endDateOverride End date offset in days from start date (0 = +1 year)
      * @param string $disablePopularityFilter Disable popularity filter ('true' or 'false')
-     * @return array<string, list<array{title: string, imdbid: string, genres: list<string>, cast: list<string>, imgUrl: string}>>
+     * @phpstan-return ComingSoonDef
      */
     public function comingSoon(
         string $region = "US",

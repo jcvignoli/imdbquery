@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Calendar\Components;
 
+use Imdb\Calendar;
 use Imdb\Calendar\CalendarQueries;
 use Imdb\Calendar\CalendarHydrator;
 use Imdb\Config;
@@ -21,6 +22,7 @@ use stdClass;
  * Streaming providers upcoming releases calendar component.
  *
  * @see \Imdb\Calendar
+ * @phpstan-import-type ComingSoonStreamingDef from Calendar
  */
 class StreamingCalendar
 {
@@ -44,29 +46,7 @@ class StreamingCalendar
      * Get upcoming releases from big streaming providers for current month.
      *
      * @param string $listProviderId Streaming provider list id (without 'ls' prefix)
-     * @return array{
-     *     listId: string,
-     *     listName: string,
-     *     listCreateDate: string,
-     *     listLastModifiedDate: string,
-     *     items: list<array{
-     *         id: string,
-     *         title: string,
-     *         type: string,
-     *         year: int,
-     *         description: string,
-     *         runtime: int,
-     *         rating: float,
-     *         votes: int,
-     *         metacritic: int,
-     *         plot: string,
-     *         thumbUrl: string,
-     *         credits: array<string, list<array{
-     *             nameId: string,
-     *             name: string
-     *         }>>
-     *     }>
-     * }|array{}
+     * @phpstan-return ComingSoonStreamingDef
      */
     public function comingSoonStreaming(string $listProviderId): array
     {

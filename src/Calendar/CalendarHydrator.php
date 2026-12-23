@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Calendar;
 
+use Imdb\Calendar;
 use Imdb\Image;
 use stdClass;
 
@@ -17,6 +18,9 @@ use stdClass;
  * Normalization and hydration routines mapping raw IMDb GraphQL Calendar nodes into PHP arrays.
  *
  * @see \Imdb\Calendar
+ * @phpstan-import-type ComingSoonItemDef from Calendar
+ * @phpstan-import-type ComingSoonStreamingCreditsDef from Calendar
+ * @phpstan-import-type ComingSoonStreamingItemDef from Calendar
  */
 final class CalendarHydrator
 {
@@ -75,7 +79,7 @@ final class CalendarHydrator
      * @param Image $imageFunctions Image helper
      * @param int $thumbWidth Desired thumbnail width
      * @param int $thumbHeight Desired thumbnail height
-     * @return array{releaseDate: string, item: array{title: string, imdbid: string, genres: list<string>, cast: list<string>, imgUrl: string}}|null
+     * @phpstan-return array{releaseDate: string, item: ComingSoonItemDef}|null
      */
     public static function hydrateComingSoonEdge(
         stdClass $edge,
@@ -156,7 +160,7 @@ final class CalendarHydrator
      * @param Image $imageFunctions Image helper
      * @param int $thumbWidth Desired thumbnail width
      * @param int $thumbHeight Desired thumbnail height
-     * @return array{id: string, title: string, type: string, year: int, description: string, runtime: int, rating: float, votes: int, metacritic: int, plot: string, thumbUrl: string, credits: array<string, list<array{nameId: string, name: string}>>}
+     * @phpstan-return ComingSoonStreamingItemDef
      */
     public static function hydrateComingSoonStreamingEdge(
         stdClass $edge,
@@ -172,7 +176,7 @@ final class CalendarHydrator
             : null;
         $imgUrl = self::buildThumbUrl($primaryImage, $imageFunctions, $thumbWidth, $thumbHeight);
 
-        /** @var array<string, list<array{nameId: string, name: string}>> $credits */
+        /** @phpstan-var ComingSoonStreamingCreditsDef $credits */
         $credits = [];
         if ($item !== null && isset($item->principalCredits) && is_array($item->principalCredits) && count($item->principalCredits) > 0) {
             foreach ($item->principalCredits as $principalCredit) {
