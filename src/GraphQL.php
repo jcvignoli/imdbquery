@@ -55,7 +55,7 @@ class GraphQL
 
         $fromCache = $this->cache->get($key);
         if (is_string($fromCache)) {
-             $decoded = json_decode($fromCache);
+            $decoded = json_decode($fromCache);
             if ($decoded instanceof stdClass) {
                 return $decoded;
             }
@@ -63,7 +63,10 @@ class GraphQL
         // strip spaces from query due to hosters request limit
         $fullQuery = implode("\n", array_map('trim', explode("\n", $query)));
         $result = $this->doRequest($fullQuery, $qn, $variables);
-        $this->cache->set($key, json_encode($result));
+        $encodedResult = json_encode($result);
+        if ($encodedResult !== false) {
+            $this->cache->set($key, $encodedResult);
+        }
         return $result;
     }
 
@@ -104,7 +107,11 @@ class GraphQL
             $responseObj = is_string($responseBody) ? json_decode($responseBody) : null;
 
             // Ensure response contains expected data property
-            if (isset($responseObj->data)) {
+            if (
+                $responseObj instanceof stdClass
+                && isset($responseObj->data)
+                && $responseObj->data instanceof stdClass
+            ) {
                 return $responseObj->data;
             }
 

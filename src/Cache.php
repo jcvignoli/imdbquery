@@ -98,7 +98,11 @@ class Cache implements CacheInterface
 
         // no zip
         /** @psalm-suppress TaintedUrlComponent */
-        return file_get_contents($fname);
+        $content = file_get_contents($fname);
+        if ($content === false) {
+            return $default;
+        }
+        return $content;
     }
 
     /**
