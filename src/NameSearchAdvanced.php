@@ -20,56 +20,44 @@ use Psr\SimpleCache\CacheInterface;
  */
 class NameSearchAdvanced extends MdbBase
 {
-    protected Image $imageFunctions;
-    protected int $newImageWidth;
-    protected int $newImageHeight;
-    private ?NameSearchConstraints $constraintsComponent = null;
-    private ?NameAdvancedSearchExecutor $executorComponent = null;
-
     /**
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->nameSearchAdvancedThumbnailWidth;
-        $this->newImageHeight = $this->config->nameSearchAdvancedThumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded search constraints builder component.
+     * Get the search constraints builder component.
      *
      * @return NameSearchConstraints
      */
     public function constraints(): NameSearchConstraints
     {
-        if ($this->constraintsComponent === null) {
-            $this->constraintsComponent = new NameSearchConstraints();
-        }
-
-        return $this->constraintsComponent;
+        return new NameSearchConstraints();
     }
 
     /**
-     * Get the lazy-loaded advanced name search executor component.
+     * Get the advanced name search executor component.
      *
      * @return NameAdvancedSearchExecutor
      */
     public function executor(): NameAdvancedSearchExecutor
     {
-        if ($this->executorComponent === null) {
-            $this->executorComponent = new NameAdvancedSearchExecutor(
-                $this->graphql,
-                $this->config,
-                $this->imageFunctions,
-                $this->constraints()
-            );
-        }
-
-        return $this->executorComponent;
+        return new NameAdvancedSearchExecutor(
+            $this->graphql,
+            $this->config,
+            $this->imageFunctions,
+            $this->constraints()
+        );
     }
 
     /**

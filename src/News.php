@@ -21,7 +21,6 @@ use Imdb\Image;
  */
 class News extends MdbBase
 {
-    protected readonly Image $imageFunctions;
     protected readonly int $newImageWidth;
     protected readonly int $newImageHeight;
 
@@ -29,11 +28,15 @@ class News extends MdbBase
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
         $this->newImageWidth = 500;
         $this->newImageHeight = 281;
     }

@@ -49,15 +49,15 @@ class TrailersTest extends TestCase
     }
 
     /**
-     * Verify Trailers component accessors return lazy singletons.
+     * Verify Trailers component accessors return fresh stateless instances.
      *
      * @return void
      */
-    public function testComponentAccessorsAreLazySingletons(): void
+    public function testComponentAccessorsReturnFreshInstances(): void
     {
         $trailers = new Trailers(new Config());
-        $this->assertSame($trailers->recent(), $trailers->recent());
-        $this->assertSame($trailers->trending(), $trailers->trending());
+        $this->assertNotSame($trailers->recent(), $trailers->recent());
+        $this->assertNotSame($trailers->trending(), $trailers->trending());
     }
 
     /**

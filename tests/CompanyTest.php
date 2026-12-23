@@ -46,18 +46,18 @@ class CompanyTest extends TestCase
     }
 
     /**
-     * Verify Company and CompanySearch component accessors return lazy singletons.
+     * Verify Company and CompanySearch component accessors return fresh stateless instances.
      *
      * @return void
      */
-    public function testComponentAccessorsAreLazySingletons(): void
+    public function testComponentAccessorsReturnFreshInstances(): void
     {
         $config = new Config();
         $company = new Company($config);
         $companySearch = new CompanySearch($config);
 
-        $this->assertSame($company->profile(), $company->profile());
-        $this->assertSame($companySearch->executor(), $companySearch->executor());
+        $this->assertNotSame($company->profile(), $company->profile());
+        $this->assertNotSame($companySearch->executor(), $companySearch->executor());
     }
 
     /**

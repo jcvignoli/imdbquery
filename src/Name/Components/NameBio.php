@@ -167,8 +167,6 @@ class NameBio extends AbstractNameComponent
                         $imdbId = NameHydrator::stripPrefix($spouse->spouse->name->id, 'nm');
                     }
                 }
-                $fromDate = NameHydrator::extractDateComponents($spouse->timeRange->fromDate->dateComponents ?? null);
-                $toDate = NameHydrator::extractDateComponents($spouse->timeRange->toDate->dateComponents ?? null);
                 $comment = [];
                 $children = 0;
                 if (
@@ -190,8 +188,6 @@ class NameBio extends AbstractNameComponent
                     'imdb' => $imdbId,
                     'name' => isset($spouse->spouse->asMarkdown->plainText) && is_string($spouse->spouse->asMarkdown->plainText) ?
                         $spouse->spouse->asMarkdown->plainText : null,
-                    'from' => $fromDate,
-                    'to' => $toDate,
                     'dateText' => isset($spouse->timeRange->displayableProperty->value->plainText) && is_string($spouse->timeRange->displayableProperty->value->plainText) ?
                         $spouse->timeRange->displayableProperty->value->plainText : null,
                     'comment' => $comment,

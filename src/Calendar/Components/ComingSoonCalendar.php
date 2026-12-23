@@ -44,7 +44,7 @@ class ComingSoonCalendar
      * @param string $type Release type (MOVIE, TV or TV_EPISODE)
      * @param int $startDateOverride Start date offset in days from today
      * @param int $endDateOverride End date offset in days from start date (0 = +1 year)
-     * @param string $filter Disable popularity filter ('true' or 'false')
+     * @param string $disablePopularityFilter Disable popularity filter ('true' or 'false')
      * @return array<string, list<array{title: string, imdbid: string, genres: list<string>, cast: list<string>, imgUrl: string}>>
      */
     public function comingSoon(
@@ -52,7 +52,7 @@ class ComingSoonCalendar
         string $type = "MOVIE",
         int $startDateOverride = 0,
         int $endDateOverride = 0,
-        string $filter = "true"
+        string $disablePopularityFilter = "true"
     ): array {
         $calendar = [];
 
@@ -72,7 +72,7 @@ class ComingSoonCalendar
             $futureDate = date('Y-m-d', $endTs);
         }
 
-        $query = CalendarQueries::buildComingSoonQuery($type, $filter, $region, $startDate, $futureDate);
+        $query = CalendarQueries::buildComingSoonQuery($type, $disablePopularityFilter, $region, $startDate, $futureDate);
         $data = $this->graphql->query($query, "ComingSoon");
         if (!isset($data->comingSoon)) {
             return $calendar;

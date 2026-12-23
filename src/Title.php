@@ -75,13 +75,7 @@ class Title extends MdbBase
     protected array $plot = array();
     /** @var string[] */
     protected array $taglines = array();
-    private ?TitleCredits $creditsComponent = null;
     private ?TitleMedia $mediaComponent = null;
-    private ?TitleEpisodes $episodesComponent = null;
-    private ?TitleBoxOffice $boxOfficeComponent = null;
-    private ?TitleTrivia $triviaComponent = null;
-    private ?TitleCommunity $communityComponent = null;
-    private ?TitleTechnical $technicalComponent = null;
 
     /**
      * Create an imdb object populated with id, title, year, and movie type
@@ -388,24 +382,20 @@ class Title extends MdbBase
     }
 
     /**
-     * Get the lazy-loaded cast and crew credits component.
+     * Get the cast and crew credits component.
      *
      * @return TitleCredits
      */
     public function credits(): TitleCredits
     {
-        if ($this->creditsComponent === null) {
-            $this->creditsComponent = new TitleCredits(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->creditsComponent;
+        return new TitleCredits(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
@@ -430,108 +420,88 @@ class Title extends MdbBase
     }
 
     /**
-     * Get the lazy-loaded TV episodes component.
+     * Get the TV episodes component.
      *
      * @return TitleEpisodes
      */
     public function episodes(): TitleEpisodes
     {
-        if ($this->episodesComponent === null) {
-            $this->episodesComponent = new TitleEpisodes(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->episodesComponent;
+        return new TitleEpisodes(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded box office and company credits component.
+     * Get the box office and company credits component.
      *
      * @return TitleBoxOffice
      */
     public function boxOffice(): TitleBoxOffice
     {
-        if ($this->boxOfficeComponent === null) {
-            $this->boxOfficeComponent = new TitleBoxOffice(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->boxOfficeComponent;
+        return new TitleBoxOffice(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded trivia, goofs, quotes, and soundtracks component.
+     * Get the trivia, goofs, quotes, and soundtracks component.
      *
      * @return TitleTrivia
      */
     public function extras(): TitleTrivia
     {
-        if ($this->triviaComponent === null) {
-            $this->triviaComponent = new TitleTrivia(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->triviaComponent;
+        return new TitleTrivia(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded community, awards, reviews, and news component.
+     * Get the community, awards, reviews, and news component.
      *
      * @return TitleCommunity
      */
     public function community(): TitleCommunity
     {
-        if ($this->communityComponent === null) {
-            $this->communityComponent = new TitleCommunity(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->communityComponent;
+        return new TitleCommunity(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded technical specs, release info, and metadata component.
+     * Get the technical specs, release info, and metadata component.
      *
      * @return TitleTechnical
      */
     public function technical(): TitleTechnical
     {
-        if ($this->technicalComponent === null) {
-            $this->technicalComponent = new TitleTechnical(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->technicalComponent;
+        return new TitleTechnical(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**

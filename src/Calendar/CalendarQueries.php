@@ -21,7 +21,7 @@ final class CalendarQueries
      * Build ComingSoon query.
      *
      * @param string $type Coming soon title type (e.g. MOVIE, TV, TV_EPISODE)
-     * @param string $filter Popularity filter ('true' or 'false')
+     * @param string $disablePopularityFilter Popularity filter ('true' or 'false')
      * @param string $region Country region override (e.g. 'US', 'DE')
      * @param string $startDate ISO start date ('Y-m-d')
      * @param string $futureDate ISO end date ('Y-m-d')
@@ -29,7 +29,7 @@ final class CalendarQueries
      */
     public static function buildComingSoonQuery(
         string $type,
-        string $filter,
+        string $disablePopularityFilter,
         string $region,
         string $startDate,
         string $futureDate
@@ -39,7 +39,7 @@ query ComingSoon {
     comingSoon(
       first: 9999
       comingSoonType: $type
-      disablePopularityFilter: $filter
+      disablePopularityFilter: $disablePopularityFilter
       regionOverride: "$region"
       releasingOnOrAfter: "$startDate"
       releasingOnOrBefore: "$futureDate"

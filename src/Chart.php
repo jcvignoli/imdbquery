@@ -23,81 +23,64 @@ use Psr\SimpleCache\CacheInterface;
  */
 class Chart extends MdbBase
 {
-    protected Image $imageFunctions;
-    protected int $newImageWidth;
-    protected int $newImageHeight;
-    private ?TitleCharts $titleChartsComponent = null;
-    private ?NameCharts $nameChartsComponent = null;
-    private ?BoxOfficeChart $boxOfficeComponent = null;
-
     /**
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->thumbnailWidth;
-        $this->newImageHeight = $this->config->thumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded title charts component.
+     * Get the title charts component.
      *
      * @return TitleCharts
      */
     public function titles(): TitleCharts
     {
-        if ($this->titleChartsComponent === null) {
-            $this->titleChartsComponent = new TitleCharts(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->titleChartsComponent;
+        return new TitleCharts(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->thumbnailWidth,
+            $this->config->thumbnailHeight
+        );
     }
 
     /**
-     * Get the lazy-loaded name charts component.
+     * Get the name charts component.
      *
      * @return NameCharts
      */
     public function names(): NameCharts
     {
-        if ($this->nameChartsComponent === null) {
-            $this->nameChartsComponent = new NameCharts(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->nameChartsComponent;
+        return new NameCharts(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->thumbnailWidth,
+            $this->config->thumbnailHeight
+        );
     }
 
     /**
-     * Get the lazy-loaded box office chart component.
+     * Get the box office chart component.
      *
      * @return BoxOfficeChart
      */
     public function boxOffice(): BoxOfficeChart
     {
-        if ($this->boxOfficeComponent === null) {
-            $this->boxOfficeComponent = new BoxOfficeChart(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->boxOfficeComponent;
+        return new BoxOfficeChart(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->thumbnailWidth,
+            $this->config->thumbnailHeight
+        );
     }
 
     /**

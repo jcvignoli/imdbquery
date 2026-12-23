@@ -19,25 +19,19 @@ use Imdb\Name\Components\NameSearchExecutor;
  */
 class NameSearch extends MdbBase
 {
-    private ?NameSearchExecutor $executorComponent = null;
-
     /**
-     * Get the lazy-loaded name search executor component.
+     * Get the name search executor component.
      *
      * @return NameSearchExecutor
      */
     public function executor(): NameSearchExecutor
     {
-        if ($this->executorComponent === null) {
-            $this->executorComponent = new NameSearchExecutor(
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->cache
-            );
-        }
-
-        return $this->executorComponent;
+        return new NameSearchExecutor(
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->cache
+        );
     }
 
     /**

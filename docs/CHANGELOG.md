@@ -2,9 +2,11 @@
 History for IMDbQuery
 ====================
 
-v3.0 beta ongoing
+v3.0
 -------------------
-* Analysed synergy between `../graphql/web/cache` and `imdbquery` in `docs/Question_synergy_with_graphql_lib.md` (targeted cache refreshes, drift-triggered invalidation, query suite syncing, offline SDL validation, and deprecation checks).
+* Removed unnecessary singleton properties on all main classes. Removed redundant `$newImageWidth`/`$newImageHeight` properties in favor of `$this->config` thumbnail dimensions where available.
+* Ported `User` class (`User`, `UserQueries`, `UserHydrator`, `UserLists`) from `imdbGraphQLPHP` to fetch public predefined and custom IMDb user lists, with unit tests in `tests/UserTest.php`.
+* Rounded `inches` (1 decimal) and `metric` (nearest int) in `NameProfile::height()`, removed redundant `from`/`to` date fields from `NameBio::spouse()`, and renamed `Calendar::comingSoon()`'s `$filter` parameter to `$disablePopularityFilter`.
 * Simplified repeated array PHPDoc annotations across `Name`, `Title`, `TitleCombined`, their `Components/*` classes, `NameHydrator`, and `TitleHydrator` by defining shared `@phpstan-type` aliases on the root classes and importing them with `@phpstan-import-type`.
 * Refactored all classes architecture: extracted GraphQL queries into X\XQueries, centralized ID/node hydration in X\XHydrator, and modularized domain logic into lazy-loaded X\Components classes with delegating proxy methods on root Classes (Title, Name, etc)
 * Removed redundant single-method caching properties from Name\Components and Title\Components classes (GraphQL::query() already caches responses via PSR-16, and parameterised methods like award(), mainphoto(), faq(), parentsGuide(), episode(), trailer(), goof(), and trivia() previously ignored subsequent parameter changes); kept shared `$mainPoster` and `$mainPosterThumb` properties in NameMedia and TitleMedia.

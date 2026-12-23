@@ -122,20 +122,20 @@ class NameProfile extends AbstractNameComponent
         $data = $this->graphql->query(NameQueries::QUERY_BODY_HEIGHT, 'BodyHeight', ['id' => "nm$this->imdbID"]);
         if (
             isset($data->name->height->measurement->value) &&
-            is_int($data->name->height->measurement->value) &&
-            $data->name->height->measurement->value !== 0
+            (is_int($data->name->height->measurement->value) || is_float($data->name->height->measurement->value)) &&
+            $data->name->height->measurement->value > 0
         ) {
-            $value = $data->name->height->measurement->value;
-            $inchesTotal = (float) $value * 0.393701;
+            $value = (float) $data->name->height->measurement->value;
+            $inchesTotal = $value * 0.393701;
             $feet = intval($inchesTotal / 12.0);
-            $inches = $inchesTotal - (float) ($feet * 12);
+            $inches = round($inchesTotal - (float) ($feet * 12), 1);
             $imperial = [
                 'feet' => $feet,
                 'inches' => $inches
             ];
             $bodyheight = [
                 'imperial' => $imperial,
-                'metric' => $value
+                'metric' => (int) round($value)
             ];
         }
         return $bodyheight;

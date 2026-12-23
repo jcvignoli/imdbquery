@@ -162,20 +162,6 @@ query Spouses($id: ID!) {
         }
       }
       timeRange {
-        fromDate {
-          dateComponents {
-            day
-            month
-            year
-          }
-        }
-        toDate {
-          dateComponents {
-            day
-            month
-            year
-          }
-        }
         displayableProperty {
           value {
             plainText

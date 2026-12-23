@@ -21,44 +21,38 @@ use Psr\SimpleCache\CacheInterface;
  */
 class TitleCombined extends MdbBase
 {
-    protected readonly Image $imageFunctions;
-    protected readonly int $newImageWidth;
-    protected readonly int $newImageHeight;
-    private ?TitleCombinedOverview $overviewComponent = null;
-
     /**
      * @param string $id IMDb ID. e.g. 285331 for https://www.imdb.com/title/tt0285331/
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(string $id, ?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        string $id,
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
         $this->setid($id);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->photoThumbnailWidth;
-        $this->newImageHeight = $this->config->photoThumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded overview component.
+     * Get the overview component.
      *
      * @return TitleCombinedOverview
      */
     public function overview(): TitleCombinedOverview
     {
-        if ($this->overviewComponent === null) {
-            $this->overviewComponent = new TitleCombinedOverview(
-                $this->imdbID,
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->overviewComponent;
+        return new TitleCombinedOverview(
+            $this->imdbID,
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->photoThumbnailWidth,
+            $this->config->photoThumbnailHeight
+        );
     }
 
     /**

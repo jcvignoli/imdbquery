@@ -29,7 +29,7 @@ use Psr\SimpleCache\CacheInterface;
  * @phpstan-type DeathDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null, cause: string|null, status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null }|array{}
  * @phpstan-type RankDef array{ currentRank: int|null, changeDirection: string|null, difference: int|null }|array{}
  * @phpstan-type HeightDef array{ imperial: array{feet: int, inches: float}, metric: int }|array{}
- * @phpstan-type SpouseDef array{ imdb: string|null, name: string|null, from: DateDef, to: DateDef, dateText: string|null, comment: list<string>, children: int, current: string }
+ * @phpstan-type SpouseDef array{ imdb: string|null, name: string|null, dateText: string|null, comment: list<string>, children: int, current: string }
  * @phpstan-type MiniBioDef list<array{ desc: string|null, author: string|null }>
  * @phpstan-type SalaryDef array{ imdb: string|null, name: string|null, year: string|null, amount: string|null, currency: string|null, comment: list<string> }
  * @phpstan-type PubPrintDef list<array{ title: string|null, author: list<string>|null, publisher: string|null, isbn: string|null }>
@@ -49,11 +49,7 @@ class Name extends MdbBase
     protected Image $imageFunctions;
     protected ?string $fullName = null;
 
-    private ?NameProfile $profileComponent = null;
     private ?NameMedia $mediaComponent = null;
-    private ?NameBio $bioComponent = null;
-    private ?NamePublicity $publicityComponent = null;
-    private ?NameCredits $creditsComponent = null;
 
     #----------------------------------------------------------[ Helper for NameSearch class ]---
     /**
@@ -91,23 +87,20 @@ class Name extends MdbBase
     }
 
     /**
-     * Get the lazy-loaded profile component.
+     * Get the profile component.
      *
      * @return NameProfile
      */
     public function profile(): NameProfile
     {
-        if ($this->profileComponent === null) {
-            $this->profileComponent = new NameProfile(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->profileComponent;
+        return new NameProfile(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
@@ -131,63 +124,54 @@ class Name extends MdbBase
     }
 
     /**
-     * Get the lazy-loaded biography component.
+     * Get the biography component.
      *
      * @return NameBio
      */
     public function biography(): NameBio
     {
-        if ($this->bioComponent === null) {
-            $this->bioComponent = new NameBio(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->bioComponent;
+        return new NameBio(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded publicity component.
+     * Get the publicity component.
      *
      * @return NamePublicity
      */
     public function publicity(): NamePublicity
     {
-        if ($this->publicityComponent === null) {
-            $this->publicityComponent = new NamePublicity(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->publicityComponent;
+        return new NamePublicity(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**
-     * Get the lazy-loaded credits and awards component.
+     * Get the credits and awards component.
      *
      * @return NameCredits
      */
     public function credits(): NameCredits
     {
-        if ($this->creditsComponent === null) {
-            $this->creditsComponent = new NameCredits(
-                $this,
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->creditsComponent;
+        return new NameCredits(
+            $this,
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
     }
 
     /**

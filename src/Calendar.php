@@ -21,62 +21,49 @@ use Psr\SimpleCache\CacheInterface;
  */
 class Calendar extends MdbBase
 {
-    protected readonly Image $imageFunctions;
-    protected readonly int $newImageWidth;
-    protected readonly int $newImageHeight;
-    private ?ComingSoonCalendar $releasesComponent = null;
-    private ?StreamingCalendar $streamingComponent = null;
-
     /**
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->calendarThumbnailWidth;
-        $this->newImageHeight = $this->config->calendarThumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded coming soon theatrical/TV releases component.
+     * Get the coming soon theatrical/TV releases component.
      *
      * @return ComingSoonCalendar
      */
     public function releases(): ComingSoonCalendar
     {
-        if ($this->releasesComponent === null) {
-            $this->releasesComponent = new ComingSoonCalendar(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->releasesComponent;
+        return new ComingSoonCalendar(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->calendarThumbnailWidth,
+            $this->config->calendarThumbnailHeight
+        );
     }
 
     /**
-     * Get the lazy-loaded streaming providers calendar component.
+     * Get the streaming providers calendar component.
      *
      * @return StreamingCalendar
      */
     public function streaming(): StreamingCalendar
     {
-        if ($this->streamingComponent === null) {
-            $this->streamingComponent = new StreamingCalendar(
-                $this->graphql,
-                $this->config,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->streamingComponent;
+        return new StreamingCalendar(
+            $this->graphql,
+            $this->config,
+            $this->imageFunctions,
+            $this->config->calendarThumbnailWidth,
+            $this->config->calendarThumbnailHeight
+        );
     }
 
     /**
@@ -85,7 +72,7 @@ class Calendar extends MdbBase
      * @param string $type This defines which type is returned, MOVIE, TV or TV_EPISODE
      * @param int $startDateOverride This defines the startDate override like +3 or -5 of default todays day
      * @param int $endDateOverride This defines the endDate override like +3 or -5, default + 1 year
-     * @param string $filter This defines if disablePopularityFilter is set or not, set to false shows all releases,
+     * @param string $disablePopularityFilter This defines if disablePopularityFilter is set or not, set to false shows all releases,
      * true only returns populair releases so less results within the given date span
      * there seems to be a limit of 100 titles but i did get more titles so i really don't know
      *
@@ -96,9 +83,9 @@ class Calendar extends MdbBase
         string $type = "MOVIE",
         int $startDateOverride = 0,
         int $endDateOverride = 0,
-        string $filter = "true"
+        string $disablePopularityFilter = "true"
     ): array {
-        return $this->releases()->comingSoon($region, $type, $startDateOverride, $endDateOverride, $filter);
+        return $this->releases()->comingSoon($region, $type, $startDateOverride, $endDateOverride, $disablePopularityFilter);
     }
 
     /**

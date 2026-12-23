@@ -19,25 +19,19 @@ use Imdb\Title\Components\TitleSearchExecutor;
  */
 class TitleSearch extends MdbBase
 {
-    private ?TitleSearchExecutor $executorComponent = null;
-
     /**
-     * Get the lazy-loaded title search executor component.
+     * Get the title search executor component.
      *
      * @return TitleSearchExecutor
      */
     public function executor(): TitleSearchExecutor
     {
-        if ($this->executorComponent === null) {
-            $this->executorComponent = new TitleSearchExecutor(
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->cache
-            );
-        }
-
-        return $this->executorComponent;
+        return new TitleSearchExecutor(
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->cache
+        );
     }
 
     /**

@@ -48,7 +48,7 @@ class TitleSearchAndCombinedTest extends TestCase
     public function testTitleCombinedMain(): void
     {
         $combined = new TitleCombined('0133093', $this->config);
-        $this->assertSame($combined->overview(), $combined->overview());
+        $this->assertNotSame($combined->overview(), $combined->overview());
 
         $main = $combined->main();
         $this->assertSame($main, $combined->overview()->main());
@@ -83,7 +83,7 @@ class TitleSearchAndCombinedTest extends TestCase
     {
         $this->config->titleSearchAmount = 10;
         $search = new TitleSearch($this->config);
-        $this->assertSame($search->executor(), $search->executor());
+        $this->assertNotSame($search->executor(), $search->executor());
 
         $results = $search->search('2001');
         $this->assertSame($results[0]['imdbid'], $search->executor()->search('2001')[0]['imdbid']);
@@ -102,13 +102,13 @@ class TitleSearchAndCombinedTest extends TestCase
     }
 
     /**
-     * Verify TitleSearchAdvanced lazy components, constraint builder, and empty search guard
+     * Verify TitleSearchAdvanced components, constraint builder, and empty search guard
      */
     public function testTitleSearchAdvancedComponents(): void
     {
         $advanced = new TitleSearchAdvanced($this->config);
-        $this->assertSame($advanced->constraints(), $advanced->constraints());
-        $this->assertSame($advanced->executor(), $advanced->executor());
+        $this->assertNotSame($advanced->constraints(), $advanced->constraints());
+        $this->assertNotSame($advanced->executor(), $advanced->executor());
 
         $constraints = $advanced->constraints()->build(
             'Matrix',

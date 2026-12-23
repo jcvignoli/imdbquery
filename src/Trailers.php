@@ -22,61 +22,49 @@ use Psr\SimpleCache\CacheInterface;
  */
 class Trailers extends MdbBase
 {
-    protected readonly Image $imageFunctions;
-    protected readonly int $newImageWidth;
-    protected readonly int $newImageHeight;
-    private ?RecentTrailers $recentComponent = null;
-    private ?TrendingTrailers $trendingComponent = null;
-
     /**
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->thumbnailWidth;
-        $this->newImageHeight = $this->config->thumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded recent trailers component.
+     * Get the recent trailers component.
      *
      * @return RecentTrailers
      */
     public function recent(): RecentTrailers
     {
-        if ($this->recentComponent === null) {
-            $this->recentComponent = new RecentTrailers(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->recentComponent;
+        return new RecentTrailers(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->thumbnailWidth,
+            $this->config->thumbnailHeight
+        );
     }
 
     /**
-     * Get the lazy-loaded trending trailers component.
+     * Get the trending trailers component.
      *
      * @return TrendingTrailers
      */
     public function trending(): TrendingTrailers
     {
-        if ($this->trendingComponent === null) {
-            $this->trendingComponent = new TrendingTrailers(
-                $this->graphql,
-                $this->imageFunctions,
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->trendingComponent;
+        return new TrendingTrailers(
+            $this->graphql,
+            $this->imageFunctions,
+            $this->config->thumbnailWidth,
+            $this->config->thumbnailHeight
+        );
     }
 
     /**

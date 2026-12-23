@@ -24,23 +24,17 @@ use Imdb\Company\Components\CompanySearchExecutor;
  */
 class CompanySearch extends MdbBase
 {
-    private ?CompanySearchExecutor $executorComponent = null;
-
     /**
-     * Get the lazy-loaded company search executor component.
+     * Get the company search executor component.
      *
      * @return CompanySearchExecutor
      */
     public function executor(): CompanySearchExecutor
     {
-        if ($this->executorComponent === null) {
-            $this->executorComponent = new CompanySearchExecutor(
-                $this->graphql,
-                $this->config
-            );
-        }
-
-        return $this->executorComponent;
+        return new CompanySearchExecutor(
+            $this->graphql,
+            $this->config
+        );
     }
 
     /**

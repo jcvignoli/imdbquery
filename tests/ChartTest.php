@@ -54,16 +54,16 @@ class ChartTest extends TestCase
     }
 
     /**
-     * Verify Chart component accessors return lazy singletons.
+     * Verify Chart component accessors return fresh stateless instances.
      *
      * @return void
      */
-    public function testComponentAccessorsAreLazySingletons(): void
+    public function testComponentAccessorsReturnFreshInstances(): void
     {
         $chart = new Chart(new Config());
-        $this->assertSame($chart->titles(), $chart->titles());
-        $this->assertSame($chart->names(), $chart->names());
-        $this->assertSame($chart->boxOffice(), $chart->boxOffice());
+        $this->assertNotSame($chart->titles(), $chart->titles());
+        $this->assertNotSame($chart->names(), $chart->names());
+        $this->assertNotSame($chart->boxOffice(), $chart->boxOffice());
     }
 
     /**

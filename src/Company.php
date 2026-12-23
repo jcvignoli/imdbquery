@@ -54,20 +54,14 @@ use Imdb\Company\Components\CompanyProfile;
  */
 class Company extends MdbBase
 {
-    private ?CompanyProfile $profileComponent = null;
-
     /**
-     * Get the lazy-loaded company profile component.
+     * Get the company profile component.
      *
      * @return CompanyProfile
      */
     public function profile(): CompanyProfile
     {
-        if ($this->profileComponent === null) {
-            $this->profileComponent = new CompanyProfile($this->graphql);
-        }
-
-        return $this->profileComponent;
+        return new CompanyProfile($this->graphql);
     }
 
     /**

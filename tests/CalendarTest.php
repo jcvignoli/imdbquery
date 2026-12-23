@@ -213,8 +213,8 @@ class CalendarTest extends TestCase
         $config = new Config();
         $calendar = new Calendar($config, null, $cache);
 
-        $this->assertSame($calendar->releases(), $calendar->releases());
-        $this->assertSame($calendar->streaming(), $calendar->streaming());
+        $this->assertNotSame($calendar->releases(), $calendar->releases());
+        $this->assertNotSame($calendar->streaming(), $calendar->streaming());
 
         $comingSoon = $calendar->comingSoon('US', 'MOVIE');
         $this->assertSame($comingSoon, $calendar->releases()->comingSoon('US', 'MOVIE'));

@@ -1,3 +1,4 @@
 ## Proceed with only one instrution at a time, each instruction starting with "-"
 
-- analyse IMDBGraphQL in https://github.com/duck7000/imdbGraphQLPHP. The current IMDbQuery has diverged from that version a few months ago. Explain what are the main improvements brought to imdbGraphQLPHP that could be of interest to the IMDbQuery
+- KeywordSearch should be the same format as all main classes (Queries class, Component, Hidration)
+- In Calendar class, implement phpstan definitions in phpdoc (same model as in Title with CreditsArrayDef, for example) and import it in relevant classes/methods

@@ -20,58 +20,46 @@ use Psr\SimpleCache\CacheInterface;
  */
 class TitleSearchAdvanced extends MdbBase
 {
-    protected readonly Image $imageFunctions;
-    protected readonly int $newImageWidth;
-    protected readonly int $newImageHeight;
-    private ?TitleSearchConstraints $constraintsComponent = null;
-    private ?TitleAdvancedSearchExecutor $executorComponent = null;
-
     /**
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param Image $imageFunctions Image URL helper
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        protected readonly Image $imageFunctions = new Image()
+    ) {
         parent::__construct($config, $logger, $cache);
-        $this->imageFunctions = new Image();
-        $this->newImageWidth = $this->config->titleSearchAdvancedThumbnailWidth;
-        $this->newImageHeight = $this->config->titleSearchAdvancedThumbnailHeight;
     }
 
     /**
-     * Get the lazy-loaded search constraints builder component.
+     * Get the search constraints builder component.
      *
      * @return TitleSearchConstraints
      */
     public function constraints(): TitleSearchConstraints
     {
-        if ($this->constraintsComponent === null) {
-            $this->constraintsComponent = new TitleSearchConstraints();
-        }
-
-        return $this->constraintsComponent;
+        return new TitleSearchConstraints();
     }
 
     /**
-     * Get the lazy-loaded advanced title search executor component.
+     * Get the advanced title search executor component.
      *
      * @return TitleAdvancedSearchExecutor
      */
     public function executor(): TitleAdvancedSearchExecutor
     {
-        if ($this->executorComponent === null) {
-            $this->executorComponent = new TitleAdvancedSearchExecutor(
-                $this->graphql,
-                $this->config,
-                $this->imageFunctions,
-                $this->constraints(),
-                $this->newImageWidth,
-                $this->newImageHeight
-            );
-        }
-
-        return $this->executorComponent;
+        return new TitleAdvancedSearchExecutor(
+            $this->graphql,
+            $this->config,
+            $this->imageFunctions,
+            $this->constraints(),
+            $this->config->titleSearchAdvancedThumbnailWidth,
+            $this->config->titleSearchAdvancedThumbnailHeight
+        );
     }
 
     /**

@@ -51,17 +51,17 @@ class NameComponentTest extends TestCase
     }
 
     /**
-     * Verify Name component accessors return lazy singletons of the expected types.
+     * Verify media() returns a lazy singleton while stateless Name component accessors return fresh instances.
      *
      * @return void
      */
-    public function testNameComponentAccessorsAreLazySingletons(): void
+    public function testNameComponentAccessorLifecycle(): void
     {
-        $this->assertSame($this->person->profile(), $this->person->profile());
+        $this->assertNotSame($this->person->profile(), $this->person->profile());
         $this->assertSame($this->person->media(), $this->person->media());
-        $this->assertSame($this->person->biography(), $this->person->biography());
-        $this->assertSame($this->person->publicity(), $this->person->publicity());
-        $this->assertSame($this->person->credits(), $this->person->credits());
+        $this->assertNotSame($this->person->biography(), $this->person->biography());
+        $this->assertNotSame($this->person->publicity(), $this->person->publicity());
+        $this->assertNotSame($this->person->credits(), $this->person->credits());
     }
 
     /**
@@ -85,18 +85,18 @@ class NameComponentTest extends TestCase
     }
 
     /**
-     * Verify NameSearch and NameSearchAdvanced component accessors are lazy singletons and validate constraints.
+     * Verify NameSearch and NameSearchAdvanced component accessors return fresh instances and validate constraints.
      *
      * @return void
      */
     public function testNameSearchAndAdvancedComponents(): void
     {
         $nameSearch = new NameSearch($this->config);
-        $this->assertSame($nameSearch->executor(), $nameSearch->executor());
+        $this->assertNotSame($nameSearch->executor(), $nameSearch->executor());
 
         $advanced = new NameSearchAdvanced($this->config);
-        $this->assertSame($advanced->constraints(), $advanced->constraints());
-        $this->assertSame($advanced->executor(), $advanced->executor());
+        $this->assertNotSame($advanced->constraints(), $advanced->constraints());
+        $this->assertNotSame($advanced->executor(), $advanced->executor());
 
         // Empty parameters return empty constraints and empty search results without querying
         $this->assertSame('', $advanced->constraints()->build('', '', '', '', '', '', ''));
@@ -200,5 +200,86 @@ class NameComponentTest extends TestCase
 
         $this->assertSame('archiveFootage', NameHydrator::camelCaseCategory('archive_footage'));
         $this->assertSame('unknown', NameHydrator::camelCaseCategory(null));
+    }
+
+    /**
+     * Verify NameProfile::height() rounds imperial inches to 1 decimal and metric cm to nearest int.
+     *
+     * @return void
+     */
+    public function testNameProfileHeightRoundsImperialAndMetric(): void
+    {
+        $graphql = $this->createMock(GraphQL::class);
+        $graphql->expects($this->once())
+            ->method('query')
+            ->willReturn((object) [
+                'name' => (object) [
+                    'height' => (object) [
+                        'measurement' => (object) [
+                            'value' => 189.4,
+                        ],
+                    ],
+                ],
+            ]);
+
+        $name = new Name('0000206', new Config());
+        $reflection = new \ReflectionClass($name);
+        $prop = $reflection->getProperty('graphql');
+        $prop->setAccessible(true);
+        $prop->setValue($name, $graphql);
+
+        $height = $name->height();
+        $this->assertSame(['imperial' => ['feet' => 6, 'inches' => 2.6], 'metric' => 189], $height);
+    }
+
+    /**
+     * Verify NameBio::spouse() omits from/to date arrays and keeps dateText.
+     *
+     * @return void
+     */
+    public function testNameBioSpouseOmitsFromAndToDates(): void
+    {
+        $graphql = $this->createMock(GraphQL::class);
+        $graphql->expects($this->once())
+            ->method('query')
+            ->willReturn((object) [
+                'name' => (object) [
+                    'spouses' => [
+                        (object) [
+                            'spouse' => (object) [
+                                'name' => (object) ['id' => 'nm0000002'],
+                                'asMarkdown' => (object) ['plainText' => 'Jane Doe'],
+                            ],
+                            'timeRange' => (object) [
+                                'displayableProperty' => (object) [
+                                    'value' => (object) ['plainText' => '1999 - present'],
+                                ],
+                            ],
+                            'attributes' => [
+                                (object) ['text' => '2 children'],
+                                (object) ['text' => 'separated'],
+                            ],
+                            'current' => 'true',
+                        ],
+                    ],
+                ],
+            ]);
+
+        $name = new Name('0000206', new Config());
+        $reflection = new \ReflectionClass($name);
+        $prop = $reflection->getProperty('graphql');
+        $prop->setAccessible(true);
+        $prop->setValue($name, $graphql);
+
+        $spouses = $name->spouse();
+        $this->assertCount(1, $spouses);
+        $this->assertArrayNotHasKey('from', $spouses[0]);
+        $this->assertArrayNotHasKey('to', $spouses[0]);
+        $this->assertSame('0000002', $spouses[0]['imdb']);
+        $this->assertSame('Jane Doe', $spouses[0]['name']);
+        $this->assertSame('1999 - present', $spouses[0]['dateText']);
+        $this->assertSame(['separated'], $spouses[0]['comment']);
+        $this->assertSame(2, $spouses[0]['children']);
+        $this->assertSame('true', $spouses[0]['current']);
     }
 }
