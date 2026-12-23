@@ -22,19 +22,6 @@ use Imdb\Title\TitleQueries;
  */
 class TitleBoxOffice extends AbstractTitleComponent
 {
-    /** @phpstan-var CompCredits */
-    protected array $compCreditsProd = array();
-    /** @phpstan-var CompCredits */
-    protected array $compCreditsDist = array();
-    /** @phpstan-var CompCredits */
-    protected array $compCreditsSpecial = array();
-    /** @phpstan-var CompCredits */
-    protected array $compCreditsOther = array();
-    /** @var array{amount: int|float|null, currency: string|null}|array{} */
-    protected array $productionBudget = array();
-    /** @var list<array{areatype: string, amount: string|null, currency: string|null}> */
-    protected array $grosses = array();
-
     /**
      * Info about Production Companies
      * @phpstan-return CompCredits
@@ -42,10 +29,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function prodCompany(): array
     {
-        if ($this->compCreditsProd === []) {
-            $this->compCreditsProd = $this->companyCredits("production");
-        }
-            return $this->compCreditsProd;
+        return $this->companyCredits("production");
     }
 
     /**
@@ -55,10 +39,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function distCompany(): array
     {
-        if ($this->compCreditsDist === []) {
-            $this->compCreditsDist = $this->companyCredits("distribution");
-        }
-            return $this->compCreditsDist;
+        return $this->companyCredits("distribution");
     }
 
     /**
@@ -68,10 +49,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function specialCompany(): array
     {
-        if ($this->compCreditsSpecial === []) {
-            $this->compCreditsSpecial = $this->companyCredits("specialEffects");
-        }
-            return $this->compCreditsSpecial;
+        return $this->companyCredits("specialEffects");
     }
 
     /**
@@ -81,10 +59,7 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function otherCompany(): array
     {
-        if ($this->compCreditsOther === []) {
-            $this->compCreditsOther = $this->companyCredits("miscellaneous");
-        }
-            return $this->compCreditsOther;
+        return $this->companyCredits("miscellaneous");
     }
 
     /**
@@ -111,21 +86,20 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function budget(): array
     {
-        if ($this->productionBudget === []) {
-            $query = TitleQueries::QUERY_PRODUCTION_BUDGET;
-            $data = $this->graphql->query($query, "ProductionBudget", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->productionBudget;
-            }
-            if (isset($data->title->productionBudget->budget->amount) && $data->title->productionBudget->budget->amount !== 0) {
-                $this->productionBudget = array(
-                    'amount' => $data->title->productionBudget->budget->amount,
-                    'currency' => isset($data->title->productionBudget->budget->currency) ?
-                                        $data->title->productionBudget->budget->currency : null
-                );
-            }
+        $productionBudget = [];
+        $query = TitleQueries::QUERY_PRODUCTION_BUDGET;
+        $data = $this->graphql->query($query, "ProductionBudget", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $productionBudget;
         }
-            return $this->productionBudget;
+        if (isset($data->title->productionBudget->budget->amount) && $data->title->productionBudget->budget->amount !== 0) {
+            $productionBudget = array(
+                'amount' => $data->title->productionBudget->budget->amount,
+                'currency' => isset($data->title->productionBudget->budget->currency) ?
+                                    $data->title->productionBudget->budget->currency : null
+            );
+        }
+        return $productionBudget;
     }
 
     /**
@@ -135,28 +109,27 @@ class TitleBoxOffice extends AbstractTitleComponent
      */
     public function gross(): array
     {
-        if ($this->grosses === []) {
-            $query = TitleQueries::QUERY_RANKED_LIFETIME_GROSSES;
-            $data = $this->graphql->query($query, "RankedLifetimeGrosses", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->grosses;
-            }
-            if (
-                isset($data->title->rankedLifetimeGrosses->edges) &&
-                is_array($data->title->rankedLifetimeGrosses->edges) &&
-                count($data->title->rankedLifetimeGrosses->edges) > 0
-            ) {
-                foreach ($data->title->rankedLifetimeGrosses->edges as $edge) {
-                    if (isset($edge->node->boxOfficeAreaType->text) && $edge->node->boxOfficeAreaType->text !== '') {
-                        $this->grosses[] = array(
-                            'areatype' => $edge->node->boxOfficeAreaType->text,
-                            'amount' => $edge->node->total->amount ?? null,
-                            'currency' => $edge->node->total->currency ?? null
-                        );
-                    }
+        $grosses = [];
+        $query = TitleQueries::QUERY_RANKED_LIFETIME_GROSSES;
+        $data = $this->graphql->query($query, "RankedLifetimeGrosses", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $grosses;
+        }
+        if (
+            isset($data->title->rankedLifetimeGrosses->edges) &&
+            is_array($data->title->rankedLifetimeGrosses->edges) &&
+            count($data->title->rankedLifetimeGrosses->edges) > 0
+        ) {
+            foreach ($data->title->rankedLifetimeGrosses->edges as $edge) {
+                if (isset($edge->node->boxOfficeAreaType->text) && $edge->node->boxOfficeAreaType->text !== '') {
+                    $grosses[] = array(
+                        'areatype' => $edge->node->boxOfficeAreaType->text,
+                        'amount' => $edge->node->total->amount ?? null,
+                        'currency' => $edge->node->total->currency ?? null
+                    );
                 }
             }
         }
-            return $this->grosses;
+        return $grosses;
     }
 }

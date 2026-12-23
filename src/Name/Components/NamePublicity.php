@@ -21,21 +21,6 @@ use Imdb\Name\NameQueries;
  */
 class NamePublicity extends AbstractNameComponent
 {
-    /** @phpstan-var list<array{ title: string|null, author: list<string>|null, publisher: string|null, isbn: string|null }> */
-    protected array $pubPrints = [];
-    /** @phpstan-var list<array{ title: string|null, id: string, year: int|null, seriesTitle: string|null, seriesSeason: int|null, seriesEpisode: int|null }> */
-    protected array $pubMovies = [];
-    /** @phpstan-var list<array{ title: string|null, id: string, year: int|null }> */
-    protected array $pubPortrayal = [];
-    /** @phpstan-var list<PublicityDef> */
-    protected array $pubArticle = [];
-    /** @phpstan-var list<PublicityDef> */
-    protected array $pubInterview = [];
-    /** @phpstan-var list<PublicityDef> */
-    protected array $pubMagazine = [];
-    /** @phpstan-var list<PublicityDef> */
-    protected array $pubPictorial = [];
-
     /**
      * Print media about this person.
      *
@@ -49,32 +34,31 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubprints(): array
     {
-        if ($this->pubPrints === []) {
-            $filter = ', filter: {categories: ["namePrintBiography"]}';
-            $data = $this->graphQlGetAll('PubPrint', 'publicityListings', NameQueries::FRAGMENT_PUB_PRINT, $filter);
-            if (count($data) > 0) {
-                foreach ($data as $edge) {
-                    $authors = [];
-                    if (isset($edge->node->authors) && is_array($edge->node->authors)) {
-                        foreach ($edge->node->authors as $author) {
-                            if (isset($author->plainText) && is_string($author->plainText) && $author->plainText !== '') {
-                                $authors[] = $author->plainText;
-                            }
+        $pubPrints = [];
+        $filter = ', filter: {categories: ["namePrintBiography"]}';
+        $data = $this->graphQlGetAll('PubPrint', 'publicityListings', NameQueries::FRAGMENT_PUB_PRINT, $filter);
+        if (count($data) > 0) {
+            foreach ($data as $edge) {
+                $authors = [];
+                if (isset($edge->node->authors) && is_array($edge->node->authors)) {
+                    foreach ($edge->node->authors as $author) {
+                        if (isset($author->plainText) && is_string($author->plainText) && $author->plainText !== '') {
+                            $authors[] = $author->plainText;
                         }
                     }
-                    $this->pubPrints[] = [
-                        'title' => isset($edge->node->title->text) && is_string($edge->node->title->text) ?
-                            $edge->node->title->text : null,
-                        'author' => $authors,
-                        'publisher' => isset($edge->node->publisher) && is_string($edge->node->publisher) ?
-                            $edge->node->publisher : null,
-                        'isbn' => isset($edge->node->isbn) && is_string($edge->node->isbn) ?
-                            $edge->node->isbn : null
-                    ];
                 }
+                $pubPrints[] = [
+                    'title' => isset($edge->node->title->text) && is_string($edge->node->title->text) ?
+                        $edge->node->title->text : null,
+                    'author' => $authors,
+                    'publisher' => isset($edge->node->publisher) && is_string($edge->node->publisher) ?
+                        $edge->node->publisher : null,
+                    'isbn' => isset($edge->node->isbn) && is_string($edge->node->isbn) ?
+                        $edge->node->isbn : null
+                ];
             }
         }
-        return $this->pubPrints;
+        return $pubPrints;
     }
 
     /**
@@ -92,28 +76,27 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubmovies(): array
     {
-        if ($this->pubMovies === []) {
-            $filter = ', filter: {categories: ["nameFilmBiography"]}';
-            $data = $this->graphQlGetAll('PubFilm', 'publicityListings', NameQueries::FRAGMENT_PUB_FILM, $filter);
-            if (count($data) > 0) {
-                foreach ($data as $edge) {
-                    $this->pubMovies[] = [
-                        'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
-                            $edge->node->title->titleText->text : null,
-                        'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
-                        'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
-                            $edge->node->title->releaseYear->year : null,
-                        'seriesTitle' => isset($edge->node->title->series->series->titleText->text) && is_string($edge->node->title->series->series->titleText->text) ?
-                            $edge->node->title->series->series->titleText->text : null,
-                        'seriesSeason' => isset($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) && is_int($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) ?
-                            $edge->node->title->series->displayableEpisodeNumber->displayableSeason->text : null,
-                        'seriesEpisode' => isset($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) && is_int($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) ?
-                            $edge->node->title->series->displayableEpisodeNumber->episodeNumber->text : null,
-                    ];
-                }
+        $pubMovies = [];
+        $filter = ', filter: {categories: ["nameFilmBiography"]}';
+        $data = $this->graphQlGetAll('PubFilm', 'publicityListings', NameQueries::FRAGMENT_PUB_FILM, $filter);
+        if (count($data) > 0) {
+            foreach ($data as $edge) {
+                $pubMovies[] = [
+                    'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
+                        $edge->node->title->titleText->text : null,
+                    'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
+                    'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
+                        $edge->node->title->releaseYear->year : null,
+                    'seriesTitle' => isset($edge->node->title->series->series->titleText->text) && is_string($edge->node->title->series->series->titleText->text) ?
+                        $edge->node->title->series->series->titleText->text : null,
+                    'seriesSeason' => isset($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) && is_int($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) ?
+                        $edge->node->title->series->displayableEpisodeNumber->displayableSeason->text : null,
+                    'seriesEpisode' => isset($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) && is_int($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) ?
+                        $edge->node->title->series->displayableEpisodeNumber->episodeNumber->text : null,
+                ];
             }
         }
-        return $this->pubMovies;
+        return $pubMovies;
     }
 
     /**
@@ -128,22 +111,21 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubportrayal(): array
     {
-        if ($this->pubPortrayal === []) {
-            $filter = ', filter: {categories: ["namePortrayal"]}';
-            $data = $this->graphQlGetAll('PubPortrayal', 'publicityListings', NameQueries::FRAGMENT_PUB_PORTRAYAL, $filter);
-            if (count($data) > 0) {
-                foreach ($data as $edge) {
-                    $this->pubPortrayal[] = [
-                        'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
-                            $edge->node->title->titleText->text : null,
-                        'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
-                        'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
-                            $edge->node->title->releaseYear->year : null
-                    ];
-                }
+        $pubPortrayal = [];
+        $filter = ', filter: {categories: ["namePortrayal"]}';
+        $data = $this->graphQlGetAll('PubPortrayal', 'publicityListings', NameQueries::FRAGMENT_PUB_PORTRAYAL, $filter);
+        if (count($data) > 0) {
+            foreach ($data as $edge) {
+                $pubPortrayal[] = [
+                    'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
+                        $edge->node->title->titleText->text : null,
+                    'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
+                    'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
+                        $edge->node->title->releaseYear->year : null
+                ];
             }
         }
-        return $this->pubPortrayal;
+        return $pubPortrayal;
     }
 
     /**
@@ -154,10 +136,7 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubarticle(): array
     {
-        if ($this->pubArticle === []) {
-            $this->pubArticle = $this->pubOtherListing('PublicityArticle');
-        }
-        return $this->pubArticle;
+        return $this->pubOtherListing('PublicityArticle');
     }
 
     /**
@@ -168,10 +147,7 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubinterview(): array
     {
-        if ($this->pubInterview === []) {
-            $this->pubInterview = $this->pubOtherListing('PublicityInterview');
-        }
-        return $this->pubInterview;
+        return $this->pubOtherListing('PublicityInterview');
     }
 
     /**
@@ -182,10 +158,7 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubmagazine(): array
     {
-        if ($this->pubMagazine === []) {
-            $this->pubMagazine = $this->pubOtherListing('PublicityMagazineCover');
-        }
-        return $this->pubMagazine;
+        return $this->pubOtherListing('PublicityMagazineCover');
     }
 
     /**
@@ -196,10 +169,7 @@ class NamePublicity extends AbstractNameComponent
      */
     public function pubpictorial(): array
     {
-        if ($this->pubPictorial === []) {
-            $this->pubPictorial = $this->pubOtherListing('PublicityPictorial');
-        }
-        return $this->pubPictorial;
+        return $this->pubOtherListing('PublicityPictorial');
     }
 
     /**

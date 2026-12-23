@@ -20,17 +20,6 @@ use Imdb\Name\NameQueries;
  */
 class NameProfile extends AbstractNameComponent
 {
-    protected ?string $fullName = null;
-    protected ?int $age = null;
-    /** @var array<array-key, string> */
-    protected array $professions = [];
-    /** @phpstan-var array{ currentRank: int|null, changeDirection: string|null, difference: int|null }|array{} */
-    protected array $popRank = [];
-    /** @var array{imperial: array{feet: int, inches: float}, metric: int}|array{} */
-    protected array $bodyheight = [];
-    /** @phpstan-var array<'official'|'video'|'photo'|'sound'|'misc', list<array{ label: string|null, url: string|null, language: list<string> }>> */
-    protected array $externalSites = [];
-
     /**
      * Get the name of the person.
      *
@@ -39,13 +28,11 @@ class NameProfile extends AbstractNameComponent
      */
     public function name(): ?string
     {
-        if ($this->fullName === null || $this->fullName === '') {
-            $data = $this->graphql->query(NameQueries::QUERY_NAME, 'Name', ['id' => "nm$this->imdbID"]);
-            if (isset($data->name->nameText->text) && is_string($data->name->nameText->text) && $data->name->nameText->text !== '') {
-                $this->fullName = $data->name->nameText->text;
-            }
+        $data = $this->graphql->query(NameQueries::QUERY_NAME, 'Name', ['id' => "nm$this->imdbID"]);
+        if (isset($data->name->nameText->text) && is_string($data->name->nameText->text) && $data->name->nameText->text !== '') {
+            return $data->name->nameText->text;
         }
-        return $this->fullName;
+        return null;
     }
 
     /**
@@ -56,13 +43,11 @@ class NameProfile extends AbstractNameComponent
      */
     public function age(): ?int
     {
-        if ($this->age === null) {
-            $data = $this->graphql->query(NameQueries::QUERY_AGE, 'Age', ['id' => "nm$this->imdbID"]);
-            if (isset($data->name->age->value) && is_int($data->name->age->value) && $data->name->age->value !== 0) {
-                $this->age = $data->name->age->value;
-            }
+        $data = $this->graphql->query(NameQueries::QUERY_AGE, 'Age', ['id' => "nm$this->imdbID"]);
+        if (isset($data->name->age->value) && is_int($data->name->age->value) && $data->name->age->value !== 0) {
+            return $data->name->age->value;
         }
-        return $this->age;
+        return null;
     }
 
     /**
@@ -73,28 +58,27 @@ class NameProfile extends AbstractNameComponent
      */
     public function profession(): array
     {
-        if ($this->professions === []) {
-            $data = $this->graphql->query(NameQueries::QUERY_PROFESSIONS, 'Professions', ['id' => "nm$this->imdbID"]);
-            if (!isset($data->name)) {
-                return $this->professions;
-            }
-            if (
-                isset($data->name->primaryProfessions) &&
-                is_array($data->name->primaryProfessions) &&
-                count($data->name->primaryProfessions) > 0
-            ) {
-                foreach ($data->name->primaryProfessions as $primaryProfession) {
-                    if (
-                        isset($primaryProfession->category->text) &&
-                        is_string($primaryProfession->category->text) &&
-                        $primaryProfession->category->text !== ''
-                    ) {
-                        $this->professions[] = $primaryProfession->category->text;
-                    }
+        $professions = [];
+        $data = $this->graphql->query(NameQueries::QUERY_PROFESSIONS, 'Professions', ['id' => "nm$this->imdbID"]);
+        if (!isset($data->name)) {
+            return $professions;
+        }
+        if (
+            isset($data->name->primaryProfessions) &&
+            is_array($data->name->primaryProfessions) &&
+            count($data->name->primaryProfessions) > 0
+        ) {
+            foreach ($data->name->primaryProfessions as $primaryProfession) {
+                if (
+                    isset($primaryProfession->category->text) &&
+                    is_string($primaryProfession->category->text) &&
+                    $primaryProfession->category->text !== ''
+                ) {
+                    $professions[] = $primaryProfession->category->text;
                 }
             }
         }
-        return $this->professions;
+        return $professions;
     }
 
     /**
@@ -109,23 +93,22 @@ class NameProfile extends AbstractNameComponent
      */
     public function rank(): array
     {
-        if ($this->popRank === []) {
-            $data = $this->graphql->query(NameQueries::QUERY_RANK, 'Rank', ['id' => "nm$this->imdbID"]);
-            if (
-                isset($data->name->meterRanking->currentRank) &&
-                is_int($data->name->meterRanking->currentRank) &&
-                $data->name->meterRanking->currentRank !== 0
-            ) {
-                $this->popRank = [
-                    'currentRank' => $data->name->meterRanking->currentRank,
-                    'changeDirection' => isset($data->name->meterRanking->rankChange->changeDirection) && is_string($data->name->meterRanking->rankChange->changeDirection) ?
-                        $data->name->meterRanking->rankChange->changeDirection : null,
-                    'difference' => isset($data->name->meterRanking->rankChange->difference) && is_int($data->name->meterRanking->rankChange->difference) ?
-                        $data->name->meterRanking->rankChange->difference : null
-                ];
-            }
+        $popRank = [];
+        $data = $this->graphql->query(NameQueries::QUERY_RANK, 'Rank', ['id' => "nm$this->imdbID"]);
+        if (
+            isset($data->name->meterRanking->currentRank) &&
+            is_int($data->name->meterRanking->currentRank) &&
+            $data->name->meterRanking->currentRank !== 0
+        ) {
+            $popRank = [
+                'currentRank' => $data->name->meterRanking->currentRank,
+                'changeDirection' => isset($data->name->meterRanking->rankChange->changeDirection) && is_string($data->name->meterRanking->rankChange->changeDirection) ?
+                    $data->name->meterRanking->rankChange->changeDirection : null,
+                'difference' => isset($data->name->meterRanking->rankChange->difference) && is_int($data->name->meterRanking->rankChange->difference) ?
+                    $data->name->meterRanking->rankChange->difference : null
+            ];
         }
-        return $this->popRank;
+        return $popRank;
     }
 
     /**
@@ -139,28 +122,27 @@ class NameProfile extends AbstractNameComponent
      */
     public function height(): array
     {
-        if ($this->bodyheight === []) {
-            $data = $this->graphql->query(NameQueries::QUERY_BODY_HEIGHT, 'BodyHeight', ['id' => "nm$this->imdbID"]);
-            if (
-                isset($data->name->height->measurement->value) &&
-                is_int($data->name->height->measurement->value) &&
-                $data->name->height->measurement->value !== 0
-            ) {
-                $value = $data->name->height->measurement->value;
-                $inchesTotal = (float) $value * 0.393701;
-                $feet = intval($inchesTotal / 12.0);
-                $inches = $inchesTotal - (float) ($feet * 12);
-                $imperial = [
-                    'feet' => $feet,
-                    'inches' => $inches
-                ];
-                $this->bodyheight = [
-                    'imperial' => $imperial,
-                    'metric' => $value
-                ];
-            }
+        $bodyheight = [];
+        $data = $this->graphql->query(NameQueries::QUERY_BODY_HEIGHT, 'BodyHeight', ['id' => "nm$this->imdbID"]);
+        if (
+            isset($data->name->height->measurement->value) &&
+            is_int($data->name->height->measurement->value) &&
+            $data->name->height->measurement->value !== 0
+        ) {
+            $value = $data->name->height->measurement->value;
+            $inchesTotal = (float) $value * 0.393701;
+            $feet = intval($inchesTotal / 12.0);
+            $inches = $inchesTotal - (float) ($feet * 12);
+            $imperial = [
+                'feet' => $feet,
+                'inches' => $inches
+            ];
+            $bodyheight = [
+                'imperial' => $imperial,
+                'metric' => $value
+            ];
         }
-        return $this->bodyheight;
+        return $bodyheight;
     }
 
     /**
@@ -182,36 +164,35 @@ class NameProfile extends AbstractNameComponent
             'sound' => 'sound',
             'misc' => 'misc'
         ];
-        if ($this->externalSites === []) {
-            foreach ($categoryIds as $categoryId) {
-                $this->externalSites[$categoryId] = [];
-            }
-            $filter = ' filter: {excludeCategories: "review"}';
-            $edges = $this->graphQlGetAll('ExternalSites', 'externalLinks', NameQueries::FRAGMENT_EXTERNAL_SITES, $filter);
-            if (count($edges) > 0) {
-                foreach ($edges as $edge) {
-                    $language = [];
-                    if (isset($edge->node->externalLinkLanguages) && is_array($edge->node->externalLinkLanguages)) {
-                        foreach ($edge->node->externalLinkLanguages as $lang) {
-                            if (isset($lang->text) && is_string($lang->text) && $lang->text !== '') {
-                                $language[] = $lang->text;
-                            }
+        $externalSites = [];
+        foreach ($categoryIds as $categoryId) {
+            $externalSites[$categoryId] = [];
+        }
+        $filter = ' filter: {excludeCategories: "review"}';
+        $edges = $this->graphQlGetAll('ExternalSites', 'externalLinks', NameQueries::FRAGMENT_EXTERNAL_SITES, $filter);
+        if (count($edges) > 0) {
+            foreach ($edges as $edge) {
+                $language = [];
+                if (isset($edge->node->externalLinkLanguages) && is_array($edge->node->externalLinkLanguages)) {
+                    foreach ($edge->node->externalLinkLanguages as $lang) {
+                        if (isset($lang->text) && is_string($lang->text) && $lang->text !== '') {
+                            $language[] = $lang->text;
                         }
                     }
-                    $catKey = isset($edge->node->externalLinkCategory->id) && is_string($edge->node->externalLinkCategory->id) ?
-                        $edge->node->externalLinkCategory->id : 'misc';
-                    $targetCategory = $categoryIds[$catKey] ?? 'misc';
-                    $this->externalSites[$targetCategory][] = [
-                        'label' => isset($edge->node->label) && is_string($edge->node->label) && $edge->node->label !== '' ?
-                            $edge->node->label : null,
-                        'url' => isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '' ?
-                            $edge->node->url : null,
-                        'language' => $language
-                    ];
                 }
+                $catKey = isset($edge->node->externalLinkCategory->id) && is_string($edge->node->externalLinkCategory->id) ?
+                    $edge->node->externalLinkCategory->id : 'misc';
+                $targetCategory = $categoryIds[$catKey] ?? 'misc';
+                $externalSites[$targetCategory][] = [
+                    'label' => isset($edge->node->label) && is_string($edge->node->label) && $edge->node->label !== '' ?
+                        $edge->node->label : null,
+                    'url' => isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '' ?
+                        $edge->node->url : null,
+                    'language' => $language
+                ];
             }
         }
-        return $this->externalSites;
+        return $externalSites;
     }
 
     /**

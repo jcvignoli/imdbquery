@@ -16,15 +16,12 @@ use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**
- * Combined title overview component retrieving and caching main title details in a single GraphQL request.
+ * Combined title overview component retrieving main title details in a single GraphQL request.
  *
  * @see \Imdb\TitleCombined
  */
 class TitleCombinedOverview
 {
-    /** @var array{title: string|null, originalTitle: string|null, imdbid: string, reDirectId: string|false, movieType: string|null, year: int|string|null, endYear: int|string|null, imgThumb: string|null, imgFull: string|null, runtime: int|float, rating: float|int, genre: list<array{mainGenre: string|null, subGenre: list<string>}>|null, plotoutline: string|null, credits: array<string, list<array{name: string|null, imdbid: string|null}>>|null}|array{} */
-    protected array $main = [];
-
     /**
      * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)
      * @param GraphQL $graphql GraphQL client
@@ -51,7 +48,7 @@ class TitleCombinedOverview
         $query = TitleQueries::QUERY_TITLE_COMBINED_MAIN;
         $data = $this->graphql->query($query, "TitleCombinedMain", ["id" => "tt$this->imdbID"]);
         if (!isset($data->title)) {
-            return $this->main;
+            return [];
         }
 
         $canonicalId = is_object($data->title->meta ?? null)
@@ -81,7 +78,7 @@ class TitleCombinedOverview
             ? TitleHydrator::hydratePrincipalCredits($data->title->principalCredits)
             : null;
 
-        $this->main = array(
+        return array(
             'title' => $titleText,
             'originalTitle' => $originalTitleText,
             'imdbid' => $this->imdbID,
@@ -109,7 +106,6 @@ class TitleCombinedOverview
                 ? $data->title->plot->plotText->plainText : null,
             'credits' => $credits,
         );
-        return $this->main;
     }
 
     /**

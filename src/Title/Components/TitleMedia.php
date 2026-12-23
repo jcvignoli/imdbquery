@@ -22,12 +22,6 @@ class TitleMedia extends AbstractTitleComponent
 {
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
-    /** @var list<string> */
-    protected array $mainPhoto = [];
-    /** @var list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}> */
-    protected array $trailers = [];
-    /** @var array<string, list<array{id: string|null, name: string, runtime: string, description: string, titleName: string, titleYear: int, playbackUrl: string|null, imageUrl: string|null}>> */
-    protected array $videos = [];
 
     /**
      * Get the main photo image url for thumbnail or full size
@@ -62,17 +56,17 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function savephoto(string $path, bool $thumb = true): bool
     {
-            $photoUrl = $this->photo($thumb);
+        $photoUrl = $this->photo($thumb);
         if ($photoUrl === false || $photoUrl === null || $photoUrl === '') {
             return false;
         }
 
-            $req = new Request($photoUrl, $this->config);
-            $req->sendRequest();
+        $req = new Request($photoUrl, $this->config);
+        $req->sendRequest();
         if (
-                strpos($req->getResponseHeader("Content-Type"), 'image/jpeg') === 0 ||
-                strpos($req->getResponseHeader("Content-Type"), 'image/gif') === 0 ||
-                strpos($req->getResponseHeader("Content-Type"), 'image/bmp') === 0
+            strpos($req->getResponseHeader("Content-Type"), 'image/jpeg') === 0 ||
+            strpos($req->getResponseHeader("Content-Type"), 'image/gif') === 0 ||
+            strpos($req->getResponseHeader("Content-Type"), 'image/bmp') === 0
         ) {
             $image = $req->getResponseBody();
             if ($image === false) {
@@ -88,7 +82,7 @@ class TitleMedia extends AbstractTitleComponent
             return false;
         }
 
-            $fp2 = fopen($path, "w");
+        $fp2 = fopen($path, "w");
         if ($fp2 === false) {
             $this->logger->warning("Failed to open [$path] for writing  at " . __FILE__ . " line " . __LINE__ . "...<BR>");
             return false;
@@ -115,7 +109,7 @@ class TitleMedia extends AbstractTitleComponent
             $this->debugScalar("<BR>***ERROR*** The configured image directory does not exist!<BR>");
             return false;
         }
-            $path = $this->config->photoroot . "tt{$this->imdbID}" . "{$ext}.jpg";
+        $path = $this->config->photoroot . "tt{$this->imdbID}" . "{$ext}.jpg";
         if (file_exists($path)) {
             return $this->config->photodir . "tt{$this->imdbID}" . "{$ext}.jpg";
         }
@@ -135,8 +129,8 @@ class TitleMedia extends AbstractTitleComponent
      */
     private function populatePoster(): void
     {
-            $query = TitleQueries::QUERY_POSTER;
-            $data = $this->graphql->query($query, "Poster", ["id" => "tt$this->imdbID"]);
+        $query = TitleQueries::QUERY_POSTER;
+        $data = $this->graphql->query($query, "Poster", ["id" => "tt$this->imdbID"]);
         if (isset($data->title->primaryImage->url) && is_string($data->title->primaryImage->url) && $data->title->primaryImage->url !== '') {
             $img = str_replace('.jpg', '', $data->title->primaryImage->url);
             // full image
@@ -167,35 +161,34 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function mainphoto(int $amount = 6, bool $thumb = true): array
     {
-        if ($this->mainPhoto === []) {
-            $query = TitleQueries::getMainPhotoQuery($amount);
-            $data = $this->graphql->query($query, "MainPhoto", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->mainPhoto;
-            }
-            if (
-                isset($data->title->images->edges) &&
-                is_array($data->title->images->edges) &&
-                count($data->title->images->edges) > 0
-            ) {
-                foreach ($data->title->images->edges as $edge) {
-                    if (isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '') {
-                        $imgUrl = str_replace('.jpg', '', $edge->node->url);
-                        if ($thumb === true && isset($edge->node->width, $edge->node->height)) {
-                            $fullImageWidth = $edge->node->width;
-                            $fullImageHeight = $edge->node->height;
-                            $newImageHeight = $this->config->mainphotoThumbnailHeight;
-                            // calculate new width
-                            $newImageWidth = $this->imageFunctions->thumbUrlNewWidth($fullImageWidth, $fullImageHeight, $newImageHeight);
-                            $this->mainPhoto[] = $imgUrl . 'QL75_UX' . (string) $newImageWidth . '_.jpg';
-                        } else {
-                            $this->mainPhoto[] = $imgUrl . 'QL100_UX1000_.jpg';
-                        }
+        $mainPhoto = [];
+        $query = TitleQueries::getMainPhotoQuery($amount);
+        $data = $this->graphql->query($query, "MainPhoto", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $mainPhoto;
+        }
+        if (
+            isset($data->title->images->edges) &&
+            is_array($data->title->images->edges) &&
+            count($data->title->images->edges) > 0
+        ) {
+            foreach ($data->title->images->edges as $edge) {
+                if (isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '') {
+                    $imgUrl = str_replace('.jpg', '', $edge->node->url);
+                    if ($thumb === true && isset($edge->node->width, $edge->node->height)) {
+                        $fullImageWidth = $edge->node->width;
+                        $fullImageHeight = $edge->node->height;
+                        $newImageHeight = $this->config->mainphotoThumbnailHeight;
+                        // calculate new width
+                        $newImageWidth = $this->imageFunctions->thumbUrlNewWidth($fullImageWidth, $fullImageHeight, $newImageHeight);
+                        $mainPhoto[] = $imgUrl . 'QL75_UX' . (string) $newImageWidth . '_.jpg';
+                    } else {
+                        $mainPhoto[] = $imgUrl . 'QL100_UX1000_.jpg';
                     }
                 }
             }
         }
-        return $this->mainPhoto;
+        return $mainPhoto;
     }
 
     /**
@@ -208,85 +201,84 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function trailer(bool $customThumb = true): array
     {
-        if ($this->trailers === []) {
-            $query = TitleQueries::QUERY_TRAILERS;
-            $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->trailers;
-            }
-            if (
-                isset($data->title->primaryVideos->edges) &&
-                is_array($data->title->primaryVideos->edges) &&
-                count($data->title->primaryVideos->edges) > 0
-            ) {
-                foreach ($data->title->primaryVideos->edges as $edge) {
-                    // check contentType is set and contentType == Trailer
-                    if (isset($edge->node->contentType->displayName->value) && $edge->node->contentType->displayName->value !== "Trailer") {
-                        continue;
-                    }
-                    // Embed URL
-                    $embedUrl = null;
-                    if (isset($edge->node->id) && $edge->node->id !== '') {
-                        $embedUrl = "https://www.imdb.com/video/imdb/" . $edge->node->id . "/imdb/embed";
-                        // Check if embed URL not == 404 or 401
-                        $headers = @get_headers($embedUrl);
-                        if ($headers !== false && isset($headers[0])) {
-                            preg_match('{HTTP\/\S*\s(\d{3})}', $headers[0], $matches);
-                            $statusCode = $matches[1] ?? null;
-                            if (in_array($statusCode, ['404', '401'], true)) {
-                                continue;
-                            }
-                        }
-                    }
-                    $titleName = isset($edge->node->primaryTitle->titleText->text) ?
-                                    $edge->node->primaryTitle->titleText->text : null;
-                    $runtime = isset($edge->node->runtime->value) ?
-                                    $edge->node->runtime->value : null;
-                    $thumbnailUrl = isset($edge->node->thumbnail->url) && is_string($edge->node->thumbnail->url) ?
-                                        $edge->node->thumbnail->url : null;
-                    $thumbUrl = '';
-                    if ($thumbnailUrl !== null && $thumbnailUrl !== '') {
-                        //CustomThumb
-                        if ($customThumb !== false) {
-                            $timeString = '';
-                            if ($runtime !== null && $runtime !== 0) {
-                                $timeString .= sprintf("%02d", ($runtime / 60)) . '%253A' . sprintf("%02d", $runtime % 60);
-                            }
-                            $title = '';
-                            if ($titleName !== null && $titleName !== '') {
-                                $title = rawurlencode(rawurlencode($titleName));
-                            }
-                            $thumbUrl = str_replace('.jpg', '', $thumbnailUrl);
-                            $thumbUrl .= '1_SP330,330,0,C,0,0,0_CR65,90,200,150_'
-                                        . 'PIimdb-blackband-204-14,TopLeft,0,0_'
-                                        . 'PIimdb-blackband-204-28,BottomLeft,0,1_CR0,0,200,150_'
-                                        . 'PIimdb-bluebutton-big,BottomRight,-1,-1_'
-                                        . 'ZATrailer,4,123,16,196,verdenab,8,255,255,255,1_'
-                                        . 'ZAon%2520IMDb,4,1,14,196,verdenab,7,255,255,255,1_'
-                                        . 'ZA' . $timeString . ',164,1,14,36,verdenab,7,255,255,255,1_'
-                                        . 'ZA' . $title . ',4,138,14,176,arialbd,7,255,255,255,1_.jpg';
-                        } elseif (isset($edge->node->thumbnail->width, $edge->node->thumbnail->height)) {
-                            // New style thumb
-                            $fullImageWidth = $edge->node->thumbnail->width;
-                            $fullImageHeight = $edge->node->thumbnail->height;
-                            $img = str_replace('.jpg', '', $thumbnailUrl);
-                            $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
-                             $thumbUrl = $img . $parameter;
-                        }
-                    }
-                    $this->trailers[] = array(
-                        'name' => $edge->node->name->value,
-                        'runtime' => $runtime,
-                        'description' => $edge->node->description->value,
-                        'titleName' => $titleName,
-                        'titleYear' => (int) $edge->node->primaryTitle->releaseYear->year,
-                        'videoUrl' => $embedUrl,
-                        'videoImageUrl' => $thumbUrl
-                    );
+        $trailers = [];
+        $query = TitleQueries::QUERY_TRAILERS;
+        $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $trailers;
+        }
+        if (
+            isset($data->title->primaryVideos->edges) &&
+            is_array($data->title->primaryVideos->edges) &&
+            count($data->title->primaryVideos->edges) > 0
+        ) {
+            foreach ($data->title->primaryVideos->edges as $edge) {
+                // check contentType is set and contentType == Trailer
+                if (isset($edge->node->contentType->displayName->value) && $edge->node->contentType->displayName->value !== "Trailer") {
+                    continue;
                 }
+                // Embed URL
+                $embedUrl = null;
+                if (isset($edge->node->id) && $edge->node->id !== '') {
+                    $embedUrl = "https://www.imdb.com/video/imdb/" . $edge->node->id . "/imdb/embed";
+                    // Check if embed URL not == 404 or 401
+                    $headers = @get_headers($embedUrl);
+                    if ($headers !== false && isset($headers[0])) {
+                        preg_match('{HTTP\/\S*\s(\d{3})}', $headers[0], $matches);
+                        $statusCode = $matches[1] ?? null;
+                        if (in_array($statusCode, ['404', '401'], true)) {
+                            continue;
+                        }
+                    }
+                }
+                $titleName = isset($edge->node->primaryTitle->titleText->text) ?
+                                $edge->node->primaryTitle->titleText->text : null;
+                $runtime = isset($edge->node->runtime->value) ?
+                                $edge->node->runtime->value : null;
+                $thumbnailUrl = isset($edge->node->thumbnail->url) && is_string($edge->node->thumbnail->url) ?
+                                    $edge->node->thumbnail->url : null;
+                $thumbUrl = '';
+                if ($thumbnailUrl !== null && $thumbnailUrl !== '') {
+                    //CustomThumb
+                    if ($customThumb !== false) {
+                        $timeString = '';
+                        if ($runtime !== null && $runtime !== 0) {
+                            $timeString .= sprintf("%02d", ($runtime / 60)) . '%253A' . sprintf("%02d", $runtime % 60);
+                        }
+                        $title = '';
+                        if ($titleName !== null && $titleName !== '') {
+                            $title = rawurlencode(rawurlencode($titleName));
+                        }
+                        $thumbUrl = str_replace('.jpg', '', $thumbnailUrl);
+                        $thumbUrl .= '1_SP330,330,0,C,0,0,0_CR65,90,200,150_'
+                                    . 'PIimdb-blackband-204-14,TopLeft,0,0_'
+                                    . 'PIimdb-blackband-204-28,BottomLeft,0,1_CR0,0,200,150_'
+                                    . 'PIimdb-bluebutton-big,BottomRight,-1,-1_'
+                                    . 'ZATrailer,4,123,16,196,verdenab,8,255,255,255,1_'
+                                    . 'ZAon%2520IMDb,4,1,14,196,verdenab,7,255,255,255,1_'
+                                    . 'ZA' . $timeString . ',164,1,14,36,verdenab,7,255,255,255,1_'
+                                    . 'ZA' . $title . ',4,138,14,176,arialbd,7,255,255,255,1_.jpg';
+                    } elseif (isset($edge->node->thumbnail->width, $edge->node->thumbnail->height)) {
+                        // New style thumb
+                        $fullImageWidth = $edge->node->thumbnail->width;
+                        $fullImageHeight = $edge->node->thumbnail->height;
+                        $img = str_replace('.jpg', '', $thumbnailUrl);
+                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
+                         $thumbUrl = $img . $parameter;
+                    }
+                }
+                $trailers[] = array(
+                    'name' => $edge->node->name->value,
+                    'runtime' => $runtime,
+                    'description' => $edge->node->description->value,
+                    'titleName' => $titleName,
+                    'titleYear' => (int) $edge->node->primaryTitle->releaseYear->year,
+                    'videoUrl' => $embedUrl,
+                    'videoImageUrl' => $thumbUrl
+                );
             }
         }
-        return $this->trailers;
+        return $trailers;
     }
 
     /**
@@ -295,43 +287,42 @@ class TitleMedia extends AbstractTitleComponent
      */
     public function video(): array
     {
-        if ($this->videos === []) {
-            $query = TitleQueries::QUERY_VIDEOS;
-            $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->videos;
-            }
-            if (
-                isset($data->title->videoStrip->edges) &&
-                is_array($data->title->videoStrip->edges) &&
-                count($data->title->videoStrip->edges) > 0
-            ) {
-                foreach ($data->title->videoStrip->edges as $edge) {
-                    $thumbUrl = null;
-                    $rawVideoId = $edge->node->id ?? null;
-                    $videoId = is_string($rawVideoId) ?
-                                    str_replace('vi', '', $rawVideoId) : null;
-                    if (isset($edge->node->thumbnail->url, $edge->node->thumbnail->width, $edge->node->thumbnail->height) && is_string($edge->node->thumbnail->url) && $edge->node->thumbnail->url !== '') {
-                        $fullImageWidth = $edge->node->thumbnail->width;
-                        $fullImageHeight = $edge->node->thumbnail->height;
-                        $img = str_replace('.jpg', '', $edge->node->thumbnail->url);
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
-                        $thumbUrl = $img . $parameter;
-                    }
-                    $this->videos[$edge->node->contentType->displayName->value][] = array(
-                        'id' => $videoId,
-                        'name' => $edge->node->name->value,
-                        'runtime' => $edge->node->runtime->value,
-                        'description' => $edge->node->description->value,
-                        'titleName' => $edge->node->primaryTitle->titleText->text,
-                        'titleYear' => (int) $edge->node->primaryTitle?->releaseYear?->year,
-                        'playbackUrl' => $videoId !== null && $videoId !== '' ?
-                                                'https://www.imdb.com/video/vi' . $videoId . '/' : null,
-                        'imageUrl' => $thumbUrl
-                    );
+        $videos = [];
+        $query = TitleQueries::QUERY_VIDEOS;
+        $data = $this->graphql->query($query, "Video", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $videos;
+        }
+        if (
+            isset($data->title->videoStrip->edges) &&
+            is_array($data->title->videoStrip->edges) &&
+            count($data->title->videoStrip->edges) > 0
+        ) {
+            foreach ($data->title->videoStrip->edges as $edge) {
+                $thumbUrl = null;
+                $rawVideoId = $edge->node->id ?? null;
+                $videoId = is_string($rawVideoId) ?
+                                str_replace('vi', '', $rawVideoId) : null;
+                if (isset($edge->node->thumbnail->url, $edge->node->thumbnail->width, $edge->node->thumbnail->height) && is_string($edge->node->thumbnail->url) && $edge->node->thumbnail->url !== '') {
+                    $fullImageWidth = $edge->node->thumbnail->width;
+                    $fullImageHeight = $edge->node->thumbnail->height;
+                    $img = str_replace('.jpg', '', $edge->node->thumbnail->url);
+                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
+                    $thumbUrl = $img . $parameter;
                 }
+                $videos[$edge->node->contentType->displayName->value][] = array(
+                    'id' => $videoId,
+                    'name' => $edge->node->name->value,
+                    'runtime' => $edge->node->runtime->value,
+                    'description' => $edge->node->description->value,
+                    'titleName' => $edge->node->primaryTitle->titleText->text,
+                    'titleYear' => (int) $edge->node->primaryTitle?->releaseYear?->year,
+                    'playbackUrl' => $videoId !== null && $videoId !== '' ?
+                                            'https://www.imdb.com/video/vi' . $videoId . '/' : null,
+                    'imageUrl' => $thumbUrl
+                );
             }
         }
-        return $this->videos;
+        return $videos;
     }
 }

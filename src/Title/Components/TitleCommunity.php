@@ -19,24 +19,6 @@ use Imdb\Title\TitleQueries;
  */
 class TitleCommunity extends AbstractTitleComponent
 {
-    protected int $mainTop250 = 0;
-    /** @var array{award: string|null, nominations: int|null, wins: int|null}|array{} */
-    protected array $mainAwards = array();
-    /** @var array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>|array{win: int, nom: int}> */
-    protected array $awards = array();
-    /** @var list<array{title: string|null, imdbid: string|null, rating: int|null, img: string|null, year: int|null}> */
-    protected array $recommendations = array();
-    /** @var array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}> */
-    protected array $parentsGuide = array();
-    /** @var list<array{authorNickName: string|null, authorRating: int|null, summaryText: string|null, reviewText: string|null, submissionDate: string|null}> */
-    protected array $featuredReviews = array();
-    /** @var list<array{question: string|null, answer: string|null, isSpoiler: bool|null}> */
-    protected array $faqs = array();
-    /** @var array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>> */
-    protected array $watchOption = array();
-    /** @var list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}> */
-    protected array $news = array();
-
     /**
      * Get movie frequently asked questions, it includes questions with and without answer
      * @param bool $spoil include spoilers or not, isSpoiler indicates if this question is spoiler or not
@@ -45,21 +27,20 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function faq(bool $spoil = false): array
     {
-        if ($this->faqs === []) {
-            $filter = $spoil === false ? ', filter: {spoilers: EXCLUDE_SPOILERS}' : '';
-            $query = TitleQueries::FRAGMENT_FAQ;
-            $data = $this->graphQlGetAll("Faq", "faqs", $query, $filter);
-            if (count($data) > 0) {
-                foreach ($data as $edge) {
-                    $this->faqs[] = array(
-                        'question' => $edge->node->question->plainText,
-                        'answer' => $edge->node->answer->plainText,
-                        'isSpoiler' => $edge->node->isSpoiler
-                    );
-                }
+        $faqs = [];
+        $filter = $spoil === false ? ', filter: {spoilers: EXCLUDE_SPOILERS}' : '';
+        $query = TitleQueries::FRAGMENT_FAQ;
+        $data = $this->graphQlGetAll("Faq", "faqs", $query, $filter);
+        if (count($data) > 0) {
+            foreach ($data as $edge) {
+                $faqs[] = array(
+                    'question' => $edge->node->question->plainText,
+                    'answer' => $edge->node->answer->plainText,
+                    'isSpoiler' => $edge->node->isSpoiler
+                );
             }
         }
-            return $this->faqs;
+        return $faqs;
     }
 
     /**
@@ -69,44 +50,43 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function recommendation(): array
     {
-        if ($this->recommendations === []) {
-            $query = TitleQueries::QUERY_RECOMMENDATIONS;
-            $data = $this->graphql->query($query, "Recommendations", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->recommendations;
-            }
-            if (
-                isset($data->title->moreLikeThisTitles->edges) &&
-                is_array($data->title->moreLikeThisTitles->edges) &&
-                count($data->title->moreLikeThisTitles->edges) > 0
-            ) {
-                foreach ($data->title->moreLikeThisTitles->edges as $edge) {
-                    $thumb = null;
-                    if (isset($edge->node->primaryImage->url, $edge->node->primaryImage->width, $edge->node->primaryImage->height) && is_string($edge->node->primaryImage->url) && $edge->node->primaryImage->url !== '') {
-                        $fullImageWidth = $edge->node->primaryImage->width;
-                        $fullImageHeight = $edge->node->primaryImage->height;
-                        $newImageWidth = $this->config->recommendationThumbnailWidth;
-                        $newImageHeight = $this->config->recommendationThumbnailHeight;
-                        $img = str_replace('.jpg', '', $edge->node->primaryImage->url);
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                        $thumb = $img . $parameter;
-                    }
-                    $rawRecId = $edge->node->id ?? null;
-                    $this->recommendations[] = array(
-                        'title' => isset($edge->node->titleText->text) ?
-                                        $edge->node->titleText->text : null,
-                        'imdbid' => is_string($rawRecId) ?
-                                        str_replace('tt', '', $rawRecId) : null,
-                        'rating' => isset($edge->node->ratingsSummary->aggregateRating) ?
-                                        $edge->node->ratingsSummary->aggregateRating : null,
-                        'img' => $thumb,
-                        'year' => isset($edge->node->releaseYear->year) ?
-                                        $edge->node->releaseYear->year : null
-                    );
+        $recommendations = [];
+        $query = TitleQueries::QUERY_RECOMMENDATIONS;
+        $data = $this->graphql->query($query, "Recommendations", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $recommendations;
+        }
+        if (
+            isset($data->title->moreLikeThisTitles->edges) &&
+            is_array($data->title->moreLikeThisTitles->edges) &&
+            count($data->title->moreLikeThisTitles->edges) > 0
+        ) {
+            foreach ($data->title->moreLikeThisTitles->edges as $edge) {
+                $thumb = null;
+                if (isset($edge->node->primaryImage->url, $edge->node->primaryImage->width, $edge->node->primaryImage->height) && is_string($edge->node->primaryImage->url) && $edge->node->primaryImage->url !== '') {
+                    $fullImageWidth = $edge->node->primaryImage->width;
+                    $fullImageHeight = $edge->node->primaryImage->height;
+                    $newImageWidth = $this->config->recommendationThumbnailWidth;
+                    $newImageHeight = $this->config->recommendationThumbnailHeight;
+                    $img = str_replace('.jpg', '', $edge->node->primaryImage->url);
+                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
+                    $thumb = $img . $parameter;
                 }
+                $rawRecId = $edge->node->id ?? null;
+                $recommendations[] = array(
+                    'title' => isset($edge->node->titleText->text) ?
+                                    $edge->node->titleText->text : null,
+                    'imdbid' => is_string($rawRecId) ?
+                                    str_replace('tt', '', $rawRecId) : null,
+                    'rating' => isset($edge->node->ratingsSummary->aggregateRating) ?
+                                    $edge->node->ratingsSummary->aggregateRating : null,
+                    'img' => $thumb,
+                    'year' => isset($edge->node->releaseYear->year) ?
+                                    $edge->node->releaseYear->year : null
+                );
             }
         }
-        return $this->recommendations;
+        return $recommendations;
     }
 
     /**
@@ -116,20 +96,21 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function parentsGuide(bool $spoil = false): array
     {
-            $filter = '';
+        $parentsGuide = [];
+        $filter = '';
         if ($spoil === false) {
             $filter = '(filter: {spoilers: EXCLUDE_SPOILERS})';
         }
 
-            $query = TitleQueries::getParentsGuideQuery($filter);
-            $data = $this->graphql->query($query, "ParentsGuide", ["id" => "tt$this->imdbID"]);
+        $query = TitleQueries::getParentsGuideQuery($filter);
+        $data = $this->graphql->query($query, "ParentsGuide", ["id" => "tt$this->imdbID"]);
         if (!isset($data->title)) {
-            return $this->parentsGuide;
+            return $parentsGuide;
         }
         if (
-                isset($data->title->parentsGuide->categories) &&
-                is_array($data->title->parentsGuide->categories) &&
-                count($data->title->parentsGuide->categories) > 0
+            isset($data->title->parentsGuide->categories) &&
+            is_array($data->title->parentsGuide->categories) &&
+            count($data->title->parentsGuide->categories) > 0
         ) {
             foreach ($data->title->parentsGuide->categories as $category) {
                 $guideItems = array();
@@ -149,7 +130,7 @@ class TitleCommunity extends AbstractTitleComponent
                 }
                 $categoryId = isset($category->category->id) && is_string($category->category->id) ?
                                     strtolower($category->category->id) : '';
-                $this->parentsGuide[$categoryId] = array(
+                $parentsGuide[$categoryId] = array(
                     'severity' => isset($category->severity->text) && is_string($category->severity->text) ?
                                         $category->severity->text : null,
                     'severityVotedFor' => isset($category->severity->votedFor) && is_int($category->severity->votedFor) ?
@@ -160,7 +141,7 @@ class TitleCommunity extends AbstractTitleComponent
                 );
             }
         }
-        return $this->parentsGuide;
+        return $parentsGuide;
     }
 
     /**
@@ -170,16 +151,14 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function top250(): int
     {
-        if ($this->mainTop250 === 0) {
-            $query = TitleQueries::QUERY_TOP_RATED;
-            $data = $this->graphql->query($query, "TopRated", ["id" => "tt$this->imdbID"]);
-            if (isset($data->title->ratingsSummary->topRanking->rank) && $data->title->ratingsSummary->topRanking->rank !== 0) {
-                if ($data->title->ratingsSummary->topRanking->rank <= 250) {
-                    $this->mainTop250 = $data->title->ratingsSummary->topRanking->rank;
-                }
+        $query = TitleQueries::QUERY_TOP_RATED;
+        $data = $this->graphql->query($query, "TopRated", ["id" => "tt$this->imdbID"]);
+        if (isset($data->title->ratingsSummary->topRanking->rank) && $data->title->ratingsSummary->topRanking->rank !== 0) {
+            if ($data->title->ratingsSummary->topRanking->rank <= 250) {
+                return $data->title->ratingsSummary->topRanking->rank;
             }
         }
-        return $this->mainTop250;
+        return 0;
     }
 
     /**
@@ -189,19 +168,19 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function featuredReview(): array
     {
-        if ($this->featuredReviews === []) {
-            $query = TitleQueries::QUERY_REVIEWS;
-            $data = $this->graphql->query($query, "Reviews", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->featuredReviews;
-            }
-            if (
-                isset($data->title->featuredReviews->edges) &&
-                is_array($data->title->featuredReviews->edges) &&
-                count($data->title->featuredReviews->edges) > 0
-            ) {
-                foreach ($data->title->featuredReviews->edges as $edge) {
-                    $this->featuredReviews[] = array(
+        $featuredReviews = [];
+        $query = TitleQueries::QUERY_REVIEWS;
+        $data = $this->graphql->query($query, "Reviews", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $featuredReviews;
+        }
+        if (
+            isset($data->title->featuredReviews->edges) &&
+            is_array($data->title->featuredReviews->edges) &&
+            count($data->title->featuredReviews->edges) > 0
+        ) {
+            foreach ($data->title->featuredReviews->edges as $edge) {
+                $featuredReviews[] = array(
                     'authorNickName' => isset($edge->node->author->nickName) ?
                                               $edge->node->author->nickName : null,
                     'authorRating' => isset($edge->node->authorRating) ?
@@ -212,11 +191,10 @@ class TitleCommunity extends AbstractTitleComponent
                                           $edge->node->text->originalText->plainText : null,
                     'submissionDate' => isset($edge->node->submissionDate) ?
                                               $edge->node->submissionDate : null
-                    );
-                }
+                );
             }
         }
-        return $this->featuredReviews;
+        return $featuredReviews;
     }
 
     /**
@@ -226,51 +204,50 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function watchOption(): array
     {
-        if ($this->watchOption === []) {
-            $query = TitleQueries::QUERY_WATCH_OPTION;
-            $data = $this->graphql->query($query, "WatchOption", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->watchOption;
-            }
-            if (
-                isset($data->title->watchOptionsByCategory->categorizedWatchOptionsList) &&
-                is_array($data->title->watchOptionsByCategory->categorizedWatchOptionsList) &&
-                count($data->title->watchOptionsByCategory->categorizedWatchOptionsList) > 0
-            ) {
-                foreach ($data->title->watchOptionsByCategory->categorizedWatchOptionsList as $item) {
-                    $watchOptions = array();
-                    $rawCategoryName = isset($item->categoryName->value) && is_string($item->categoryName->value) ?
-                                        $item->categoryName->value : '';
-                    $categoryName = strtolower(str_replace('/', '-', $rawCategoryName));
-                    if (
-                        isset($item->watchOptions) &&
-                        is_array($item->watchOptions) &&
-                        count($item->watchOptions) > 0
-                    ) {
-                        foreach ($item->watchOptions as $option) {
-                            $logoUrl = null;
-                            if (
-                                isset($option->provider->logos->icon->url) &&
-                                is_string($option->provider->logos->icon->url) &&
-                                $option->provider->logos->icon->url !== ''
-                            ) {
-                                $img = str_replace('.png', '', $option->provider->logos->icon->url);
-                                $logoUrl = $img . 'QL100_UX250_.png';
-                            }
-                            $watchOptions[] = array(
-                                'providerId' => isset($option->provider->id) && is_string($option->provider->id) ?
-                                                    $option->provider->id : null,
-                                'providerName' => isset($option->provider->name->value) && is_string($option->provider->name->value) ?
-                                                        $option->provider->name->value : null,
-                                'logoUrl' => $logoUrl
-                            );
+        $watchOptionsByCategory = [];
+        $query = TitleQueries::QUERY_WATCH_OPTION;
+        $data = $this->graphql->query($query, "WatchOption", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $watchOptionsByCategory;
+        }
+        if (
+            isset($data->title->watchOptionsByCategory->categorizedWatchOptionsList) &&
+            is_array($data->title->watchOptionsByCategory->categorizedWatchOptionsList) &&
+            count($data->title->watchOptionsByCategory->categorizedWatchOptionsList) > 0
+        ) {
+            foreach ($data->title->watchOptionsByCategory->categorizedWatchOptionsList as $item) {
+                $watchOptions = array();
+                $rawCategoryName = isset($item->categoryName->value) && is_string($item->categoryName->value) ?
+                                    $item->categoryName->value : '';
+                $categoryName = strtolower(str_replace('/', '-', $rawCategoryName));
+                if (
+                    isset($item->watchOptions) &&
+                    is_array($item->watchOptions) &&
+                    count($item->watchOptions) > 0
+                ) {
+                    foreach ($item->watchOptions as $option) {
+                        $logoUrl = null;
+                        if (
+                            isset($option->provider->logos->icon->url) &&
+                            is_string($option->provider->logos->icon->url) &&
+                            $option->provider->logos->icon->url !== ''
+                        ) {
+                            $img = str_replace('.png', '', $option->provider->logos->icon->url);
+                            $logoUrl = $img . 'QL100_UX250_.png';
                         }
+                        $watchOptions[] = array(
+                            'providerId' => isset($option->provider->id) && is_string($option->provider->id) ?
+                                                $option->provider->id : null,
+                            'providerName' => isset($option->provider->name->value) && is_string($option->provider->name->value) ?
+                                                    $option->provider->name->value : null,
+                            'logoUrl' => $logoUrl
+                        );
                     }
-                    $this->watchOption[$categoryName] = $watchOptions;
                 }
+                $watchOptionsByCategory[$categoryName] = $watchOptions;
             }
         }
-        return $this->watchOption;
+        return $watchOptionsByCategory;
     }
 
     /**
@@ -279,52 +256,51 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function news(): array
     {
-        if ($this->news === []) {
-            $query = TitleQueries::QUERY_NEWS;
-            $data = $this->graphql->query($query, "News", ["id" => "tt$this->imdbID"]);
-            if (!isset($data->title)) {
-                return $this->news;
-            }
-            if (
-                isset($data->title->news->edges) &&
-                is_array($data->title->news->edges) &&
-                count($data->title->news->edges) > 0
-            ) {
-                foreach ($data->title->news->edges as $edge) {
-                    $thumbUrl = null;
-                    if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
-                        $fullImageWidth = $edge->node->image->width;
-                        $fullImageHeight = $edge->node->image->height;
-                        $img = str_replace('.jpg', '', $edge->node->image->url);
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
-                        $thumbUrl = $img . $parameter;
-                    }
-                    $rawNewsId = $edge->node->id ?? null;
-                    $this->news[] = array(
-                        'id' => is_string($rawNewsId) ?
-                                    str_replace('ni', '', $rawNewsId) : '',
-                        'title' => isset($edge->node->articleTitle->plainText) && is_string($edge->node->articleTitle->plainText) ?
-                                        $edge->node->articleTitle->plainText : null,
-                        'author' => isset($edge->node->byline) && is_string($edge->node->byline) ?
-                                        $edge->node->byline : null,
-                        'date' => isset($edge->node->date) && is_string($edge->node->date) ?
-                                        $edge->node->date : null,
-                        'extUrl' => isset($edge->node->externalUrl) && is_string($edge->node->externalUrl) ?
-                                        $edge->node->externalUrl : null,
-                        'extHomepageUrl' => isset($edge->node->source->homepage->url) && is_string($edge->node->source->homepage->url) ?
-                                                $edge->node->source->homepage->url : null,
-                        'extHomepageLabel' => isset($edge->node->source->homepage->label) && is_string($edge->node->source->homepage->label) ?
-                                                    $edge->node->source->homepage->label : null,
-                        'textHtml' => isset($edge->node->text->plaidHtml) && is_string($edge->node->text->plaidHtml) ?
-                                            $edge->node->text->plaidHtml : null,
-                        'textText' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
-                                            $edge->node->text->plainText : null,
-                        'thumbnailUrl' => $thumbUrl
-                    );
+        $news = [];
+        $query = TitleQueries::QUERY_NEWS;
+        $data = $this->graphql->query($query, "News", ["id" => "tt$this->imdbID"]);
+        if (!isset($data->title)) {
+            return $news;
+        }
+        if (
+            isset($data->title->news->edges) &&
+            is_array($data->title->news->edges) &&
+            count($data->title->news->edges) > 0
+        ) {
+            foreach ($data->title->news->edges as $edge) {
+                $thumbUrl = null;
+                if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
+                    $fullImageWidth = $edge->node->image->width;
+                    $fullImageHeight = $edge->node->image->height;
+                    $img = str_replace('.jpg', '', $edge->node->image->url);
+                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
+                    $thumbUrl = $img . $parameter;
                 }
+                $rawNewsId = $edge->node->id ?? null;
+                $news[] = array(
+                    'id' => is_string($rawNewsId) ?
+                                str_replace('ni', '', $rawNewsId) : '',
+                    'title' => isset($edge->node->articleTitle->plainText) && is_string($edge->node->articleTitle->plainText) ?
+                                    $edge->node->articleTitle->plainText : null,
+                    'author' => isset($edge->node->byline) && is_string($edge->node->byline) ?
+                                    $edge->node->byline : null,
+                    'date' => isset($edge->node->date) && is_string($edge->node->date) ?
+                                    $edge->node->date : null,
+                    'extUrl' => isset($edge->node->externalUrl) && is_string($edge->node->externalUrl) ?
+                                    $edge->node->externalUrl : null,
+                    'extHomepageUrl' => isset($edge->node->source->homepage->url) && is_string($edge->node->source->homepage->url) ?
+                                            $edge->node->source->homepage->url : null,
+                    'extHomepageLabel' => isset($edge->node->source->homepage->label) && is_string($edge->node->source->homepage->label) ?
+                                                $edge->node->source->homepage->label : null,
+                    'textHtml' => isset($edge->node->text->plaidHtml) && is_string($edge->node->text->plaidHtml) ?
+                                        $edge->node->text->plaidHtml : null,
+                    'textText' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
+                                        $edge->node->text->plainText : null,
+                    'thumbnailUrl' => $thumbUrl
+                );
             }
         }
-        return $this->news;
+        return $news;
     }
 
     /**
@@ -338,23 +314,21 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function mainaward(): array
     {
-        if ($this->mainAwards === []) {
-            $this->mainAwards = [
-                'award' => null,
-                'nominations' => null,
-                'wins' => null,
-            ];
-            $query = TitleQueries::QUERY_MAIN_AWARD;
-            $data = $this->graphql->query($query, "MainAward", ["id" => "tt$this->imdbID"]);
-            if (isset($data->title->prestigiousAwardSummary) && $data->title->prestigiousAwardSummary instanceof \stdClass) {
-                $this->mainAwards = array(
-                    'award' => $data->title->prestigiousAwardSummary->award->text,
-                    'nominations' => $data->title->prestigiousAwardSummary->nominations,
-                    'wins' => $data->title->prestigiousAwardSummary->wins
-                );
-            }
+        $mainAwards = [
+            'award' => null,
+            'nominations' => null,
+            'wins' => null,
+        ];
+        $query = TitleQueries::QUERY_MAIN_AWARD;
+        $data = $this->graphql->query($query, "MainAward", ["id" => "tt$this->imdbID"]);
+        if (isset($data->title->prestigiousAwardSummary) && $data->title->prestigiousAwardSummary instanceof \stdClass) {
+            $mainAwards = array(
+                'award' => $data->title->prestigiousAwardSummary->award->text,
+                'nominations' => $data->title->prestigiousAwardSummary->nominations,
+                'wins' => $data->title->prestigiousAwardSummary->wins
+            );
         }
-        return $this->mainAwards;
+        return $mainAwards;
     }
 
     /**
@@ -386,81 +360,79 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function award(bool $winsOnly = false, string $event = ""): array
     {
-            $filter = $this->awardFilter($winsOnly, $event);
-        if ($this->awards === []) {
-            $query = TitleQueries::FRAGMENT_AWARD;
-            $data = $this->graphQlGetAll("Award", "awardNominations", $query, $filter);
-            $winnerCount = 0;
-            $nomineeCount = 0;
-            /** @var array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>> $awardsByEvent */
-            $awardsByEvent = array();
-            if (count($data) > 0) {
-                foreach ($data as $edge) {
-                    $eventName = isset($edge->node->award->event->text) && is_string($edge->node->award->event->text) ?
-                                    $edge->node->award->event->text : '';
-                    $awardIsWinner = $edge->node->isWinner;
-                    $conclusion = $awardIsWinner === true ? "Winner" : "Nominee";
-                    $awardIsWinner === true ? $winnerCount++ : $nomineeCount++;
-                    //credited persons
-                    $names = array();
-                    if (
-                        isset($edge->node->awardedEntities->secondaryAwardNames) &&
-                        is_array($edge->node->awardedEntities->secondaryAwardNames) &&
-                        count($edge->node->awardedEntities->secondaryAwardNames) > 0
-                    ) {
-                        foreach ($edge->node->awardedEntities->secondaryAwardNames as $creditor) {
-                            $nameThumbImageUrl = null;
-                            $nameFullImageUrl = null;
-                            if (isset($creditor->name->primaryImage->url) && is_string($creditor->name->primaryImage->url) && $creditor->name->primaryImage->url !== '') {
-                                $img = str_replace('.jpg', '', $creditor->name->primaryImage->url);
-                                $nameFullImageUrl = $img . 'QL100_UX1000_.jpg';
-                                if (isset($creditor->name->primaryImage->width, $creditor->name->primaryImage->height)) {
-                                    $fullImageWidth = $creditor->name->primaryImage->width;
-                                    $fullImageHeight = $creditor->name->primaryImage->height;
-                                    $newImageWidth = 140;
-                                    $newImageHeight = 207;
-                                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                                    $nameThumbImageUrl = $img . $parameter;
-                                }
+        $filter = $this->awardFilter($winsOnly, $event);
+        $query = TitleQueries::FRAGMENT_AWARD;
+        $data = $this->graphQlGetAll("Award", "awardNominations", $query, $filter);
+        $winnerCount = 0;
+        $nomineeCount = 0;
+        /** @var array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>> $awardsByEvent */
+        $awardsByEvent = array();
+        if (count($data) > 0) {
+            foreach ($data as $edge) {
+                $eventName = isset($edge->node->award->event->text) && is_string($edge->node->award->event->text) ?
+                                $edge->node->award->event->text : '';
+                $awardIsWinner = $edge->node->isWinner;
+                $conclusion = $awardIsWinner === true ? "Winner" : "Nominee";
+                $awardIsWinner === true ? $winnerCount++ : $nomineeCount++;
+                //credited persons
+                $names = array();
+                if (
+                    isset($edge->node->awardedEntities->secondaryAwardNames) &&
+                    is_array($edge->node->awardedEntities->secondaryAwardNames) &&
+                    count($edge->node->awardedEntities->secondaryAwardNames) > 0
+                ) {
+                    foreach ($edge->node->awardedEntities->secondaryAwardNames as $creditor) {
+                        $nameThumbImageUrl = null;
+                        $nameFullImageUrl = null;
+                        if (isset($creditor->name->primaryImage->url) && is_string($creditor->name->primaryImage->url) && $creditor->name->primaryImage->url !== '') {
+                            $img = str_replace('.jpg', '', $creditor->name->primaryImage->url);
+                            $nameFullImageUrl = $img . 'QL100_UX1000_.jpg';
+                            if (isset($creditor->name->primaryImage->width, $creditor->name->primaryImage->height)) {
+                                $fullImageWidth = $creditor->name->primaryImage->width;
+                                $fullImageHeight = $creditor->name->primaryImage->height;
+                                $newImageWidth = 140;
+                                $newImageHeight = 207;
+                                $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
+                                $nameThumbImageUrl = $img . $parameter;
                             }
-                            $rawCreditId = $creditor->name->id ?? null;
-                            $names[] = array(
-                                'creditId' => is_string($rawCreditId) ?
-                                                    str_replace('nm', '', $rawCreditId) : null,
-                                'creditName' => isset($creditor->name->nameText->text) ?
-                                                    $creditor->name->nameText->text : null,
-                                'creditNote' => isset($creditor->note->plainText) ?
-                                                    trim($creditor->note->plainText, " ()") : null,
-                                'nameFullImageUrl' => $nameFullImageUrl,
-                                'nameThumbImageUrl' => $nameThumbImageUrl
-                            );
                         }
+                        $rawCreditId = $creditor->name->id ?? null;
+                        $names[] = array(
+                            'creditId' => is_string($rawCreditId) ?
+                                                str_replace('nm', '', $rawCreditId) : null,
+                            'creditName' => isset($creditor->name->nameText->text) ?
+                                                $creditor->name->nameText->text : null,
+                            'creditNote' => isset($creditor->note->plainText) ?
+                                                trim($creditor->note->plainText, " ()") : null,
+                            'nameFullImageUrl' => $nameFullImageUrl,
+                            'nameThumbImageUrl' => $nameThumbImageUrl
+                        );
                     }
-
-                    $awardsByEvent[$eventName][] = array(
-                        'awardYear' => isset($edge->node->award->eventEdition->year) ?
-                                            $edge->node->award->eventEdition->year : null,
-                        'awardWinner' => $awardIsWinner,
-                        'awardCategory' => isset($edge->node->award->category->text) ?
-                                                $edge->node->award->category->text : null,
-                        'awardName' => isset($edge->node->award->text) ?
-                                            $edge->node->award->text : null,
-                        'awardNotes' => isset($edge->node->award->notes->plainText) ?
-                                            $edge->node->award->notes->plainText : null,
-                        'awardPersons' => $names,
-                        'awardOutcome' => $conclusion
-                    );
                 }
-            }
-            $this->awards = $awardsByEvent;
-            if ($winnerCount > 0 || $nomineeCount > 0) {
-                $this->awards['total'] = array(
-                    'win' => $winnerCount,
-                    'nom' => $nomineeCount
+
+                $awardsByEvent[$eventName][] = array(
+                    'awardYear' => isset($edge->node->award->eventEdition->year) ?
+                                        $edge->node->award->eventEdition->year : null,
+                    'awardWinner' => $awardIsWinner,
+                    'awardCategory' => isset($edge->node->award->category->text) ?
+                                            $edge->node->award->category->text : null,
+                    'awardName' => isset($edge->node->award->text) ?
+                                        $edge->node->award->text : null,
+                    'awardNotes' => isset($edge->node->award->notes->plainText) ?
+                                        $edge->node->award->notes->plainText : null,
+                    'awardPersons' => $names,
+                    'awardOutcome' => $conclusion
                 );
             }
         }
-        return $this->awards;
+        $awards = $awardsByEvent;
+        if ($winnerCount > 0 || $nomineeCount > 0) {
+            $awards['total'] = array(
+                'win' => $winnerCount,
+                'nom' => $nomineeCount
+            );
+        }
+        return $awards;
     }
 
     /**
@@ -471,7 +443,7 @@ class TitleCommunity extends AbstractTitleComponent
      */
     public function awardFilter(bool $winsOnly, string $event): string
     {
-            $filter = ', sort: {by: PRESTIGIOUS, order: DESC}';
+        $filter = ', sort: {by: PRESTIGIOUS, order: DESC}';
         if ($event !== '' || $winsOnly === true) {
             $filter .= ', filter:{';
             if ($winsOnly === true) {
