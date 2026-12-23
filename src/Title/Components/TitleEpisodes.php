@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
@@ -17,6 +18,7 @@ use Imdb\Title\TitleQueries;
  * TV episodes, seasons, and airdate component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type EpisodeDef from Title
  */
 class TitleEpisodes extends AbstractTitleComponent
 {
@@ -26,7 +28,7 @@ class TitleEpisodes extends AbstractTitleComponent
      * @param bool $thumb boolean true: thumbnail (cropped from center 224x126), false: large (max width 1000 pixels)
      * @param int $yearbased This gives user control if returned episodes are yearbased or season based
      * @version The outer array keys reflects the real season seasonnumber! Episodes can start at 0 (pilot episode)
-     * @return array<array-key, list<array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}>>
+     * @phpstan-return array<array-key, list<EpisodeDef>>
      */
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {

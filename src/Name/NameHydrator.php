@@ -17,6 +17,8 @@ use Imdb\Image;
  * Shared pure hydration and normalization helpers for Name and NameSearch components.
  *
  * @see \Imdb\Name
+ * @phpstan-import-type DateDef from \Imdb\Name
+ * @phpstan-import-type SimpleDateDef from \Imdb\Name
  */
 final class NameHydrator
 {
@@ -66,7 +68,7 @@ final class NameHydrator
      * Extract day/month/mon/year components from a GraphQL dateComponents object.
      *
      * @param mixed $dateComponents GraphQL dateComponents object
-     * @return array{day: int|null, month: string|null, mon: int|null, year: int|null}
+     * @phpstan-return DateDef
      */
     public static function extractDateComponents(mixed $dateComponents): array
     {
@@ -87,7 +89,7 @@ final class NameHydrator
      * Extract day/month/year integers from a GraphQL date object.
      *
      * @param mixed $dateObj GraphQL date object
-     * @return array{day: int|null, month: int|null, year: int|null}
+     * @phpstan-return SimpleDateDef
      */
     public static function extractSimpleDate(mixed $dateObj): array
     {

@@ -17,6 +17,9 @@ use Imdb\Name\NameQueries;
  * Handles core profile metadata for an IMDb Name: name, age, professions, rank, height, external sites, and redirects.
  *
  * @see \Imdb\Name
+ * @phpstan-import-type RankDef from \Imdb\Name
+ * @phpstan-import-type HeightDef from \Imdb\Name
+ * @phpstan-import-type ExtSitesDef from \Imdb\Name
  */
 class NameProfile extends AbstractNameComponent
 {
@@ -84,11 +87,7 @@ class NameProfile extends AbstractNameComponent
     /**
      * Get current popularity rank of a person.
      *
-     * @return array{
-     *     currentRank: int|null,
-     *     changeDirection: string|null,
-     *     difference: int|null
-     * }|array{}
+     * @phpstan-return RankDef
      * @see IMDB page / (NamePage)
      */
     public function rank(): array
@@ -114,10 +113,7 @@ class NameProfile extends AbstractNameComponent
     /**
      * Get the body height (imperial: feet/inches, metric: cm).
      *
-     * @return array{
-     *     imperial: array{feet: int, inches: float},
-     *     metric: int
-     * }|array{}
+     * @phpstan-return HeightDef
      * @see IMDB person page /bio
      */
     public function height(): array
@@ -148,11 +144,7 @@ class NameProfile extends AbstractNameComponent
     /**
      * External websites with info of this name, excluding external reviews.
      *
-     * @phpstan-return array<'official'|'video'|'photo'|'sound'|'misc', list<array{
-     *     label: string|null,
-     *     url: string|null,
-     *     language: list<string>
-     * }>>
+     * @phpstan-return ExtSitesDef
      * @see IMDB page /externalsites
      */
     public function extSites(): array

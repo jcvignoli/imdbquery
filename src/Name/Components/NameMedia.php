@@ -18,6 +18,8 @@ use Imdb\Request;
  * Handles media assets for an IMDb Name: cover photos, photo gallery, videos, and news.
  *
  * @see \Imdb\Name
+ * @phpstan-import-type NameVideoDef from \Imdb\Name
+ * @phpstan-import-type NameNewsDef from \Imdb\Name
  */
 class NameMedia extends AbstractNameComponent
 {
@@ -171,16 +173,7 @@ class NameMedia extends AbstractNameComponent
     /**
      * Get all video URLs and images from videogallery page.
      *
-     * @phpstan-return array<string, list<array{
-     *     id: string,
-     *     name: string|null,
-     *     runtime: int|null,
-     *     description: string|null,
-     *     titleName: string|null,
-     *     titleYear: int|null,
-     *     playbackUrl: string,
-     *     imageUrl: string|null
-     * }>>
+     * @phpstan-return NameVideoDef
      */
     public function video(): array
     {
@@ -223,18 +216,7 @@ class NameMedia extends AbstractNameComponent
     /**
      * Get news items about this name, max 100 items.
      *
-     * @phpstan-return list<array{
-     *     id: string,
-     *     title: string|null,
-     *     author: string|null,
-     *     date: string|null,
-     *     extUrl: string|null,
-     *     extHomepageUrl: string|null,
-     *     extHomepageLabel: string|null,
-     *     textHtml: string|null,
-     *     textText: string|null,
-     *     thumbnailUrl: string|null
-     * }>
+     * @phpstan-return NameNewsDef
      */
     public function news(): array
     {

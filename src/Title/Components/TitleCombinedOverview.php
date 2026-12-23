@@ -12,6 +12,7 @@ namespace Imdb\Title\Components;
 
 use Imdb\GraphQL;
 use Imdb\Image;
+use Imdb\TitleCombined;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
@@ -19,6 +20,7 @@ use Imdb\Title\TitleQueries;
  * Combined title overview component retrieving main title details in a single GraphQL request.
  *
  * @see \Imdb\TitleCombined
+ * @phpstan-import-type TitleCombinedMainDef from TitleCombined
  */
 class TitleCombinedOverview
 {
@@ -41,7 +43,7 @@ class TitleCombinedOverview
     /**
      * Get main values of an IMDb title (top section of the IMDb page).
      *
-     * @return array{title: string|null, originalTitle: string|null, imdbid: string, reDirectId: string|false, movieType: string|null, year: int|string|null, endYear: int|string|null, imgThumb: string|null, imgFull: string|null, runtime: int|float, rating: float|int, genre: list<array{mainGenre: string|null, subGenre: list<string>}>|null, plotoutline: string|null, credits: array<string, list<array{name: string|null, imdbid: string|null}>>|null}|array{}
+     * @phpstan-return TitleCombinedMainDef
      */
     public function main(): array
     {

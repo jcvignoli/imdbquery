@@ -18,13 +18,15 @@ use Imdb\Title\TitleQueries;
  * Cast and crew credits component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type CastMemberDef from Title
  * @phpstan-import-type CreditsArrayDef from Title
+ * @phpstan-import-type PrincipalCreditsDef from Title
  */
 class TitleCredits extends AbstractTitleComponent
 {
     /**
      * Get the PrincipalCredits for this title (limited to 3 items per category)
-     * @return array<string, list<array{name: string|null, imdbid: string}>>
+     * @phpstan-return PrincipalCreditsDef
      * Not all categories are always available
      */
     public function principalCredits(): array
@@ -74,7 +76,7 @@ class TitleCredits extends AbstractTitleComponent
 
     /**
      * Get the actors/cast members for this title
-     * @return list<array{imdb: string|null, name: string|null, alias: string|null, credited: bool, character: list<string>, comment: list<string>, thumb: string|null}>
+     * @phpstan-return list<CastMemberDef>
      * @see IMDB page /fullcredits
      */
     public function cast(): array
@@ -196,7 +198,7 @@ class TitleCredits extends AbstractTitleComponent
     /**
      * helper for stunts, thanks, visualEffects, specialEffects, producer,
      *    writer, director, composer, cinematographer
-     * @return list<array{imdb: string, name: string, jobs: list<string>, attributes: list<string>, episode: array{total: int|null, year: int|null, endYear: int|null}|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null}>
+     * @phpstan-return CreditsArrayDef
      * @see IMDB page /fullcredits
      */
     private function creditHelper(string $crewCategory): array

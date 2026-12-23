@@ -19,8 +19,10 @@ use stdClass;
  *
  * @see \Imdb\Title
  *
- * @phpstan-import-type CreditsArrayDef from Title
+ * @phpstan-import-type CastMemberDef from Title
  * @phpstan-import-type CompCredits from Title
+ * @phpstan-import-type CreditsArrayDef from Title
+ * @phpstan-import-type EpisodeDef from Title
  */
 final class TitleHydrator
 {
@@ -122,7 +124,7 @@ final class TitleHydrator
      * @param bool $thumb Whether thumbnail format is requested
      * @param int $thumbWidth Desired thumbnail width
      * @param int $thumbHeight Desired thumbnail height
-     * @return array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}
+     * @phpstan-return EpisodeDef
      */
     public static function hydrateEpisodeEdge(
         stdClass $edge,
@@ -223,7 +225,7 @@ final class TitleHydrator
      * @param Image $imageFunctions Image helper
      * @param int $thumbWidth Configured cast thumbnail width
      * @param int $thumbHeight Configured cast thumbnail height
-     * @return array{imdb: string|null, name: string|null, alias: string|null, credited: bool, character: list<string>, comment: list<string>, thumb: string|null}
+     * @phpstan-return CastMemberDef
      */
     public static function hydrateCastEdge(stdClass $edge, Image $imageFunctions, int $thumbWidth, int $thumbHeight): array
     {

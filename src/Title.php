@@ -28,6 +28,37 @@ use Imdb\Title\TitleQueries;
  * @phpstan-type CreditsArrayDef array<array-key, array{imdb: string, name: string, jobs: list<string>, attributes: list<string>, episode: array{total: int|null, year: int|null, endYear: int|null}|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null}>
  * @phpstan-type TriviaArrayDef array<string, list<array{content: string|null, names: list<array{name: string|null, id: string|null}>, trademark: string|null, isSpoiler: bool}>>
  * @phpstan-type CompCredits array<array{name: string, id: string, country: string, attribute: list<string>|string, year: int}>
+ * @phpstan-type PlotDef list<array{plot: string, author: string|null}>
+ * @phpstan-type BudgetDef array{amount: int|float|null, currency: string|null}|array{}
+ * @phpstan-type GrossDef list<array{areatype: string, amount: string|null, currency: string|null}>
+ * @phpstan-type FaqDef list<array{question: string|null, answer: string|null, isSpoiler: bool|null}>
+ * @phpstan-type RecommendationDef list<array{title: string|null, imdbid: string|null, rating: int|null, img: string|null, year: int|null}>
+ * @phpstan-type ParentsGuideDef array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}>
+ * @phpstan-type FeaturedReviewDef list<array{authorNickName: string|null, authorRating: int|null, summaryText: string|null, reviewText: string|null, submissionDate: string|null}>
+ * @phpstan-type WatchOptionDef array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>>
+ * @phpstan-type TitleNewsDef list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+ * @phpstan-type MainAwardDef array{award: string|null, nominations: int|null, wins: int|null}
+ * @phpstan-type TitleAwardItemDef array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}
+ * @phpstan-type TitleAwardDef array<string, list<TitleAwardItemDef>|array{win: int, nom: int}>
+ * @phpstan-type PrincipalCreditsDef array<string, list<array{name: string|null, imdbid: string}>>
+ * @phpstan-type CastMemberDef array{imdb: string|null, name: string|null, alias: string|null, credited: bool, character: list<string>, comment: list<string>, thumb: string|null}
+ * @phpstan-type EpisodeDef array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}
+ * @phpstan-type TrailerDef list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}>
+ * @phpstan-type TitleVideoDef array<string, list<array{id: string|null, name: string, runtime: string, description: string, titleName: string, titleYear: int, playbackUrl: string|null, imageUrl: string|null}>>
+ * @phpstan-type RuntimeDef list<array{time: int|float|null, country: string|null, annotations: list<string>}>
+ * @phpstan-type MetacriticDef array{url: string|null, score: int, reviewCount: int, reviews: array<int, array{reviewer: string|null, score: int, quote: string|null, siteName: string|null, siteUrl: string|null}>}|array{}
+ * @phpstan-type TitleRankDef array{currentRank: int, changeDirection: string|null, difference: int|null}|array{}
+ * @phpstan-type GenreDef array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
+ * @phpstan-type ReleaseDateDef array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string>
+ * @phpstan-type AkaDef array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
+ * @phpstan-type MpaaDef list<array{country: string|null, rating: string|null, comment: list<string>}>
+ * @phpstan-type ConnectionDef array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
+ * @phpstan-type TitleExtSitesDef array<array<array{label: string, url: string, language: list<string>}>>
+ * @phpstan-type KeywordDef array<string, list<array{id: string|null, text: string}>>
+ * @phpstan-type TechSpecDef list<array<string, list<string>|string|null>>
+ * @phpstan-type LocationDef list<array{real: string|null, movie: list<string>}>
+ * @phpstan-type GoofDef array<array-key, array<array{content: string|null, isSpoiler: bool}>>
+ * @phpstan-type SoundtrackDef list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
  */
 class Title extends MdbBase
 {
@@ -40,7 +71,7 @@ class Title extends MdbBase
     protected ?int $mainEndYear = -1;
     protected float $mainRating = 0.0;
     protected int $mainRatingVotes = 0;
-    /** @var list<array{plot: string, author: string|null}> */
+    /** @phpstan-var PlotDef */
     protected array $plot = array();
     /** @var string[] */
     protected array $taglines = array();
@@ -216,7 +247,7 @@ class Title extends MdbBase
     /**
      * Get movie plots without Spoilers
      * @param bool $spoil boolean if true spoilers are also included, default: false.
-     * @return list<array{plot: string, author: string|null}>
+     * @phpstan-return PlotDef
      * @see IMDB page /plotsummary
      */
     public function plot(bool $spoil = false): array
@@ -545,7 +576,7 @@ class Title extends MdbBase
 
     /**
      * Info about productionBudget
-     * @return array{amount: int|float|null, currency: string|null}|array{}
+     * @phpstan-return BudgetDef
      * @see IMDB page /title
      */
     public function budget(): array
@@ -555,7 +586,7 @@ class Title extends MdbBase
 
     /**
      * Info about Grosses, ranked by amount
-     * @return list<array{areatype: string, amount: string|null, currency: string|null}>
+     * @phpstan-return GrossDef
      * @see IMDB page /title
      */
     public function gross(): array
@@ -566,7 +597,7 @@ class Title extends MdbBase
     /**
      * Get movie frequently asked questions, it includes questions with and without answer
      * @param bool $spoil include spoilers or not, isSpoiler indicates if this question is spoiler or not
-     * @phpstan-return list<array{question: string|null, answer: string|null, isSpoiler: bool|null}>
+     * @phpstan-return FaqDef
      * @see IMDB page / (Faq)
      */
     public function faq(bool $spoil = false): array
@@ -576,7 +607,7 @@ class Title extends MdbBase
 
     /**
      * Get recommended movies (People who liked this...also liked)
-     * @return list<array{title: string|null, imdbid: string|null, rating: int|null, img: string|null, year: int|null}>
+     * @phpstan-return RecommendationDef
      * @see IMDB page / (TitlePage)
      */
     public function recommendation(): array
@@ -587,7 +618,7 @@ class Title extends MdbBase
     /**
      * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}>
+     * @phpstan-return ParentsGuideDef
      */
     public function parentsGuide(bool $spoil = false): array
     {
@@ -606,7 +637,7 @@ class Title extends MdbBase
 
     /**
      * Get movie featured reviews (max 5 available)
-     * @return list<array{authorNickName: string|null, authorRating: int|null, summaryText: string|null, reviewText: string|null, submissionDate: string|null}>
+     * @phpstan-return FeaturedReviewDef
      * @see IMDB page / (TitlePage)
      */
     public function featuredReview(): array
@@ -617,7 +648,7 @@ class Title extends MdbBase
     /**
      * watch options by category for this title
      * @Note: (DEC 2024) Only Amazon providers are returned, no others!
-     * @return array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>>
+     * @phpstan-return WatchOptionDef
      */
     public function watchOption(): array
     {
@@ -626,7 +657,7 @@ class Title extends MdbBase
 
     /**
      * Get news items about this title, max 100 items!
-     * @return list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+     * @phpstan-return TitleNewsDef
      */
     public function news(): array
     {
@@ -635,11 +666,7 @@ class Title extends MdbBase
 
     /**
      * Get main awards (not including total wins and total nominations)
-     * @return array{
-     *     award: string|null,
-     *     nominations: int|null,
-     *     wins: int|null
-     * }
+     * @phpstan-return MainAwardDef
      * @see IMDB page / (TitlePage)
      */
     public function mainaward(): array
@@ -670,7 +697,7 @@ class Title extends MdbBase
      *  ev0000403 (London Critics Circle Film Awards)
      *  ev0000530 (People's Choice Awards, USA)
      *
-     * @return array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>|array{win: int, nom: int}>
+     * @phpstan-return TitleAwardDef
      *
      * @see IMDB page / (TitlePage)
      */
@@ -692,7 +719,7 @@ class Title extends MdbBase
 
     /**
      * Get the PrincipalCredits for this title (limited to 3 items per category)
-     * @return array<string, list<array{name: string|null, imdbid: string}>>
+     * @phpstan-return PrincipalCreditsDef
      * Not all categories are always available
      */
     public function principalCredits(): array
@@ -702,7 +729,7 @@ class Title extends MdbBase
 
     /**
      * Get the actors/cast members for this title
-     * @return list<array{imdb: string|null, name: string|null, alias: string|null, credited: bool, character: list<string>, comment: list<string>, thumb: string|null}>
+     * @phpstan-return list<CastMemberDef>
      * @see IMDB page /fullcredits
      */
     public function cast(): array
@@ -815,7 +842,7 @@ class Title extends MdbBase
      * @param bool $thumb boolean true: thumbnail (cropped from center 224x126), false: large (max width 1000 pixels)
      * @param int $yearbased This gives user control if returned episodes are yearbased or season based
      * @version The outer array keys reflects the real season seasonnumber! Episodes can start at 0 (pilot episode)
-     * @return array<array-key, list<array{imdbid: string|null, title: string|null, airdate: string|null, airdateParts: array{day: int|null, month: int|null, year: int|null}, plot: string|null, season: int|string, episode: int|string|null, imgUrl: string|null}>>
+     * @phpstan-return array<array-key, list<EpisodeDef>>
      */
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {
@@ -896,7 +923,7 @@ class Title extends MdbBase
      *                  true: old style imdb custom thumb (fixed 200x150)
      *                  false: new style (fixed 500x281)
      *
-     * @return list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}>
+     * @phpstan-return TrailerDef
      */
     public function trailer(bool $customThumb = true): array
     {
@@ -905,7 +932,7 @@ class Title extends MdbBase
 
     /**
      * Get all video URL's and images from videogallery page
-     * @return array<string, list<array{id: string|null, name: string, runtime: string, description: string, titleName: string, titleYear: int, playbackUrl: string|null, imageUrl: string|null}>>
+     * @phpstan-return TitleVideoDef
      */
     public function video(): array
     {
@@ -914,7 +941,7 @@ class Title extends MdbBase
 
     /**
      * Retrieve all runtimes and their descriptions
-     * @return list<array{time: int|float|null, country: string|null, annotations: list<string>}>
+     * @phpstan-return RuntimeDef
      * time is the length in minutes, country optionally exists for alternate cuts, annotations is an array of comments
      */
     public function runtime(): array
@@ -924,7 +951,7 @@ class Title extends MdbBase
 
     /**
      * Metacritic data like score and reviews
-     * @return array{url: string|null, score: int, reviewCount: int, reviews: array<int, array{reviewer: string|null, score: int, quote: string|null, siteName: string|null, siteUrl: string|null}>}|array{}
+     * @phpstan-return MetacriticDef
      */
     public function metacritic(): array
     {
@@ -933,7 +960,7 @@ class Title extends MdbBase
 
     /**
      * Get movie popularity rank
-     * @return array{currentRank: int, changeDirection: string|null, difference: int|null}|array{}
+     * @phpstan-return TitleRankDef
      * @see IMDB page / (TitlePage)
      */
     public function rank(): array
@@ -953,7 +980,7 @@ class Title extends MdbBase
 
     /**
      * Get all genres the movie is registered for
-     * @return array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
+     * @phpstan-return GenreDef
      * @see IMDB page / (TitlePage)
      */
     public function genre(): array
@@ -973,7 +1000,7 @@ class Title extends MdbBase
 
     /**
      * Get all release dates for this title
-     * @return array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string>
+     * @phpstan-return ReleaseDateDef
      * @see IMDB page / (TitlePage)
      */
     public function releaseDate(): array
@@ -984,7 +1011,7 @@ class Title extends MdbBase
     /**
      * Get movie's alternative names
      * The first item in the list will be the original title
-     * @return array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
+     * @phpstan-return AkaDef
      * Ordered Ascending by Country
      * @see IMDB page ReleaseInfo
      */
@@ -995,7 +1022,7 @@ class Title extends MdbBase
 
     /**
      * Get the MPAA rating / Parental Guidance / Age rating for this title by country
-     * @return list<array{country: string|null, rating: string|null, comment: list<string>}> comment whithout brackets
+     * @phpstan-return MpaaDef comment whithout brackets
      * @see IMDB Parental Guidance page / (parentalguide)
      */
     public function mpaa(): array
@@ -1005,7 +1032,7 @@ class Title extends MdbBase
 
     /**
      * Info about connections or references with other titles
-     * @return array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
+     * @phpstan-return ConnectionDef
      * @see IMDB page /companycredits
      */
     public function connection(): array
@@ -1015,7 +1042,7 @@ class Title extends MdbBase
 
     /**
      * external websites with info of this title, excluding external reviews.
-     * @return array<array<array{label: string, url: string, language: list<string>}>>
+     * @phpstan-return TitleExtSitesDef
      * @see IMDB page /externalsites
      */
     public function extSites(): array
@@ -1025,7 +1052,7 @@ class Title extends MdbBase
 
     /**
      * Get all keywords from movie
-     * @return array<string, list<array{id: string|null, text: string}>> keywords
+     * @phpstan-return KeywordDef keywords
      * @see IMDB page /keywords
      */
     public function keyword(): array
@@ -1035,7 +1062,7 @@ class Title extends MdbBase
 
     /**
      * Get movie sound mixes
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function sound(): array
@@ -1045,7 +1072,7 @@ class Title extends MdbBase
 
     /**
      * Get movie aspect ratio like 1.66:1 or 16:9
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function aspectRatio(): array
@@ -1055,7 +1082,7 @@ class Title extends MdbBase
 
     /**
      * Get cameras used in this title
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function camera(): array
@@ -1085,7 +1112,7 @@ class Title extends MdbBase
     /**
      * Filming locations
      * real: Real filming location, movie: location in the movie
-     * @return list<array{real: string|null, movie: list<string>}>
+     * @phpstan-return LocationDef
      * @see IMDB page /locations
      */
     public function location(): array
@@ -1106,7 +1133,7 @@ class Title extends MdbBase
     /**
      * Get the goofs
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<array-key, array<array{content: string|null, isSpoiler: bool}>>
+     * @phpstan-return GoofDef
      * @see IMDB page /goofs
      */
     public function goof(bool $spoil = false): array
@@ -1137,7 +1164,7 @@ class Title extends MdbBase
 
     /**
      * Get the soundtrack listing
-     * @return list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
+     * @phpstan-return SoundtrackDef
      * @see IMDB page /soundtrack
      */
     public function soundtrack(): array

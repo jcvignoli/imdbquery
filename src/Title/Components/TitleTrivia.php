@@ -17,6 +17,8 @@ use Imdb\Title\TitleQueries;
  * Trivia, goofs, quotes, soundtracks, crazy credits, and alternate versions component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type GoofDef from Title
+ * @phpstan-import-type SoundtrackDef from Title
  * @phpstan-import-type TriviaArrayDef from Title
  */
 class TitleTrivia extends AbstractTitleComponent
@@ -53,7 +55,7 @@ class TitleTrivia extends AbstractTitleComponent
      * Get the goofs
      *
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<array-key, array<array{content: string|null, isSpoiler: bool}>>
+     * @phpstan-return GoofDef
      * @see IMDB page /goofs
      */
     public function goof(bool $spoil = false): array
@@ -171,7 +173,7 @@ class TitleTrivia extends AbstractTitleComponent
     /**
      * Get the soundtrack listing
      *
-     * @return list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
+     * @phpstan-return SoundtrackDef
      * @see IMDB page /soundtrack
      */
     public function soundtrack(): array

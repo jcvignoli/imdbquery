@@ -10,19 +10,32 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Imdb\Title;
 use Imdb\Title\TitleQueries;
 
 /**
  * Technical specifications, metadata, genres, certifications, and release details component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type AkaDef from Title
+ * @phpstan-import-type ConnectionDef from Title
+ * @phpstan-import-type GenreDef from Title
+ * @phpstan-import-type KeywordDef from Title
+ * @phpstan-import-type LocationDef from Title
+ * @phpstan-import-type MetacriticDef from Title
+ * @phpstan-import-type MpaaDef from Title
+ * @phpstan-import-type ReleaseDateDef from Title
+ * @phpstan-import-type RuntimeDef from Title
+ * @phpstan-import-type TechSpecDef from Title
+ * @phpstan-import-type TitleExtSitesDef from Title
+ * @phpstan-import-type TitleRankDef from Title
  */
 class TitleTechnical extends AbstractTitleComponent
 {
     /**
      * Retrieve all runtimes and their descriptions
      *
-     * @return list<array{time: int|float|null, country: string|null, annotations: list<string>}>
+     * @phpstan-return RuntimeDef
      * time is the length in minutes, country optionally exists for alternate cuts, annotations is an array of comments
      */
     public function runtime(): array
@@ -65,7 +78,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Metacritic data like score and reviews
      *
-     * @return array{url: string|null, score: int, reviewCount: int, reviews: array<int, array{reviewer: string|null, score: int, quote: string|null, siteName: string|null, siteUrl: string|null}>}|array{}
+     * @phpstan-return MetacriticDef
      */
     public function metacritic(): array
     {
@@ -101,7 +114,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie popularity rank
      *
-     * @return array{currentRank: int, changeDirection: string|null, difference: int|null}|array{}
+     * @phpstan-return TitleRankDef
      * @see IMDB page / (TitlePage)
      */
     public function rank(): array
@@ -156,7 +169,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get all genres the movie is registered for
      *
-     * @return array<array-key, array{mainGenre: string|null, subGenre: list<string>}>
+     * @phpstan-return GenreDef
      * @see IMDB page / (TitlePage)
      */
     public function genre(): array
@@ -226,7 +239,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get all release dates for this title
      *
-     * @return array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string>
+     * @phpstan-return ReleaseDateDef
      * @see IMDB page / (TitlePage)
      */
     public function releaseDate(): array
@@ -268,7 +281,7 @@ class TitleTechnical extends AbstractTitleComponent
      * Get movie's alternative names
      * The first item in the list will be the original title
      *
-     * @return array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
+     * @phpstan-return AkaDef
      * Ordered Ascending by Country
      * @see IMDB page ReleaseInfo
      */
@@ -324,7 +337,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get the MPAA rating / Parental Guidance / Age rating for this title by country
      *
-     * @return list<array{country: string|null, rating: string|null, comment: list<string>}> comment whithout brackets
+     * @phpstan-return MpaaDef comment whithout brackets
      * @see IMDB Parental Guidance page / (parentalguide)
      */
     public function mpaa(): array
@@ -361,7 +374,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Info about connections or references with other titles
      *
-     * @return array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>>
+     * @phpstan-return ConnectionDef
      * @see IMDB page /companycredits
      */
     public function connection(): array
@@ -398,7 +411,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * external websites with info of this title, excluding external reviews.
      *
-     * @return array<array<array{label: string, url: string, language: list<string>}>>
+     * @phpstan-return TitleExtSitesDef
      * @see IMDB page /externalsites
      */
     public function extSites(): array
@@ -434,7 +447,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get all keywords from movie
      *
-     * @return array<string, list<array{id: string|null, text: string}>> keywords
+     * @phpstan-return KeywordDef keywords
      * @see IMDB page /keywords
      */
     public function keyword(): array
@@ -461,7 +474,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie sound mixes
      *
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function sound(): array
@@ -472,7 +485,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie aspect ratio like 1.66:1 or 16:9
      *
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function aspectRatio(): array
@@ -483,7 +496,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get cameras used in this title
      *
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     public function camera(): array
@@ -526,7 +539,7 @@ class TitleTechnical extends AbstractTitleComponent
      * Filming locations
      *
      * real: Real filming location, movie: location in the movie
-     * @return list<array{real: string|null, movie: list<string>}>
+     * @phpstan-return LocationDef
      * @see IMDB page /locations
      */
     public function location(): array
@@ -563,7 +576,7 @@ class TitleTechnical extends AbstractTitleComponent
      *
      * @param string $spec input techspec type like soundMixes or aspectRatios
      * @param string $property input type like text or soundMix
-     * @return list<array<string, list<string>|string|null>>
+     * @phpstan-return TechSpecDef
      * @see IMDB page / (specifications)
      */
     protected function techSpec(string $spec, string $property): array

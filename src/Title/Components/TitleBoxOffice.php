@@ -18,7 +18,9 @@ use Imdb\Title\TitleQueries;
  * Box office, budgets, grosses, and company credits component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type BudgetDef from Title
  * @phpstan-import-type CompCredits from Title
+ * @phpstan-import-type GrossDef from Title
  */
 class TitleBoxOffice extends AbstractTitleComponent
 {
@@ -65,7 +67,7 @@ class TitleBoxOffice extends AbstractTitleComponent
     /**
      * Fetch all company credits
      * @param string $category e.g. distribution, production
-     * @return array<array{name: string, id: string, country: string, attribute: list<string>|string, year: int}>
+     * @phpstan-return CompCredits
      */
     protected function companyCredits(string $category): array
     {
@@ -81,7 +83,7 @@ class TitleBoxOffice extends AbstractTitleComponent
 
     /**
      * Info about productionBudget
-     * @return array{amount: int|float|null, currency: string|null}|array{}
+     * @phpstan-return BudgetDef
      * @see IMDB page /title
      */
     public function budget(): array
@@ -104,7 +106,7 @@ class TitleBoxOffice extends AbstractTitleComponent
 
     /**
      * Info about Grosses, ranked by amount
-     * @return list<array{areatype: string, amount: string|null, currency: string|null}>
+     * @phpstan-return GrossDef
      * @see IMDB page /title
      */
     public function gross(): array

@@ -18,18 +18,16 @@ use Imdb\Name\NameQueries;
  *
  * @see \Imdb\Name
  * @phpstan-import-type PublicityDef from \Imdb\Name
+ * @phpstan-import-type PubPrintDef from \Imdb\Name
+ * @phpstan-import-type PubMovieDef from \Imdb\Name
+ * @phpstan-import-type PubPortrayalDef from \Imdb\Name
  */
 class NamePublicity extends AbstractNameComponent
 {
     /**
      * Print media about this person.
      *
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     author: list<string>|null,
-     *     publisher: string|null,
-     *     isbn: string|null
-     * }>
+     * @phpstan-return PubPrintDef
      * @see IMDB person page /publicity
      */
     public function pubprints(): array
@@ -64,14 +62,7 @@ class NamePublicity extends AbstractNameComponent
     /**
      * Biographical movies.
      *
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     id: string,
-     *     year: int|null,
-     *     seriesTitle: string|null,
-     *     seriesSeason: int|null,
-     *     seriesEpisode: int|null
-     * }>
+     * @phpstan-return PubMovieDef
      * @see IMDB person page /publicity
      */
     public function pubmovies(): array
@@ -102,11 +93,7 @@ class NamePublicity extends AbstractNameComponent
     /**
      * Portrayal listings about this person.
      *
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     id: string,
-     *     year: int|null
-     * }>
+     * @phpstan-return PubPortrayalDef
      * @see IMDB person page /publicity
      */
     public function pubportrayal(): array

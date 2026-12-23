@@ -22,10 +22,25 @@ use Psr\SimpleCache\CacheInterface;
  * A person on IMDb
  *
  * @phpstan-type RelativeDef array{ imdb: string|null, name: string|null, relType: string|null }
- * @phpstan-type PublicityDef array{ publication: string|null, regionId: string|null, title: string|null, date: array{ day: int|null, month: int|null, year: int|null }, reference: string|null, authors: list<string> }|array{}
+ * @phpstan-type SimpleDateDef array{ day: int|null, month: int|null, year: int|null }
+ * @phpstan-type PublicityDef array{ publication: string|null, regionId: string|null, title: string|null, date: SimpleDateDef, reference: string|null, authors: list<string> }|array{}
  * @phpstan-type DateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null }
+ * @phpstan-type BirthDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null }|array{}|null
+ * @phpstan-type DeathDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null, cause: string|null, status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null }|array{}
+ * @phpstan-type RankDef array{ currentRank: int|null, changeDirection: string|null, difference: int|null }|array{}
+ * @phpstan-type HeightDef array{ imperial: array{feet: int, inches: float}, metric: int }|array{}
  * @phpstan-type SpouseDef array{ imdb: string|null, name: string|null, from: DateDef, to: DateDef, dateText: string|null, comment: list<string>, children: int, current: string }
+ * @phpstan-type MiniBioDef list<array{ desc: string|null, author: string|null }>
  * @phpstan-type SalaryDef array{ imdb: string|null, name: string|null, year: string|null, amount: string|null, currency: string|null, comment: list<string> }
+ * @phpstan-type PubPrintDef list<array{ title: string|null, author: list<string>|null, publisher: string|null, isbn: string|null }>
+ * @phpstan-type PubMovieDef list<array{ title: string|null, id: string, year: int|null, seriesTitle: string|null, seriesSeason: int|null, seriesEpisode: int|null }>
+ * @phpstan-type PubPortrayalDef list<array{ title: string|null, id: string, year: int|null }>
+ * @phpstan-type OtherWorkDef list<array{ category: string|null, fromDate: SimpleDateDef|null, toDate: SimpleDateDef|null, text: string|null }>
+ * @phpstan-type ExtSitesDef array<'official'|'video'|'photo'|'sound'|'misc', list<array{ label: string|null, url: string|null, language: list<string> }>>
+ * @phpstan-type KnownForDef list<array{ title: string|null, titleId: string, titleYear: int|null, titleEndYear: int|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null, titleCharacters: list<string> }>
+ * @phpstan-type NameCreditsDef array<string, list<array{ titleId: string, titleName: string|null, titleType: string|null, year: int|null, endYear: int|null, characters: list<string>|null, jobs: list<string>, titleFullImageUrl: string|null, titleThumbImageUrl: string|null }>>
+ * @phpstan-type NameVideoDef array<string, list<array{ id: string, name: string|null, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, playbackUrl: string, imageUrl: string|null }>>
+ * @phpstan-type NameNewsDef list<array{ id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null }>
  * @phpstan-type AwardsShort = array{ awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardTitles: list<array{ titleId: string, titleName: string|null, titleNote: string|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null }>, awardNotes: string|null, awardOutcome: string|null }
  * @phpstan-type AwardsWins = array{win?: int, nom?: int}
  */
@@ -256,13 +271,7 @@ class Name extends MdbBase
 
     /**
      * Get Birthday
-     * @return array{
-     *     day: int|null,
-     *     month: string|null,
-     *     mon: int|null,
-     *     year: int|null,
-     *     place: string|null
-     * }|array{}|null
+     * @phpstan-return BirthDateDef
      * birthday [day,month,mon,year,place]
      *         where $monthName is the month name, and $monthInt the month number
      * @see IMDB person page /bio
@@ -274,15 +283,7 @@ class Name extends MdbBase
 
     /**
      * Get date of death with place and cause
-     * @return array{
-     *     day: int|null,
-     *     month: string|null,
-     *     mon: int|null,
-     *     year: int|null,
-     *     place: string|null,
-     *     cause: string|null,
-     *     status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null
-     * }|array{}
+     * @phpstan-return DeathDateDef
      * @see IMDB person page /bio
      */
     public function died(): array
@@ -312,11 +313,7 @@ class Name extends MdbBase
 
     /**
      * Get current popularity rank of a person
-     * @return array{
-     *     currentRank: int|null,
-     *     changeDirection: string|null,
-     *     difference: int|null
-     * }|array{}
+     * @phpstan-return RankDef
      * @see IMDB page / (NamePage)
      */
     public function rank(): array
@@ -327,10 +324,7 @@ class Name extends MdbBase
     /**
      * Get the body height
      * imperial: array[feet (int), inches (float)], metric: int (in centimeters)
-     * @return array{
-     *     imperial: array{feet: int, inches: float},
-     *     metric: int
-     * }|array{}
+     * @phpstan-return HeightDef
      * @see IMDB person page /bio
      */
     public function height(): array
@@ -382,10 +376,7 @@ class Name extends MdbBase
 
     /**
      * Get the person's mini bio
-     * @phpstan-return list<array{
-     *     desc: string|null,
-     *     author: string|null
-     * }>
+     * @phpstan-return MiniBioDef
      * @see IMDB person page /bio
      */
     public function bio(): array
@@ -437,12 +428,7 @@ class Name extends MdbBase
 
     /**
      * Print media about this person
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     author: list<string>|null,
-     *     publisher: string|null,
-     *     isbn: string|null
-     * }>
+     * @phpstan-return PubPrintDef
      * @see IMDB person page /publicity
      */
     public function pubprints(): array
@@ -452,14 +438,7 @@ class Name extends MdbBase
 
     /**
      * Biographical Movies
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     id: string,
-     *     year: int|null,
-     *     seriesTitle: string|null,
-     *     seriesSeason: int|null,
-     *     seriesEpisode: int|null
-     * }>
+     * @phpstan-return PubMovieDef
      * @see IMDB person page /publicity
      */
     public function pubmovies(): array
@@ -469,11 +448,7 @@ class Name extends MdbBase
 
     /**
      * Portrayal listings about this person
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     id: string,
-     *     year: int|null
-     * }>
+     * @phpstan-return PubPortrayalDef
      * @see IMDB person page /publicity
      */
     public function pubportrayal(): array
@@ -523,20 +498,7 @@ class Name extends MdbBase
 
     /**
      * Other works of this person
-     * @phpstan-return list<array{
-     *     category: string|null,
-     *     fromDate: array{
-     *         day: int|null,
-     *         month: int|null,
-     *         year: int|null
-     *     }|null,
-     *     toDate: array{
-     *         day: int|null,
-     *         month: int|null,
-     *         year: int|null
-     *     }|null,
-     *     text: string|null
-     * }>
+     * @phpstan-return OtherWorkDef
      * @see IMDB person page /otherworks
      */
     public function otherWorks(): array
@@ -546,11 +508,7 @@ class Name extends MdbBase
 
     /**
      * external websites with info of this name, excluding external reviews.
-     * @phpstan-return array<'official'|'video'|'photo'|'sound'|'misc', list<array{
-     *     label: string|null,
-     *     url: string|null,
-     *     language: list<string>
-     * }>>
+     * @phpstan-return ExtSitesDef
      * @see IMDB page /externalsites
      */
     public function extSites(): array
@@ -591,15 +549,7 @@ class Name extends MdbBase
 
     /**
      * All prestigious title credits for this person
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     titleId: string,
-     *     titleYear: int|null,
-     *     titleEndYear: int|null,
-     *     titleFullImageUrl: string|null,
-     *     titleThumbImageUrl: string|null,
-     *     titleCharacters: list<string>
-     * }>
+     * @phpstan-return KnownForDef
      * @see IMDB person page /credits
      */
     public function creditKnownFor(): array
@@ -609,17 +559,7 @@ class Name extends MdbBase
 
     /**
      * Get all credits for a person
-     * @phpstan-return array<string, list<array{
-     *     titleId: string,
-     *     titleName: string|null,
-     *     titleType: string|null,
-     *     year: int|null,
-     *     endYear: int|null,
-     *     characters: list<string>|null,
-     *     jobs: list<string>,
-     *     titleFullImageUrl: string|null,
-     *     titleThumbImageUrl: string|null
-     * }>>
+     * @phpstan-return NameCreditsDef
      * @see IMDB page /credits
      */
     public function credit(): array
@@ -629,16 +569,7 @@ class Name extends MdbBase
 
     /**
      * Get all video URL's and images from videogallery page
-     * @phpstan-return array<string, list<array{
-     *     id: string,
-     *     name: string|null,
-     *     runtime: int|null,
-     *     description: string|null,
-     *     titleName: string|null,
-     *     titleYear: int|null,
-     *     playbackUrl: string,
-     *     imageUrl: string|null
-     * }>>
+     * @phpstan-return NameVideoDef
      */
     public function video(): array
     {
@@ -647,18 +578,7 @@ class Name extends MdbBase
 
     /**
      * Get news items about this name, max 100 items!
-     * @phpstan-return list<array{
-     *     id: string,
-     *     title: string|null,
-     *     author: string|null,
-     *     date: string|null,
-     *     extUrl: string|null,
-     *     extHomepageUrl: string|null,
-     *     extHomepageLabel: string|null,
-     *     textHtml: string|null,
-     *     textText: string|null,
-     *     thumbnailUrl: string|null
-     * }>
+     * @phpstan-return NameNewsDef
      */
     public function news(): array
     {

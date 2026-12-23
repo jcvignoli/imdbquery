@@ -10,19 +10,29 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Imdb\Title;
 use Imdb\Title\TitleQueries;
 
 /**
  * User reviews, FAQs, recommendations, parents guide, awards, top 250, and news component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type FaqDef from Title
+ * @phpstan-import-type FeaturedReviewDef from Title
+ * @phpstan-import-type MainAwardDef from Title
+ * @phpstan-import-type ParentsGuideDef from Title
+ * @phpstan-import-type RecommendationDef from Title
+ * @phpstan-import-type TitleAwardDef from Title
+ * @phpstan-import-type TitleAwardItemDef from Title
+ * @phpstan-import-type TitleNewsDef from Title
+ * @phpstan-import-type WatchOptionDef from Title
  */
 class TitleCommunity extends AbstractTitleComponent
 {
     /**
      * Get movie frequently asked questions, it includes questions with and without answer
      * @param bool $spoil include spoilers or not, isSpoiler indicates if this question is spoiler or not
-     * @phpstan-return list<array{question: string|null, answer: string|null, isSpoiler: bool|null}>
+     * @phpstan-return FaqDef
      * @see IMDB page / (Faq)
      */
     public function faq(bool $spoil = false): array
@@ -45,7 +55,7 @@ class TitleCommunity extends AbstractTitleComponent
 
     /**
      * Get recommended movies (People who liked this...also liked)
-     * @return list<array{title: string|null, imdbid: string|null, rating: int|null, img: string|null, year: int|null}>
+     * @phpstan-return RecommendationDef
      * @see IMDB page / (TitlePage)
      */
     public function recommendation(): array
@@ -92,7 +102,7 @@ class TitleCommunity extends AbstractTitleComponent
     /**
      * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}>
+     * @phpstan-return ParentsGuideDef
      */
     public function parentsGuide(bool $spoil = false): array
     {
@@ -163,7 +173,7 @@ class TitleCommunity extends AbstractTitleComponent
 
     /**
      * Get movie featured reviews (max 5 available)
-     * @return list<array{authorNickName: string|null, authorRating: int|null, summaryText: string|null, reviewText: string|null, submissionDate: string|null}>
+     * @phpstan-return FeaturedReviewDef
      * @see IMDB page / (TitlePage)
      */
     public function featuredReview(): array
@@ -200,7 +210,7 @@ class TitleCommunity extends AbstractTitleComponent
     /**
      * watch options by category for this title
      * @Note: (DEC 2024) Only Amazon providers are returned, no others!
-     * @return array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>>
+     * @phpstan-return WatchOptionDef
      */
     public function watchOption(): array
     {
@@ -252,7 +262,7 @@ class TitleCommunity extends AbstractTitleComponent
 
     /**
      * Get news items about this title, max 100 items!
-     * @return list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+     * @phpstan-return TitleNewsDef
      */
     public function news(): array
     {
@@ -305,11 +315,7 @@ class TitleCommunity extends AbstractTitleComponent
 
     /**
      * Get main awards (not including total wins and total nominations)
-     * @return array{
-     *     award: string|null,
-     *     nominations: int|null,
-     *     wins: int|null
-     * }
+     * @phpstan-return MainAwardDef
      * @see IMDB page / (TitlePage)
      */
     public function mainaward(): array
@@ -354,7 +360,7 @@ class TitleCommunity extends AbstractTitleComponent
      *  ev0000403 (London Critics Circle Film Awards)
      *  ev0000530 (People's Choice Awards, USA)
      *
-     * @return array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>|array{win: int, nom: int}>
+     * @phpstan-return TitleAwardDef
      *
      * @see IMDB page / (TitlePage)
      */
@@ -365,7 +371,7 @@ class TitleCommunity extends AbstractTitleComponent
         $data = $this->graphQlGetAll("Award", "awardNominations", $query, $filter);
         $winnerCount = 0;
         $nomineeCount = 0;
-        /** @var array<string, list<array{awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardNotes: string|null, awardPersons: list<array{creditId: string|null, creditName: string|null, creditNote: string|null, nameFullImageUrl: string|null, nameThumbImageUrl: string|null}>, awardOutcome: string}>> $awardsByEvent */
+        /** @phpstan-var array<string, list<TitleAwardItemDef>> $awardsByEvent */
         $awardsByEvent = array();
         if (count($data) > 0) {
             foreach ($data as $edge) {

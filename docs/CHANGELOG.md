@@ -4,6 +4,7 @@ History for IMDbQuery
 
 v3.0 beta ongoing
 -------------------
+* Simplified repeated array PHPDoc annotations across `Name`, `Title`, `TitleCombined`, their `Components/*` classes, `NameHydrator`, and `TitleHydrator` by defining shared `@phpstan-type` aliases on the root classes and importing them with `@phpstan-import-type`.
 * Refactored all classes architecture: extracted GraphQL queries into X\XQueries, centralized ID/node hydration in X\XHydrator, and modularized domain logic into lazy-loaded X\Components classes with delegating proxy methods on root Classes (Title, Name, etc)
 * Removed redundant single-method caching properties from Name\Components and Title\Components classes (GraphQL::query() already caches responses via PSR-16, and parameterised methods like award(), mainphoto(), faq(), parentsGuide(), episode(), trailer(), goof(), and trivia() previously ignored subsequent parameter changes); kept shared `$mainPoster` and `$mainPosterThumb` properties in NameMedia and TitleMedia.
 * Removed "colorations" in Title::techSpec(), not provided by IMDb API anymore.

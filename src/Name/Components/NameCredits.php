@@ -19,6 +19,8 @@ use Imdb\Name\NameQueries;
  * @see \Imdb\Name
  * @phpstan-import-type AwardsShort from \Imdb\Name
  * @phpstan-import-type AwardsWins from \Imdb\Name
+ * @phpstan-import-type KnownForDef from \Imdb\Name
+ * @phpstan-import-type NameCreditsDef from \Imdb\Name
  */
 class NameCredits extends AbstractNameComponent
 {
@@ -122,15 +124,7 @@ class NameCredits extends AbstractNameComponent
     /**
      * All prestigious title credits for this person.
      *
-     * @phpstan-return list<array{
-     *     title: string|null,
-     *     titleId: string,
-     *     titleYear: int|null,
-     *     titleEndYear: int|null,
-     *     titleFullImageUrl: string|null,
-     *     titleThumbImageUrl: string|null,
-     *     titleCharacters: list<string>
-     * }>
+     * @phpstan-return KnownForDef
      * @see IMDB person page /credits
      */
     public function creditKnownFor(): array
@@ -182,17 +176,7 @@ class NameCredits extends AbstractNameComponent
     /**
      * Get all credits for a person.
      *
-     * @phpstan-return array<string, list<array{
-     *     titleId: string,
-     *     titleName: string|null,
-     *     titleType: string|null,
-     *     year: int|null,
-     *     endYear: int|null,
-     *     characters: list<string>|null,
-     *     jobs: list<string>,
-     *     titleFullImageUrl: string|null,
-     *     titleThumbImageUrl: string|null
-     * }>>
+     * @phpstan-return NameCreditsDef
      * @see IMDB page /credits
      */
     public function credit(): array

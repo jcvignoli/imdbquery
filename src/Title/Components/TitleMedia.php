@@ -11,12 +11,15 @@ declare(strict_types=1);
 namespace Imdb\Title\Components;
 
 use Imdb\Request;
+use Imdb\Title;
 use Imdb\Title\TitleQueries;
 
 /**
  * Photos, posters, trailers, and video media component for Title.
  *
  * @see \Imdb\Title
+ * @phpstan-import-type TitleVideoDef from Title
+ * @phpstan-import-type TrailerDef from Title
  */
 class TitleMedia extends AbstractTitleComponent
 {
@@ -197,7 +200,7 @@ class TitleMedia extends AbstractTitleComponent
      *    true: old style imdb custom thumb (fixed 200x150)
      *    false: new style (fixed 500x281)
      *
-     * @return list<array{name: string, runtime: int|null, description: string|null, titleName: string|null, titleYear: int|null, videoUrl: string|null, videoImageUrl: string|null}>
+     * @phpstan-return TrailerDef
      */
     public function trailer(bool $customThumb = true): array
     {
@@ -283,7 +286,7 @@ class TitleMedia extends AbstractTitleComponent
 
     /**
      * Get all video URL's and images from videogallery page
-     * @return array<string, list<array{id: string|null, name: string, runtime: string, description: string, titleName: string, titleYear: int, playbackUrl: string|null, imageUrl: string|null}>>
+     * @phpstan-return TitleVideoDef
      */
     public function video(): array
     {

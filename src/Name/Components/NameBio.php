@@ -20,6 +20,10 @@ use Imdb\Name\NameQueries;
  * @phpstan-import-type RelativeDef from \Imdb\Name
  * @phpstan-import-type SpouseDef from \Imdb\Name
  * @phpstan-import-type SalaryDef from \Imdb\Name
+ * @phpstan-import-type BirthDateDef from \Imdb\Name
+ * @phpstan-import-type DeathDateDef from \Imdb\Name
+ * @phpstan-import-type MiniBioDef from \Imdb\Name
+ * @phpstan-import-type OtherWorkDef from \Imdb\Name
  */
 class NameBio extends AbstractNameComponent
 {
@@ -95,13 +99,7 @@ class NameBio extends AbstractNameComponent
     /**
      * Get birthday information.
      *
-     * @return array{
-     *     day: int|null,
-     *     month: string|null,
-     *     mon: int|null,
-     *     year: int|null,
-     *     place: string|null
-     * }|array{}|null
+     * @phpstan-return BirthDateDef
      * @see IMDB person page /bio
      */
     public function born(): ?array
@@ -121,15 +119,7 @@ class NameBio extends AbstractNameComponent
     /**
      * Get date of death with place and cause.
      *
-     * @return array{
-     *     day: int|null,
-     *     month: string|null,
-     *     mon: int|null,
-     *     year: int|null,
-     *     place: string|null,
-     *     cause: string|null,
-     *     status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null
-     * }|array{}
+     * @phpstan-return DeathDateDef
      * @see IMDB person page /bio
      */
     public function died(): array
@@ -249,10 +239,7 @@ class NameBio extends AbstractNameComponent
     /**
      * Get the person's mini bio.
      *
-     * @phpstan-return list<array{
-     *     desc: string|null,
-     *     author: string|null
-     * }>
+     * @phpstan-return MiniBioDef
      * @see IMDB person page /bio
      */
     public function bio(): array
@@ -353,20 +340,7 @@ class NameBio extends AbstractNameComponent
     /**
      * Other works of this person.
      *
-     * @phpstan-return list<array{
-     *     category: string|null,
-     *     fromDate: array{
-     *         day: int|null,
-     *         month: int|null,
-     *         year: int|null
-     *     }|null,
-     *     toDate: array{
-     *         day: int|null,
-     *         month: int|null,
-     *         year: int|null
-     *     }|null,
-     *     text: string|null
-     * }>
+     * @phpstan-return OtherWorkDef
      * @see IMDB person page /otherworks
      */
     public function otherWorks(): array

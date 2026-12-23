@@ -16,6 +16,8 @@ use Psr\SimpleCache\CacheInterface;
 
 /**
  * A title on IMDb
+ *
+ * @phpstan-type TitleCombinedMainDef array{title: string|null, originalTitle: string|null, imdbid: string, reDirectId: string|false, movieType: string|null, year: int|string|null, endYear: int|string|null, imgThumb: string|null, imgFull: string|null, runtime: int|float, rating: float|int, genre: list<array{mainGenre: string|null, subGenre: list<string>}>|null, plotoutline: string|null, credits: array<string, list<array{name: string|null, imdbid: string|null}>>|null}|array{}
  */
 class TitleCombined extends MdbBase
 {
@@ -62,7 +64,7 @@ class TitleCombined extends MdbBase
     /**
      * This method will only get main values of a imdb title (inside the black top part of the imdb page)
      *
-     * @return array{title: string|null, originalTitle: string|null, imdbid: string, reDirectId: string|false, movieType: string|null, year: int|string|null, endYear: int|string|null, imgThumb: string|null, imgFull: string|null, runtime: int|float, rating: float|int, genre: list<array{mainGenre: string|null, subGenre: list<string>}>|null, plotoutline: string|null, credits: array<string, list<array{name: string|null, imdbid: string|null}>>|null}|array{}
+     * @phpstan-return TitleCombinedMainDef
      */
     public function main(): array
     {
