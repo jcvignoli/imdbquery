@@ -38,10 +38,10 @@ class Image
         // check if the image must be treated as SX or SY
         if ($ratio_new < $ratio_orig) {
             $cropParameter = $this->thumbUrlCropParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-            return 'QL75_UY' . $newImageHeight . '_CR' . $cropParameter . ',0,' . $newImageWidth . ',' . $newImageHeight . '_.jpg';
+            return 'QL75_UY' . $newImageHeight . '_CR' . (string) $cropParameter . ',0,' . $newImageWidth . ',' . $newImageHeight . '_.jpg';
         } else {
             $cropParameter = $this->thumbUrlCropParameterVertical($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-            return 'QL75_UX' . $newImageWidth . '_CR0,' . $cropParameter . ',' . $newImageWidth . ',' . $newImageHeight . '_.jpg';
+            return 'QL75_UX' . $newImageWidth . '_CR0,' . (string) $cropParameter . ',' . $newImageWidth . ',' . $newImageHeight . '_.jpg';
         }
     }
 
@@ -53,7 +53,7 @@ class Image
     {
         if ((($totalPixelCropSize - floor($totalPixelCropSize)) < 0.5)) {
             // Previous even integer
-            $num = 2 * round($totalPixelCropSize / 2.0);
+            $num = 2.0 * round($totalPixelCropSize / 2.0);
         } else {
             // Next even integer
             $num = (int) ceil($totalPixelCropSize);
@@ -73,10 +73,10 @@ class Image
      */
     public function thumbUrlCropParameter(int $fullImageWidth, int $fullImageHeight, int $newImageWidth, int $newImageHeight): float
     {
-        $newScalefactor = $fullImageHeight / $newImageHeight;
-        $scaledWidth = $fullImageWidth / $newScalefactor;
-        $totalPixelCropSize = $scaledWidth - $newImageWidth;
-        $cropValue = max($this->roundInteger($totalPixelCropSize) / 2, 0);
+        $newScalefactor = (float) $fullImageHeight / (float) $newImageHeight;
+        $scaledWidth = (float) $fullImageWidth / $newScalefactor;
+        $totalPixelCropSize = $scaledWidth - (float) $newImageWidth;
+        $cropValue = max($this->roundInteger($totalPixelCropSize) / 2.0, 0.0);
         return $cropValue;
     }
 
@@ -91,10 +91,10 @@ class Image
      */
     public function thumbUrlCropParameterVertical(int $fullImageWidth, int $fullImageHeight, int $newImageWidth, int $newImageHeight): float
     {
-        $newScalefactor = $fullImageWidth / $newImageWidth;
-        $scaledHeight = $fullImageHeight / $newScalefactor;
-        $totalPixelCropSize = $scaledHeight - $newImageHeight;
-        $cropValue = max($this->roundInteger($totalPixelCropSize) / 2, 0);
+        $newScalefactor = (float) $fullImageWidth / (float) $newImageWidth;
+        $scaledHeight = (float) $fullImageHeight / $newScalefactor;
+        $totalPixelCropSize = $scaledHeight - (float) $newImageHeight;
+        $cropValue = max($this->roundInteger($totalPixelCropSize) / 2.0, 0.0);
         return $cropValue;
     }
 
@@ -107,8 +107,8 @@ class Image
      */
     public function thumbUrlNewWidth(int $fullImageWidth, int $fullImageHeight, int $newImageHeight): float
     {
-        $newScalefactor = $fullImageHeight / $newImageHeight;
-        $rawNewWidth = $fullImageWidth / $newScalefactor;
+        $newScalefactor = (float) $fullImageHeight / (float) $newImageHeight;
+        $rawNewWidth = (float) $fullImageWidth / $newScalefactor;
         return ceil($rawNewWidth);
     }
 }

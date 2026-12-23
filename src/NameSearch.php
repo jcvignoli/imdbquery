@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Imdb;
 
+use Imdb\Name\Components\NameSearchExecutor;
+
 /**
  * Search for names on IMDb
  *
@@ -17,6 +19,27 @@ namespace Imdb;
  */
 class NameSearch extends MdbBase
 {
+    private ?NameSearchExecutor $executorComponent = null;
+
+    /**
+     * Get the lazy-loaded name search executor component.
+     *
+     * @return NameSearchExecutor
+     */
+    public function executor(): NameSearchExecutor
+    {
+        if ($this->executorComponent === null) {
+            $this->executorComponent = new NameSearchExecutor(
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->cache
+            );
+        }
+
+        return $this->executorComponent;
+    }
+
     /**
      * Search IMDb for names matching $searchTerms
      * @param string $searchTerms
@@ -25,93 +48,6 @@ class NameSearch extends MdbBase
      */
     public function search(string $searchTerms): array
     {
-        $amount = $this->config->nameSearchAmount;
-        $results = array();
-        $query = <<<EOF
-query Search {
-  mainSearch(
-    first: $amount
-    options:{
-      searchTerm: "$searchTerms"
-      type: NAME
-      includeAdult: true
-      }
-    ) {
-    edges {
-      node {
-        entity {
-          ... on Name {
-            id
-            nameText {
-              text
-            }
-            knownFor(first: 1) {
-              edges {
-                node{
-                  credit {
-                    title {
-                      titleText {
-                        text
-                      }
-                      releaseYear {
-                        year
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            primaryProfessions(limit: 1) {
-              category {
-                text
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
-EOF;
-        $data = $this->graphql->query($query, "Search");
-        if (!isset($data->mainSearch)) {
-            return $results;
-        }
-        if (
-            isset($data->mainSearch->edges) &&
-            is_array($data->mainSearch->edges) &&
-            count($data->mainSearch->edges) > 0
-        ) {
-            foreach ($data->mainSearch->edges as $edge) {
-                $creditKnownFor = array(
-                    'title' => isset($edge->node->entity->knownFor->edges[0]->node->credit->title->titleText->text) ?
-                                    $edge->node->entity->knownFor->edges[0]->node->credit->title->titleText->text : null,
-                    'titleYear' => isset($edge->node->entity->knownFor->edges[0]->node->credit->title->releaseYear->year) ?
-                                        $edge->node->entity->knownFor->edges[0]->node->credit->title->releaseYear->year : null
-                );
-                $rawId = $edge->node->entity->id ?? null;
-                $id = is_string($rawId) ? str_replace('nm', '', $rawId) : '';
-                $name = isset($edge->node->entity->nameText->text) ?
-                            $edge->node->entity->nameText->text : null;
-                $primaryProfession = isset($edge->node->entity->primaryProfessions[0]->category->text) ?
-                                        $edge->node->entity->primaryProfessions[0]->category->text : null;
-                // return search results as Name object
-                $return = Name::fromSearchResult(
-                    $id,
-                    $name,
-                    $this->config,
-                    $this->logger,
-                    $this->cache
-                );
-                $results[] = array(
-                    'id' => $id,
-                    'name' => $name,
-                    'knownFor' => $creditKnownFor,
-                    'primaryProfession' => $primaryProfession,
-                    'nameSearchObject' => $return
-                );
-            }
-        }
-        return $results;
+        return $this->executor()->search($searchTerms);
     }
 }

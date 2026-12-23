@@ -50,7 +50,8 @@ class GraphQL
                 strtolower($this->config->language)
             );
         }
-        $key = "gql.$qn." . (count($variables) > 0 ? json_encode($variables) : '') . md5($query) . $localeSuffix . ".json";
+        $encodedVars = count($variables) > 0 ? json_encode($variables) : '';
+        $key = "gql.$qn." . ($encodedVars !== false ? $encodedVars : '') . md5($query) . $localeSuffix . ".json";
 
         $fromCache = $this->cache->get($key);
         if ($fromCache !== null) {
@@ -104,10 +105,13 @@ class GraphQL
                 return $responseObj->data;
             }
 
-            $this->logger->error('[GraphQL] GraphQL Error or Missing Data for ' . $queryName . ' Response: ' . $request->getResponseBody());
+            $responseStr = is_string($responseBody) ? $responseBody : '';
+            $this->logger->error('[GraphQL] GraphQL Error or Missing Data for ' . $queryName . ' Response: ' . $responseStr);
             return new \stdClass();
         } else {
-            $this->logger->error('[GraphQL] Failed to retrieve query ' . $queryName . ' Response headers: ' . implode(' ', $request->getLastResponseHeaders()) . ' Response body: ' . $request->getResponseBody());
+            $rawBody = $request->getResponseBody();
+            $responseStr = is_string($rawBody) ? $rawBody : '';
+            $this->logger->error('[GraphQL] Failed to retrieve query ' . $queryName . ' Response headers: ' . implode(' ', $request->getLastResponseHeaders()) . ' Response body: ' . $responseStr);
             if ($this->config->throwHttpExceptions) {
                 // Some classes don't use imdbId like Chart, Trailers, Calendar and KeywordSearch
                 $imdbErrorID = !isset($variables['id']) ? 'n/a' : $variables['id'];

@@ -342,6 +342,7 @@ class Title extends MdbBase
             $data = $this->graphql->query($query, "Redirect", ["id" => "tt$this->imdbID"]);
         if (
                 isset($data->title->meta->canonicalId) &&
+                is_string($data->title->meta->canonicalId) &&
                 $data->title->meta->canonicalId !== ''
         ) {
             $titleImdbId = str_replace('tt', '', $data->title->meta->canonicalId);
@@ -586,7 +587,7 @@ class Title extends MdbBase
     /**
      * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<string, array{severity: string, severityVotedFor: int, totalSeverityVotes: int, guideItems: list<array{isSpoiler: bool, guideText: string}>}>
+     * @return array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}>
      */
     public function parentsGuide(bool $spoil = false): array
     {
@@ -616,7 +617,7 @@ class Title extends MdbBase
     /**
      * watch options by category for this title
      * @Note: (DEC 2024) Only Amazon providers are returned, no others!
-     * @return array<string, list<array{providerId: string, providerName: string, logoUrl: string|null}>>
+     * @return array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>>
      */
     public function watchOption(): array
     {
@@ -625,7 +626,7 @@ class Title extends MdbBase
 
     /**
      * Get news items about this title, max 100 items!
-     * @return list<array{id: string, title: string, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+     * @return list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
      */
     public function news(): array
     {
@@ -691,7 +692,7 @@ class Title extends MdbBase
 
     /**
      * Get the PrincipalCredits for this title (limited to 3 items per category)
-     * @return array<string, list<array{name: string, imdbid: string}>>
+     * @return array<string, list<array{name: string|null, imdbid: string}>>
      * Not all categories are always available
      */
     public function principalCredits(): array
@@ -932,7 +933,7 @@ class Title extends MdbBase
 
     /**
      * Get movie popularity rank
-     * @return array{currentRank: int, changeDirection: string, difference: int}|array{}
+     * @return array{currentRank: int, changeDirection: string|null, difference: int|null}|array{}
      * @see IMDB page / (TitlePage)
      */
     public function rank(): array
@@ -972,7 +973,7 @@ class Title extends MdbBase
 
     /**
      * Get all release dates for this title
-     * @return array<array-key, array{country: string, day: int, month: int, year: int, attributes: list<mixed>}|string>
+     * @return array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string>
      * @see IMDB page / (TitlePage)
      */
     public function releaseDate(): array
@@ -983,7 +984,7 @@ class Title extends MdbBase
     /**
      * Get movie's alternative names
      * The first item in the list will be the original title
-     * @return array<array{title: string, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
+     * @return array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
      * Ordered Ascending by Country
      * @see IMDB page ReleaseInfo
      */
@@ -1034,7 +1035,7 @@ class Title extends MdbBase
 
     /**
      * Get movie sound mixes
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function sound(): array
@@ -1044,7 +1045,7 @@ class Title extends MdbBase
 
     /**
      * Get movie aspect ratio like 1.66:1 or 16:9
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function aspectRatio(): array
@@ -1054,7 +1055,7 @@ class Title extends MdbBase
 
     /**
      * Get cameras used in this title
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function camera(): array
@@ -1084,7 +1085,7 @@ class Title extends MdbBase
     /**
      * Filming locations
      * real: Real filming location, movie: location in the movie
-     * @return list<array{real: string, movie: list<string>}>
+     * @return list<array{real: string|null, movie: list<string>}>
      * @see IMDB page /locations
      */
     public function location(): array
@@ -1105,7 +1106,7 @@ class Title extends MdbBase
     /**
      * Get the goofs
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<array-key, array<array{content: string, isSpoiler: bool}>>
+     * @return array<array-key, array<array{content: string|null, isSpoiler: bool}>>
      * @see IMDB page /goofs
      */
     public function goof(bool $spoil = false): array

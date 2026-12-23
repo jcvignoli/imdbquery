@@ -27,7 +27,7 @@ class Logger extends AbstractLogger
      * Logs with an arbitrary level.
      *
      * @param mixed $level
-     * @param string $message
+     * @param Stringable|string $message
      * @param array<mixed> $context
      * @return void
      */

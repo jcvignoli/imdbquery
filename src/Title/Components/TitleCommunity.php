@@ -26,15 +26,15 @@ class TitleCommunity extends AbstractTitleComponent
     protected array $awards = array();
     /** @var list<array{title: string|null, imdbid: string|null, rating: int|null, img: string|null, year: int|null}> */
     protected array $recommendations = array();
-    /** @var array<string, array{severity: string, severityVotedFor: int, totalSeverityVotes: int, guideItems: list<array{isSpoiler: bool, guideText: string}>}> */
+    /** @var array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}> */
     protected array $parentsGuide = array();
     /** @var list<array{authorNickName: string|null, authorRating: int|null, summaryText: string|null, reviewText: string|null, submissionDate: string|null}> */
     protected array $featuredReviews = array();
     /** @var list<array{question: string|null, answer: string|null, isSpoiler: bool|null}> */
     protected array $faqs = array();
-    /** @var array<string, list<array{providerId: string, providerName: string, logoUrl: string|null}>> */
+    /** @var array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>> */
     protected array $watchOption = array();
-    /** @var list<array{id: string, title: string, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}> */
+    /** @var list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}> */
     protected array $news = array();
 
     /**
@@ -112,7 +112,7 @@ class TitleCommunity extends AbstractTitleComponent
     /**
      * Info for parents like Violence, Drugs. Alcohol etc
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<string, array{severity: string, severityVotedFor: int, totalSeverityVotes: int, guideItems: list<array{isSpoiler: bool, guideText: string}>}>
+     * @return array<string, array{severity: string|null, severityVotedFor: int|null, totalSeverityVotes: int|null, guideItems: list<array{isSpoiler: bool, guideText: string|null}>}>
      */
     public function parentsGuide(bool $spoil = false): array
     {
@@ -140,18 +140,21 @@ class TitleCommunity extends AbstractTitleComponent
                 ) {
                     foreach ($category->guideItems->edges as $edge) {
                         $guideItems[] = array(
-                            'isSpoiler' => $edge->node->isSpoiler,
-                            'guideText' => isset($edge->node->text->plainText) ?
+                            'isSpoiler' => isset($edge->node->isSpoiler) && is_bool($edge->node->isSpoiler) ?
+                                                $edge->node->isSpoiler : false,
+                            'guideText' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
                                                 $edge->node->text->plainText : null
                         );
                     }
                 }
-                $this->parentsGuide[strtolower($category->category->id)] = array(
-                    'severity' => isset($category->severity->text) ?
+                $categoryId = isset($category->category->id) && is_string($category->category->id) ?
+                                    strtolower($category->category->id) : '';
+                $this->parentsGuide[$categoryId] = array(
+                    'severity' => isset($category->severity->text) && is_string($category->severity->text) ?
                                         $category->severity->text : null,
-                    'severityVotedFor' => isset($category->severity->votedFor) ?
+                    'severityVotedFor' => isset($category->severity->votedFor) && is_int($category->severity->votedFor) ?
                                                 $category->severity->votedFor : null,
-                    'totalSeverityVotes' => isset($category->totalSeverityVotes) ?
+                    'totalSeverityVotes' => isset($category->totalSeverityVotes) && is_int($category->totalSeverityVotes) ?
                                                 $category->totalSeverityVotes : null,
                     'guideItems' => $guideItems
                 );
@@ -219,7 +222,7 @@ class TitleCommunity extends AbstractTitleComponent
     /**
      * watch options by category for this title
      * @Note: (DEC 2024) Only Amazon providers are returned, no others!
-     * @return array<string, list<array{providerId: string, providerName: string, logoUrl: string|null}>>
+     * @return array<string, list<array{providerId: string|null, providerName: string|null, logoUrl: string|null}>>
      */
     public function watchOption(): array
     {
@@ -236,7 +239,9 @@ class TitleCommunity extends AbstractTitleComponent
             ) {
                 foreach ($data->title->watchOptionsByCategory->categorizedWatchOptionsList as $item) {
                     $watchOptions = array();
-                    $categoryName = strtolower(str_replace('/', '-', $item->categoryName->value));
+                    $rawCategoryName = isset($item->categoryName->value) && is_string($item->categoryName->value) ?
+                                        $item->categoryName->value : '';
+                    $categoryName = strtolower(str_replace('/', '-', $rawCategoryName));
                     if (
                         isset($item->watchOptions) &&
                         is_array($item->watchOptions) &&
@@ -244,14 +249,18 @@ class TitleCommunity extends AbstractTitleComponent
                     ) {
                         foreach ($item->watchOptions as $option) {
                             $logoUrl = null;
-                            if (isset($option->provider->logos->icon->url) && $option->provider->logos->icon->url !== '') {
+                            if (
+                                isset($option->provider->logos->icon->url) &&
+                                is_string($option->provider->logos->icon->url) &&
+                                $option->provider->logos->icon->url !== ''
+                            ) {
                                 $img = str_replace('.png', '', $option->provider->logos->icon->url);
                                 $logoUrl = $img . 'QL100_UX250_.png';
                             }
                             $watchOptions[] = array(
-                                'providerId' => isset($option->provider->id) ?
+                                'providerId' => isset($option->provider->id) && is_string($option->provider->id) ?
                                                     $option->provider->id : null,
-                                'providerName' => isset($option->provider->name->value) ?
+                                'providerName' => isset($option->provider->name->value) && is_string($option->provider->name->value) ?
                                                         $option->provider->name->value : null,
                                 'logoUrl' => $logoUrl
                             );
@@ -266,7 +275,7 @@ class TitleCommunity extends AbstractTitleComponent
 
     /**
      * Get news items about this title, max 100 items!
-     * @return list<array{id: string, title: string, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+     * @return list<array{id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
      */
     public function news(): array
     {
@@ -294,21 +303,21 @@ class TitleCommunity extends AbstractTitleComponent
                     $this->news[] = array(
                         'id' => is_string($rawNewsId) ?
                                     str_replace('ni', '', $rawNewsId) : '',
-                        'title' => isset($edge->node->articleTitle->plainText) ?
+                        'title' => isset($edge->node->articleTitle->plainText) && is_string($edge->node->articleTitle->plainText) ?
                                         $edge->node->articleTitle->plainText : null,
-                        'author' => isset($edge->node->byline) ?
+                        'author' => isset($edge->node->byline) && is_string($edge->node->byline) ?
                                         $edge->node->byline : null,
-                        'date' => isset($edge->node->date) ?
+                        'date' => isset($edge->node->date) && is_string($edge->node->date) ?
                                         $edge->node->date : null,
-                        'extUrl' => isset($edge->node->externalUrl) ?
+                        'extUrl' => isset($edge->node->externalUrl) && is_string($edge->node->externalUrl) ?
                                         $edge->node->externalUrl : null,
-                        'extHomepageUrl' => isset($edge->node->source->homepage->url) ?
+                        'extHomepageUrl' => isset($edge->node->source->homepage->url) && is_string($edge->node->source->homepage->url) ?
                                                 $edge->node->source->homepage->url : null,
-                        'extHomepageLabel' => isset($edge->node->source->homepage->label) ?
+                        'extHomepageLabel' => isset($edge->node->source->homepage->label) && is_string($edge->node->source->homepage->label) ?
                                                     $edge->node->source->homepage->label : null,
-                        'textHtml' => isset($edge->node->text->plaidHtml) ?
+                        'textHtml' => isset($edge->node->text->plaidHtml) && is_string($edge->node->text->plaidHtml) ?
                                             $edge->node->text->plaidHtml : null,
-                        'textText' => isset($edge->node->text->plainText) ?
+                        'textText' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
                                             $edge->node->text->plainText : null,
                         'thumbnailUrl' => $thumbUrl
                     );

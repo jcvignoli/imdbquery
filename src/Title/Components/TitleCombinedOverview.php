@@ -98,7 +98,7 @@ class TitleCombinedOverview
             'imgFull' => $imgFull,
             'runtime' => isset($data->title->runtime->seconds)
                 && (is_int($data->title->runtime->seconds) || is_float($data->title->runtime->seconds))
-                ? $data->title->runtime->seconds / 60 : 0,
+                ? (float) $data->title->runtime->seconds / 60.0 : 0,
             'rating' => isset($data->title->ratingsSummary->aggregateRating)
                 && (is_float($data->title->ratingsSummary->aggregateRating)
                     || is_int($data->title->ratingsSummary->aggregateRating))
@@ -115,15 +115,15 @@ class TitleCombinedOverview
     /**
      * Setup cover photo (thumbnail and big variant).
      *
-     * @param object{url?: string, width?: int, height?: int} $primaryImage primary image object found in main()
+     * @param object $primaryImage primary image object found in main()
      * @param bool $thumb Whether to return thumbnail URL
      * @return string|null
      */
     private function populatePoster(object $primaryImage, bool $thumb): ?string
     {
-        if (isset($primaryImage->url)) {
+        if (isset($primaryImage->url) && is_string($primaryImage->url)) {
             $img = str_replace('.jpg', '', $primaryImage->url);
-            if ($thumb === true && isset($primaryImage->width, $primaryImage->height)) {
+            if ($thumb === true && isset($primaryImage->width, $primaryImage->height) && is_int($primaryImage->width) && is_int($primaryImage->height)) {
                 $fullImageWidth = $primaryImage->width;
                 $fullImageHeight = $primaryImage->height;
                 $parameter = $this->imageFunctions->resultParameter(

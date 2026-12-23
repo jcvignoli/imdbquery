@@ -54,7 +54,11 @@ class Request
     public function __construct(string $url, Config $config)
     {
         $this->config = $config;
-        $this->ch = curl_init($url);
+        $ch = curl_init($url);
+        if ($ch === false) {
+            throw new Exception('Failed to initialize cURL handle');
+        }
+        $this->ch = $ch;
 
         curl_setopt($this->ch, CURLOPT_ACCEPT_ENCODING, "");
         curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);

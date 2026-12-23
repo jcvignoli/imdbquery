@@ -19,9 +19,9 @@ use Imdb\Title\TitleQueries;
  */
 class TitleTechnical extends AbstractTitleComponent
 {
-    /** @var array<array{title: string, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}> */
+    /** @var array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}> */
     protected array $akas = array();
-    /** @var array<array-key, array{country: string, day: int, month: int, year: int, attributes: list<mixed>}|string> */
+    /** @var array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string> */
     protected array $releaseDates = array();
     /** @var string[] */
     protected array $countries = array();
@@ -31,7 +31,7 @@ class TitleTechnical extends AbstractTitleComponent
     protected array $keywords = array();
     /** @var array{url: string|null, score: int, reviewCount: int, reviews: array<int, array{reviewer: string|null, score: int, quote: string|null, siteName: string|null, siteUrl: string|null}>}|array{} */
     protected array $mainMetacritics = array();
-    /** @var array{currentRank: int, changeDirection: string, difference: int}|array{} */
+    /** @var array{currentRank: int, changeDirection: string|null, difference: int|null}|array{} */
     protected array $mainRank = array();
     /** @var array<array-key, array{mainGenre: string|null, subGenre: list<string>}> */
     protected array $genres = array();
@@ -39,17 +39,17 @@ class TitleTechnical extends AbstractTitleComponent
     protected array $runtimes = array();
     /** @var list<array{country: string|null, rating: string|null, comment: list<string>}> */
     protected array $mpaas = array();
-    /** @var list<array{real: string, movie: list<string>}> */
+    /** @var list<array{real: string|null, movie: list<string>}> */
     protected array $locations = array();
     /** @var array<array<array{titleId: string|null, titleName: string|null, titleType: string|null, year: string|null, endYear: string|null, seriesName: string|null, description: string|null}>> */
     protected array $connections = array();
     /** @var array<array<array{label: string, url: string, language: list<string>}>> */
     protected array $externalSites = array();
-    /** @var list<array<string, list<string>|string>> */
+    /** @var list<array<string, list<string>|string|null>> */
     protected array $soundMix = array();
-    /** @var list<array<string, list<string>|string>> */
+    /** @var list<array<string, list<string>|string|null>> */
     protected array $aspectRatio = array();
-    /** @var list<array{cameras: string, attributes: list<string>}> */
+    /** @var list<array<string, list<string>|string|null>> */
     protected array $cameras = array();
     protected ?bool $isAdult = null;
     protected ?string $status = null;
@@ -140,7 +140,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie popularity rank
      *
-     * @return array{currentRank: int, changeDirection: string, difference: int}|array{}
+     * @return array{currentRank: int, changeDirection: string|null, difference: int|null}|array{}
      * @see IMDB page / (TitlePage)
      */
     public function rank(): array
@@ -148,12 +148,16 @@ class TitleTechnical extends AbstractTitleComponent
         if ($this->mainRank === []) {
             $query = TitleQueries::QUERY_RANK;
             $data = $this->graphql->query($query, "Rank", ["id" => "tt$this->imdbID"]);
-            if (isset($data->title->meterRanking->currentRank) && $data->title->meterRanking->currentRank !== 0) {
+            if (
+                isset($data->title->meterRanking->currentRank) &&
+                is_int($data->title->meterRanking->currentRank) &&
+                $data->title->meterRanking->currentRank !== 0
+            ) {
                 $this->mainRank = array(
                     'currentRank' => $data->title->meterRanking->currentRank,
-                    'changeDirection' => isset($data->title->meterRanking->rankChange->changeDirection) ?
+                    'changeDirection' => isset($data->title->meterRanking->rankChange->changeDirection) && is_string($data->title->meterRanking->rankChange->changeDirection) ?
                                                $data->title->meterRanking->rankChange->changeDirection : null,
-                    'difference' => isset($data->title->meterRanking->rankChange->difference) ?
+                    'difference' => isset($data->title->meterRanking->rankChange->difference) && is_int($data->title->meterRanking->rankChange->difference) ?
                                           $data->title->meterRanking->rankChange->difference : null
                 );
             }
@@ -265,7 +269,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get all release dates for this title
      *
-     * @return array<array-key, array{country: string, day: int, month: int, year: int, attributes: list<mixed>}|string>
+     * @return array<array-key, array{country: string|null, day: int|null, month: int|null, year: int|null, attributes: list<mixed>}|string>
      * @see IMDB page / (TitlePage)
      */
     public function releaseDate(): array
@@ -288,13 +292,13 @@ class TitleTechnical extends AbstractTitleComponent
                         }
                     }
                     $this->releaseDates[] = array(
-                        'country' => isset($edge->node->country->text) ?
+                        'country' => isset($edge->node->country->text) && is_string($edge->node->country->text) ?
                                            $edge->node->country->text : null,
-                        'day' => isset($edge->node->day) ?
+                        'day' => isset($edge->node->day) && is_int($edge->node->day) ?
                                        $edge->node->day : null,
-                        'month' => isset($edge->node->month) ?
+                        'month' => isset($edge->node->month) && is_int($edge->node->month) ?
                                          $edge->node->month : null,
-                        'year' => isset($edge->node->year) ?
+                        'year' => isset($edge->node->year) && is_int($edge->node->year) ?
                                        $edge->node->year : null,
                         'attributes' => $attributes
                     );
@@ -308,7 +312,7 @@ class TitleTechnical extends AbstractTitleComponent
      * Get movie's alternative names
      * The first item in the list will be the original title
      *
-     * @return array<array{title: string, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
+     * @return array<array{title: string|null, country: string, countryId: string|null, language: string|null, languageId: string|null, comment: array<string>|null}>
      * Ordered Ascending by Country
      * @see IMDB page ReleaseInfo
      */
@@ -338,21 +342,21 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->attributes) > 0
                     ) {
                         foreach ($edge->node->attributes as $attribute) {
-                            if (isset($attribute->text) && $attribute->text !== '') {
+                            if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
                                 $comments[] = $attribute->text;
                             }
                         }
                     }
                     $this->akas[] = array(
-                        'title' => isset($edge->node->text) ?
+                        'title' => isset($edge->node->text) && is_string($edge->node->text) ?
                                         $edge->node->text : null,
-                        'country' => isset($edge->node->country->text) ?
+                        'country' => isset($edge->node->country->text) && is_string($edge->node->country->text) ?
                                         ucwords($edge->node->country->text) : 'Unknown',
-                        'countryId' => isset($edge->node->country->id) ?
+                        'countryId' => isset($edge->node->country->id) && is_string($edge->node->country->id) ?
                                             $edge->node->country->id : null,
-                        'language' => isset($edge->node->language->text) ?
+                        'language' => isset($edge->node->language->text) && is_string($edge->node->language->text) ?
                                             ucwords($edge->node->language->text) : null,
-                        'languageId' => isset($edge->node->language->id) ?
+                        'languageId' => isset($edge->node->language->id) && is_string($edge->node->language->id) ?
                                             $edge->node->language->id : null,
                         'comment' => $comments
                     );
@@ -506,7 +510,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie sound mixes
      *
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function sound(): array
@@ -520,7 +524,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get movie aspect ratio like 1.66:1 or 16:9
      *
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function aspectRatio(): array
@@ -534,7 +538,7 @@ class TitleTechnical extends AbstractTitleComponent
     /**
      * Get cameras used in this title
      *
-     * @return list<array<string, list<string>|string>>
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     public function camera(): array
@@ -586,7 +590,7 @@ class TitleTechnical extends AbstractTitleComponent
      * Filming locations
      *
      * real: Real filming location, movie: location in the movie
-     * @return list<array{real: string, movie: list<string>}>
+     * @return list<array{real: string|null, movie: list<string>}>
      * @see IMDB page /locations
      */
     public function location(): array
@@ -603,13 +607,13 @@ class TitleTechnical extends AbstractTitleComponent
                         count($edge->node->displayableProperty->qualifiersInMarkdownList) > 0
                     ) {
                         foreach ($edge->node->displayableProperty->qualifiersInMarkdownList as $attribute) {
-                            if (isset($attribute->plainText) && $attribute->plainText !== '') {
+                            if (isset($attribute->plainText) && is_string($attribute->plainText) && $attribute->plainText !== '') {
                                 $movie[] = $attribute->plainText;
                             }
                         }
                     }
                     $this->locations[] = array(
-                        'real' => isset($edge->node->displayableProperty->value->plainText) ?
+                        'real' => isset($edge->node->displayableProperty->value->plainText) && is_string($edge->node->displayableProperty->value->plainText) ?
                                         $edge->node->displayableProperty->value->plainText : null,
                         'movie' => $movie
                     );
@@ -624,8 +628,8 @@ class TitleTechnical extends AbstractTitleComponent
      *
      * @param string $spec input techspec type like soundMixes or aspectRatios
      * @param string $property input type like text or soundMix
-     * @param list<array<string, list<string>|string>> $target output array name
-     * @return list<array<string, list<string>|string>>
+     * @param list<array<string, list<string>|string|null>> $target output array name
+     * @return list<array<string, list<string>|string|null>>
      * @see IMDB page / (specifications)
      */
     protected function techSpec(string $spec, string $property, array $target): array
@@ -641,14 +645,14 @@ class TitleTechnical extends AbstractTitleComponent
             $attributes = array();
             if (isset($edge->node->attributes) && is_array($edge->node->attributes) && count($edge->node->attributes) > 0) {
                 foreach ($edge->node->attributes as $attribute) {
-                    if (isset($attribute->text) && $attribute->text !== '') {
+                    if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
                         $attributes[] = $attribute->text;
                     }
                 }
             }
             $nodeVars = is_object($edge->node ?? null) ? get_object_vars($edge->node) : [];
             $propObj = $nodeVars[$property] ?? null;
-            $text = is_object($propObj) && isset($propObj->text) ? $propObj->text : null;
+            $text = is_object($propObj) && isset($propObj->text) && is_string($propObj->text) ? $propObj->text : null;
             $target[] = array('text' => $text, 'attributes' => $attributes);
         }
         return $target;

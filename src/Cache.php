@@ -73,11 +73,13 @@ class Cache implements CacheInterface
         $this->logger->debug("[Cache] Cache hit for [$key]");
 
         if ($this->config->cacheUseZip) {
+            /** @psalm-suppress TaintedUrlComponent */
             $content = file_get_contents('compress.zlib://' . $fname); // This can read uncompressed files too
             if ($content === false) {
                 return $default;
             }
             if ($this->config->cacheConvertZip) {
+                /** @psalm-suppress TaintedUrlComponent */
                 $fp = @fopen($fname, 'r');
                 if ($fp !== false) {
                     $zipchk = fread($fp, 2);
@@ -95,6 +97,7 @@ class Cache implements CacheInterface
         }
 
         // no zip
+        /** @psalm-suppress TaintedUrlComponent */
         return file_get_contents($fname);
     }
 
@@ -113,6 +116,7 @@ class Cache implements CacheInterface
         $this->logger->debug("[Cache] Writing key [$key] to [$fname]");
 
         if ($this->config->cacheUseZip) {
+            /** @psalm-suppress TaintedUrlComponent */
             $fp = gzopen($fname, "w");
             if ($fp !== false) {
                 gzputs($fp, $value);
@@ -158,6 +162,9 @@ class Cache implements CacheInterface
 
     /**
      * Replace characters the OS won't like using with the filesystem
+     *
+     * @psalm-taint-escape file
+     * @psalm-taint-escape ssrf
      */
     protected function sanitiseKey(string $key): string
     {

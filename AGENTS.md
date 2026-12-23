@@ -28,14 +28,14 @@
 
 ## Security
 
-- Must be PHPStan, Phan, PHPCS, PHPUnit compliant
+- Must be PHPStan, Phan, PHPCS, Psalm, and PHPUnit compliant
 - Never commit secrets or API keys to repository. Never commit a configuration file in src. Mock of configs are available in tests folder. All config files in tests are ok to commit.
 
 ## Extra
 
-- Increment doc/CHANGELOG.md with the latest changes
+- Increment docs/CHANGELOG.md with the latest changes
 - Create new PHPUnit tests to cover all functionalities
-- Parse doc/TODO.md to check any new task. Remove the tasks from there and increment doc/CHANGELOG.md
+- Parse docs/TODO.md to check any new task. Remove the tasks from there and increment docs/CHANGELOG.md
 
 ## History
 

@@ -99,9 +99,9 @@ final class TitleHydrator
             }
         }
         if (isset($date['month']) && $date['month'] !== 0) {
-            $timestamp = mktime(0, 0, 0, $date['month'], 10);
-            if ($timestamp !== false) {
-                $airDate .= date('M', $timestamp) . '.';
+            $dateObj = \DateTimeImmutable::createFromFormat('!m', (string) $date['month']);
+            if ($dateObj !== false) {
+                $airDate .= $dateObj->format('M') . '.';
             }
             if (isset($date['year']) && $date['year'] !== 0) {
                 $airDate .= ' ';

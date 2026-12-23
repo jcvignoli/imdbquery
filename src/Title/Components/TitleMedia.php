@@ -82,7 +82,8 @@ class TitleMedia extends AbstractTitleComponent
             $ctype = $req->getResponseHeader("Content-Type");
             $this->debugScalar("*photoerror* at " . __FILE__ . " line " . __LINE__ . ": " . $photoUrl . ": Content Type is '$ctype'");
             if (substr($ctype, 0, 4) === 'text') {
-                $this->debugScalar("Details: <PRE>" . $req->getResponseBody() . "</PRE>\n");
+                $body = $req->getResponseBody();
+                $this->debugScalar("Details: <PRE>" . (is_string($body) ? $body : '') . "</PRE>\n");
             }
             return false;
         }
@@ -136,7 +137,7 @@ class TitleMedia extends AbstractTitleComponent
     {
             $query = TitleQueries::QUERY_POSTER;
             $data = $this->graphql->query($query, "Poster", ["id" => "tt$this->imdbID"]);
-        if (isset($data->title->primaryImage->url) && $data->title->primaryImage->url !== '') {
+        if (isset($data->title->primaryImage->url) && is_string($data->title->primaryImage->url) && $data->title->primaryImage->url !== '') {
             $img = str_replace('.jpg', '', $data->title->primaryImage->url);
             // full image
             $this->mainPoster = $img . 'QL100_SX1000_.jpg';
@@ -186,7 +187,7 @@ class TitleMedia extends AbstractTitleComponent
                             $newImageHeight = $this->config->mainphotoThumbnailHeight;
                             // calculate new width
                             $newImageWidth = $this->imageFunctions->thumbUrlNewWidth($fullImageWidth, $fullImageHeight, $newImageHeight);
-                            $this->mainPhoto[] = $imgUrl . 'QL75_UX' . $newImageWidth . '_.jpg';
+                            $this->mainPhoto[] = $imgUrl . 'QL75_UX' . (string) $newImageWidth . '_.jpg';
                         } else {
                             $this->mainPhoto[] = $imgUrl . 'QL100_UX1000_.jpg';
                         }
@@ -241,7 +242,7 @@ class TitleMedia extends AbstractTitleComponent
                                     $edge->node->primaryTitle->titleText->text : null;
                     $runtime = isset($edge->node->runtime->value) ?
                                     $edge->node->runtime->value : null;
-                    $thumbnailUrl = isset($edge->node->thumbnail->url) ?
+                    $thumbnailUrl = isset($edge->node->thumbnail->url) && is_string($edge->node->thumbnail->url) ?
                                         $edge->node->thumbnail->url : null;
                     $thumbUrl = '';
                     if ($thumbnailUrl !== null && $thumbnailUrl !== '') {

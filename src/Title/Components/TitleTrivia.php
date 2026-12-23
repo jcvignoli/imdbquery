@@ -27,7 +27,7 @@ class TitleTrivia extends AbstractTitleComponent
     protected array $soundtracks = array();
     /** @phpstan-var TriviaArrayDef */
     protected array $trivias = array();
-    /** @var array<array-key, array<array{content: string, isSpoiler: bool}>> */
+    /** @var array<array-key, array<array{content: string|null, isSpoiler: bool}>> */
     protected array $goofs = array();
     /** @var string[] */
     protected array $crazyCredits = array();
@@ -47,8 +47,15 @@ class TitleTrivia extends AbstractTitleComponent
             $data = $this->graphQlGetAll("CrazyCredits", "crazyCredits", $query);
             if (count($data) > 0) {
                 foreach ($data as $edge) {
-                    if (isset($edge->node->text->plainText) && $edge->node->text->plainText !== '') {
-                        $this->crazyCredits[] = preg_replace('/\s\s+/', ' ', $edge->node->text->plainText);
+                    if (
+                        isset($edge->node->text->plainText) &&
+                        is_string($edge->node->text->plainText) &&
+                        $edge->node->text->plainText !== ''
+                    ) {
+                        $cleaned = preg_replace('/\s\s+/', ' ', $edge->node->text->plainText);
+                        if (is_string($cleaned)) {
+                            $this->crazyCredits[] = $cleaned;
+                        }
                     }
                 }
             }
@@ -60,7 +67,7 @@ class TitleTrivia extends AbstractTitleComponent
      * Get the goofs
      *
      * @param bool $spoil boolean if true spoilers are also included.
-     * @return array<array-key, array<array{content: string, isSpoiler: bool}>>
+     * @return array<array-key, array<array{content: string|null, isSpoiler: bool}>>
      * @see IMDB page /goofs
      */
     public function goof(bool $spoil = false): array
@@ -72,7 +79,9 @@ class TitleTrivia extends AbstractTitleComponent
             if (count($data) > 0) {
                 foreach ($data as $edge) {
                     // category Id
-                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && is_string($edge->node->category->id) && $edge->node->category->id !== '' ?
+                        $edge->node->category->id :
+                        'unknown';
                     $catIdSplit = explode('_', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
@@ -80,9 +89,10 @@ class TitleTrivia extends AbstractTitleComponent
                     }
                     $categoryId = lcfirst($categoryId);
                     $this->goofs[$categoryId][] = array(
-                        'content' => isset($edge->node->displayableArticle->body->plainText) ?
+                        'content' => isset($edge->node->displayableArticle->body->plainText) && is_string($edge->node->displayableArticle->body->plainText) ?
                                         $edge->node->displayableArticle->body->plainText : null,
-                        'isSpoiler' => $edge->node->isSpoiler
+                        'isSpoiler' => isset($edge->node->isSpoiler) && is_bool($edge->node->isSpoiler) ?
+                                        $edge->node->isSpoiler : false
                     );
                 }
             }
@@ -141,7 +151,7 @@ class TitleTrivia extends AbstractTitleComponent
                         foreach ($edge->node->relatedNames as $name) {
                             $rawTriviaNameId = $name->id ?? null;
                             $names[] = array(
-                                'name' => isset($name->nameText->text) ?
+                                'name' => isset($name->nameText->text) && is_string($name->nameText->text) ?
                                                 $name->nameText->text : null,
                                 'id' => is_string($rawTriviaNameId) ?
                                             str_replace('nm', '', $rawTriviaNameId) : null
@@ -149,20 +159,25 @@ class TitleTrivia extends AbstractTitleComponent
                         }
                     }
                     // category Id
-                    $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
+                    $catId = isset($edge->node->category->id) && is_string($edge->node->category->id) && $edge->node->category->id !== '' ?
+                        $edge->node->category->id :
+                        'unknown';
                     $catIdSplit = explode('-', $catId);
                     $categoryId = '';
                     foreach ($catIdSplit as $catIdItem) {
                         $categoryId .= ucwords($catIdItem);
                     }
                     $categoryId = lcfirst($categoryId);
+                    $rawContent = isset($edge->node->displayableArticle->body->plainText) && is_string($edge->node->displayableArticle->body->plainText) ?
+                        preg_replace('/\s\s+/', ' ', $edge->node->displayableArticle->body->plainText) :
+                        null;
                     $this->trivias[$categoryId][] = array(
-                        'content' => isset($edge->node->displayableArticle->body->plainText) ?
-                                        preg_replace('/\s\s+/', ' ', $edge->node->displayableArticle->body->plainText) : null,
+                        'content' => is_string($rawContent) ? $rawContent : null,
                         'names' => $names,
-                        'trademark' => isset($edge->node->trademark->plainText) ?
+                        'trademark' => isset($edge->node->trademark->plainText) && is_string($edge->node->trademark->plainText) ?
                                             $edge->node->trademark->plainText : null,
-                        'isSpoiler' => $edge->node->isSpoiler
+                        'isSpoiler' => isset($edge->node->isSpoiler) && is_bool($edge->node->isSpoiler) ?
+                                        $edge->node->isSpoiler : false
                     );
                 }
             }

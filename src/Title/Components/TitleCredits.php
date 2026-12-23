@@ -24,7 +24,7 @@ class TitleCredits extends AbstractTitleComponent
 {
     /** @var list<array{imdb: string|null, name: string|null, alias: string|null, credited: bool, character: list<string>, comment: list<string>, thumb: string|null}> */
     protected array $creditsCast = array();
-    /** @var array<string, list<array{name: string, imdbid: string}>> */
+    /** @var array<string, list<array{name: string|null, imdbid: string}>> */
     protected array $creditsPrincipal = array();
     /** @phpstan-var CreditsArrayDef */
     protected array $creditsComposer = array();
@@ -47,7 +47,7 @@ class TitleCredits extends AbstractTitleComponent
 
     /**
      * Get the PrincipalCredits for this title (limited to 3 items per category)
-     * @return array<string, list<array{name: string, imdbid: string}>>
+     * @return array<string, list<array{name: string|null, imdbid: string}>>
      * Not all categories are always available
      */
     public function principalCredits(): array
@@ -79,9 +79,9 @@ class TitleCredits extends AbstractTitleComponent
                     ) {
                         foreach ($value->credits as $credit) {
                             $rawPrincipalId = $credit->name->id ?? null;
+                            $rawPrincipalName = $credit->name->nameText->text ?? null;
                             $credits[] = array(
-                                'name' => isset($credit->name->nameText->text) ?
-                                                $credit->name->nameText->text : null,
+                                'name' => is_string($rawPrincipalName) ? $rawPrincipalName : null,
                                 'imdbid' => is_string($rawPrincipalId) ?
                                                 str_replace('nm', '', $rawPrincipalId) : ''
                             );
