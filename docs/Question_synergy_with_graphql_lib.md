@@ -42,3 +42,50 @@ How /graphql/web Works
   imdbquery query constants (such as TitleQueries / CalendarQueries) and Imdb\GraphQL with $config->apiUrl 
   = $_ENV['LOCAL_HOST'] to test the proxy against real library queries.
 
+──────
+3. Checking ../graphql/web/cache Against IMDbQuery (and Vice Versa)
+
+  Context from inspecting ../graphql:
+  • ../graphql/web/cache/ currently holds 2,465 cached GraphQL `__type` introspection JSON files (not query
+    response caches), which ../graphql/export-schema.php compiles into ../graphql/data/schema.graphql (SDL).
+  • ../graphql/package.json already includes `graphql` (graphql-js), `scripts/refresh-cache.ts` (for
+    refreshing individual or crawled types in web/cache/), and `scripts/inspect.ts` (for live response drift
+    detection against ../graphql/queries/).
+  • Meanwhile, imdbquery/src/ has 51 `QUERY_*` constants across 6 `*Queries.php` classes plus dynamic/inline
+    queries in Search/News/Executor classes.
+
+  What can be done:
+
+  A. Targeted & Drift-Driven Updates to ../graphql/web/cache/
+    1. Targeted type refresh from imdbquery queries:
+       Instead of crawling all 2,465 types in web/cache/, parse imdbquery's GraphQL queries against
+       data/schema.graphql using `graphql`'s `TypeInfo` to extract only the GraphQL types actually used by
+       imdbquery (a small subset of the 2,465 types), and pass them to `refresh-cache.ts --type <TypeName>`
+       (or `?type=<TypeName>&refresh=1` on web/index.php).
+    2. Drift-triggered cache invalidation:
+       When `inspect.ts` (or imdbquery tests) reports a `[Missing Key]`, `[New Key Added]`, `[Type Changed]`,
+       or GraphQL validation error on a query, map the failing query/path back to its GraphQL type(s) and
+       refresh only those stale files in `web/cache/` (then re-run `export-schema.php`).
+    3. Sync imdbquery queries into ../graphql/queries/:
+       ../graphql/queries/ currently contains ~23 manually copied `.graphql` files. Generating `.graphql` +
+       `.json` variable files from imdbquery's `*Queries.php` classes lets `inspect.ts` monitor all real
+       imdbquery queries for live API drift.
+
+  B. Offline Validation of imdbquery Queries Against ../graphql/web/cache/ (schema.graphql)
+    1. Static GraphQL query validation:
+       Using `graphql` (`buildSchema` + `validate`) already installed in ../graphql/node_modules, validate all
+       static `QUERY_*` constants (and rendered dynamic queries) in imdbquery/src/ against
+       ../graphql/data/schema.graphql. After refreshing `web/cache/` and regenerating `schema.graphql`, this
+       immediately flags removed fields, renamed arguments, invalid enum values, or wrong variable types
+       without hitting IMDb for every query.
+    2. Proactive deprecation warnings:
+       Every cached file in `../graphql/web/cache/` records `isDeprecated` and `deprecationReason` on fields
+       and enum values. A script can cross-check imdbquery's queries against `web/cache/*` to warn when
+       imdbquery uses a deprecated IMDb field before IMDb removes it.
+
+  Caveat on dynamic queries in imdbquery:
+    Some queries in imdbquery use PHP string interpolation or `sprintf` (e.g. `episodesQuery()` in
+    `TitleQueries.php`, `TitleSearchExecutor`, `TitleAdvancedSearchExecutor`, `NameSearchAdvanced`). Static
+    extraction handles `QUERY_*` constants directly, while interpolated queries need either a small PHP
+    helper that renders them with sample arguments or exclusion/templating before GraphQL parsing.
+
