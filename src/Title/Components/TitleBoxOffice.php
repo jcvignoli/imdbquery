@@ -88,20 +88,12 @@ final class TitleBoxOffice extends AbstractTitleComponent
      */
     public function budget(): array
     {
-        $productionBudget = [];
         $query = TitleQueries::QUERY_PRODUCTION_BUDGET;
         $data = $this->graphql->query($query, "ProductionBudget", ["id" => "tt$this->imdbID"]);
-        if (!isset($data->title)) {
-            return $productionBudget;
+        if (!isset($data->title) || !is_object($data->title)) {
+            return [];
         }
-        if (isset($data->title->productionBudget->budget->amount) && $data->title->productionBudget->budget->amount !== 0) {
-            $productionBudget = array(
-                'amount' => $data->title->productionBudget->budget->amount,
-                'currency' => isset($data->title->productionBudget->budget->currency) ?
-                                    $data->title->productionBudget->budget->currency : null
-            );
-        }
-        return $productionBudget;
+        return TitleHydrator::hydrateBudget($data->title);
     }
 
     /**
@@ -111,27 +103,15 @@ final class TitleBoxOffice extends AbstractTitleComponent
      */
     public function gross(): array
     {
-        $grosses = [];
         $query = TitleQueries::QUERY_RANKED_LIFETIME_GROSSES;
         $data = $this->graphql->query($query, "RankedLifetimeGrosses", ["id" => "tt$this->imdbID"]);
-        if (!isset($data->title)) {
-            return $grosses;
-        }
         if (
-            isset($data->title->rankedLifetimeGrosses->edges) &&
-            is_array($data->title->rankedLifetimeGrosses->edges) &&
-            count($data->title->rankedLifetimeGrosses->edges) > 0
+            !isset($data->title->rankedLifetimeGrosses->edges)
+            || !is_array($data->title->rankedLifetimeGrosses->edges)
+            || count($data->title->rankedLifetimeGrosses->edges) === 0
         ) {
-            foreach ($data->title->rankedLifetimeGrosses->edges as $edge) {
-                if (isset($edge->node->boxOfficeAreaType->text) && $edge->node->boxOfficeAreaType->text !== '') {
-                    $grosses[] = array(
-                        'areatype' => $edge->node->boxOfficeAreaType->text,
-                        'amount' => $edge->node->total->amount ?? null,
-                        'currency' => $edge->node->total->currency ?? null
-                    );
-                }
-            }
+            return [];
         }
-        return $grosses;
+        return TitleHydrator::hydrateGrossEdges($data->title->rankedLifetimeGrosses->edges);
     }
 }

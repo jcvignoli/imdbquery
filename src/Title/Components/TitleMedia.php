@@ -12,6 +12,7 @@ namespace Imdb\Title\Components;
 
 use Imdb\Request;
 use Imdb\Title;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**
@@ -175,18 +176,14 @@ final class TitleMedia extends AbstractTitleComponent
             count($data->title->images->edges) > 0
         ) {
             foreach ($data->title->images->edges as $edge) {
-                if (isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '') {
-                    $imgUrl = str_replace('.jpg', '', $edge->node->url);
-                    if ($thumb === true && isset($edge->node->width, $edge->node->height)) {
-                        $fullImageWidth = $edge->node->width;
-                        $fullImageHeight = $edge->node->height;
-                        $newImageHeight = $this->config->mainphotoThumbnailHeight;
-                        // calculate new width
-                        $newImageWidth = $this->imageFunctions->thumbUrlNewWidth($fullImageWidth, $fullImageHeight, $newImageHeight);
-                        $mainPhoto[] = $imgUrl . 'QL75_UX' . (string) $newImageWidth . '_.jpg';
-                    } else {
-                        $mainPhoto[] = $imgUrl . 'QL100_UX1000_.jpg';
-                    }
+                $url = TitleHydrator::hydrateMainPhotoEdge(
+                    $edge,
+                    $this->imageFunctions,
+                    $this->config->mainphotoThumbnailHeight,
+                    $thumb
+                );
+                if ($url !== null) {
+                    $mainPhoto[] = $url;
                 }
             }
         }
@@ -233,50 +230,11 @@ final class TitleMedia extends AbstractTitleComponent
                         }
                     }
                 }
-                $titleName = isset($edge->node->primaryTitle->titleText->text) ?
-                                $edge->node->primaryTitle->titleText->text : null;
-                $runtime = isset($edge->node->runtime->value) ?
-                                $edge->node->runtime->value : null;
-                $thumbnailUrl = isset($edge->node->thumbnail->url) && is_string($edge->node->thumbnail->url) ?
-                                    $edge->node->thumbnail->url : null;
-                $thumbUrl = '';
-                if ($thumbnailUrl !== null && $thumbnailUrl !== '') {
-                    //CustomThumb
-                    if ($customThumb !== false) {
-                        $timeString = '';
-                        if ($runtime !== null && $runtime !== 0) {
-                            $timeString .= sprintf("%02d", ($runtime / 60)) . '%253A' . sprintf("%02d", $runtime % 60);
-                        }
-                        $title = '';
-                        if ($titleName !== null && $titleName !== '') {
-                            $title = rawurlencode(rawurlencode($titleName));
-                        }
-                        $thumbUrl = str_replace('.jpg', '', $thumbnailUrl);
-                        $thumbUrl .= '1_SP330,330,0,C,0,0,0_CR65,90,200,150_'
-                                    . 'PIimdb-blackband-204-14,TopLeft,0,0_'
-                                    . 'PIimdb-blackband-204-28,BottomLeft,0,1_CR0,0,200,150_'
-                                    . 'PIimdb-bluebutton-big,BottomRight,-1,-1_'
-                                    . 'ZATrailer,4,123,16,196,verdenab,8,255,255,255,1_'
-                                    . 'ZAon%2520IMDb,4,1,14,196,verdenab,7,255,255,255,1_'
-                                    . 'ZA' . $timeString . ',164,1,14,36,verdenab,7,255,255,255,1_'
-                                    . 'ZA' . $title . ',4,138,14,176,arialbd,7,255,255,255,1_.jpg';
-                    } elseif (isset($edge->node->thumbnail->width, $edge->node->thumbnail->height)) {
-                        // New style thumb
-                        $fullImageWidth = $edge->node->thumbnail->width;
-                        $fullImageHeight = $edge->node->thumbnail->height;
-                        $img = str_replace('.jpg', '', $thumbnailUrl);
-                        $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
-                         $thumbUrl = $img . $parameter;
-                    }
-                }
-                $trailers[] = array(
-                    'name' => $edge->node->name->value,
-                    'runtime' => $runtime,
-                    'description' => $edge->node->description->value,
-                    'titleName' => $titleName,
-                    'titleYear' => (int) $edge->node->primaryTitle->releaseYear->year,
-                    'videoUrl' => $embedUrl,
-                    'videoImageUrl' => $thumbUrl
+                $trailers[] = TitleHydrator::hydrateTrailerEdge(
+                    $edge,
+                    $embedUrl,
+                    $customThumb,
+                    $this->imageFunctions
                 );
             }
         }
@@ -301,28 +259,8 @@ final class TitleMedia extends AbstractTitleComponent
             count($data->title->videoStrip->edges) > 0
         ) {
             foreach ($data->title->videoStrip->edges as $edge) {
-                $thumbUrl = null;
-                $rawVideoId = $edge->node->id ?? null;
-                $videoId = is_string($rawVideoId) ?
-                                str_replace('vi', '', $rawVideoId) : null;
-                if (isset($edge->node->thumbnail->url, $edge->node->thumbnail->width, $edge->node->thumbnail->height) && is_string($edge->node->thumbnail->url) && $edge->node->thumbnail->url !== '') {
-                    $fullImageWidth = $edge->node->thumbnail->width;
-                    $fullImageHeight = $edge->node->thumbnail->height;
-                    $img = str_replace('.jpg', '', $edge->node->thumbnail->url);
-                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, 500, 281);
-                    $thumbUrl = $img . $parameter;
-                }
-                $videos[$edge->node->contentType->displayName->value][] = array(
-                    'id' => $videoId,
-                    'name' => $edge->node->name->value,
-                    'runtime' => $edge->node->runtime->value,
-                    'description' => $edge->node->description->value,
-                    'titleName' => $edge->node->primaryTitle->titleText->text,
-                    'titleYear' => (int) $edge->node->primaryTitle?->releaseYear?->year,
-                    'playbackUrl' => $videoId !== null && $videoId !== '' ?
-                                            'https://www.imdb.com/video/vi' . $videoId . '/' : null,
-                    'imageUrl' => $thumbUrl
-                );
+                $hydrated = TitleHydrator::hydrateVideoEdge($edge, $this->imageFunctions);
+                $videos[$hydrated['contentType']][] = $hydrated['item'];
             }
         }
         return $videos;

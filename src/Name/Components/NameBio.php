@@ -105,15 +105,7 @@ final class NameBio extends AbstractNameComponent
     public function born(): array
     {
         $data = $this->graphql->query(NameQueries::QUERY_BIRTH_DATE, 'BirthDate', ['id' => "nm$this->imdbID"]);
-        $date = NameHydrator::extractDateComponents($data->name->birthDate->dateComponents ?? null);
-        return [
-            'day' => $date['day'],
-            'month' => $date['month'],
-            'mon' => $date['mon'],
-            'year' => $date['year'],
-            'place' => isset($data->name->birthLocation->text) && is_string($data->name->birthLocation->text) ?
-                $data->name->birthLocation->text : null
-        ];
+        return NameHydrator::hydrateBorn($data->name ?? null);
     }
 
     /**
@@ -125,20 +117,7 @@ final class NameBio extends AbstractNameComponent
     public function died(): array
     {
         $data = $this->graphql->query(NameQueries::QUERY_DEATH_DATE, 'DeathDate', ['id' => "nm$this->imdbID"]);
-        $date = NameHydrator::extractDateComponents($data->name->deathDate->dateComponents ?? null);
-        $rawStatus = $data->name->deathStatus ?? null;
-        $status = ($rawStatus === 'ALIVE' || $rawStatus === 'DEAD' || $rawStatus === 'PRESUMED_DEAD') ? $rawStatus : null;
-        return [
-            'day' => $date['day'],
-            'month' => $date['month'],
-            'mon' => $date['mon'],
-            'year' => $date['year'],
-            'place' => isset($data->name->deathLocation->text) && is_string($data->name->deathLocation->text) ?
-                $data->name->deathLocation->text : null,
-            'cause' => isset($data->name->deathCause->text) && is_string($data->name->deathCause->text) ?
-                $data->name->deathCause->text : null,
-            'status' => $status
-        ];
+        return NameHydrator::hydrateDied($data->name ?? null);
     }
 
     /**
@@ -161,39 +140,7 @@ final class NameBio extends AbstractNameComponent
             count($data->name->spouses) > 0
         ) {
             foreach ($data->name->spouses as $spouse) {
-                $imdbId = null;
-                if (isset($spouse->spouse->name) && is_object($spouse->spouse->name)) {
-                    if (isset($spouse->spouse->name->id) && is_string($spouse->spouse->name->id) && $spouse->spouse->name->id !== '') {
-                        $imdbId = NameHydrator::stripPrefix($spouse->spouse->name->id, 'nm');
-                    }
-                }
-                $comment = [];
-                $children = 0;
-                if (
-                    isset($spouse->attributes) &&
-                    is_array($spouse->attributes) &&
-                    count($spouse->attributes) > 0
-                ) {
-                    foreach ($spouse->attributes as $attribute) {
-                        if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
-                            if (stripos($attribute->text, 'child') !== false) {
-                                $children = (int) preg_replace('/[^0-9]/', '', $attribute->text);
-                            } else {
-                                $comment[] = $attribute->text;
-                            }
-                        }
-                    }
-                }
-                $spouses[] = [
-                    'imdb' => $imdbId,
-                    'name' => isset($spouse->spouse->asMarkdown->plainText) && is_string($spouse->spouse->asMarkdown->plainText) ?
-                        $spouse->spouse->asMarkdown->plainText : null,
-                    'dateText' => isset($spouse->timeRange->displayableProperty->value->plainText) && is_string($spouse->timeRange->displayableProperty->value->plainText) ?
-                        $spouse->timeRange->displayableProperty->value->plainText : null,
-                    'comment' => $comment,
-                    'children' => $children,
-                    'current' => isset($spouse->current) && is_string($spouse->current) ? $spouse->current : ''
-                ];
+                $spouses[] = NameHydrator::hydrateSpouse($spouse);
             }
         }
         return $spouses;
@@ -251,12 +198,7 @@ final class NameBio extends AbstractNameComponent
             count($data->name->bios->edges) > 0
         ) {
             foreach ($data->name->bios->edges as $edge) {
-                $bios[] = [
-                    'desc' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
-                        $edge->node->text->plainText : null,
-                    'author' => isset($edge->node->author->plainText) && is_string($edge->node->author->plainText) ?
-                        $edge->node->author->plainText : null
-                ];
+                $bios[] = NameHydrator::hydrateBioEdge($edge);
             }
         }
         return $bios;
@@ -307,27 +249,7 @@ final class NameBio extends AbstractNameComponent
         $data = $this->graphQlGetAll('Salaries', 'titleSalaries', NameQueries::FRAGMENT_SALARY);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $comments = [];
-                if (isset($edge->node->attributes) && is_array($edge->node->attributes)) {
-                    foreach ($edge->node->attributes as $attribute) {
-                        if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
-                            $comments[] = $attribute->text;
-                        }
-                    }
-                }
-                $salaries[] = [
-                    'imdb' => NameHydrator::stripPrefixOrNull($edge->node->title->id ?? null, 'tt'),
-                    'name' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
-                        $edge->node->title->titleText->text : null,
-                    'year' => isset($edge->node->title->releaseYear->year) && is_string($edge->node->title->releaseYear->year) ?
-                        $edge->node->title->releaseYear->year : (isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
-                            (string) $edge->node->title->releaseYear->year : null),
-                    'amount' => isset($edge->node->amount->amount) && (is_string($edge->node->amount->amount) || is_int($edge->node->amount->amount)) ?
-                        (string) $edge->node->amount->amount : null,
-                    'currency' => isset($edge->node->amount->currency) && is_string($edge->node->amount->currency) ?
-                        $edge->node->amount->currency : null,
-                    'comment' => $comments
-                ];
+                $salaries[] = NameHydrator::hydrateSalaryEdge($edge);
             }
         }
         return $salaries;
@@ -345,14 +267,7 @@ final class NameBio extends AbstractNameComponent
         $data = $this->graphQlGetAll('OtherWorks', 'otherWorks', NameQueries::FRAGMENT_OTHER_WORKS);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $works[] = [
-                    'category' => isset($edge->node->category->text) && is_string($edge->node->category->text) ?
-                        $edge->node->category->text : null,
-                    'fromDate' => NameHydrator::extractSimpleDate($edge->node->fromDate ?? null),
-                    'toDate' => NameHydrator::extractSimpleDate($edge->node->toDate ?? null),
-                    'text' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
-                        $edge->node->text->plainText : null
-                ];
+                $works[] = NameHydrator::hydrateOtherWorkEdge($edge);
             }
         }
         return $works;
@@ -391,24 +306,10 @@ final class NameBio extends AbstractNameComponent
         $data = $this->graphQlGetAll('Data', 'relations', NameQueries::FRAGMENT_RELATIONS, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                if (!isset($edge->node->relationName->name) && !isset($edge->node->relationName->nameText)) {
-                    continue;
+                $hydrated = NameHydrator::hydrateRelationEdge($edge);
+                if ($hydrated !== null) {
+                    $results[] = $hydrated;
                 }
-                if (isset($edge->node->relationName->name) && is_object($edge->node->relationName->name)) {
-                    $id = NameHydrator::stripPrefixOrNull($edge->node->relationName->name->id ?? null, 'nm');
-                    $relName = isset($edge->node->relationName->name->nameText->text) && is_string($edge->node->relationName->name->nameText->text) ?
-                        $edge->node->relationName->name->nameText->text : null;
-                } else {
-                    $id = null;
-                    $relName = isset($edge->node->relationName->nameText) && is_string($edge->node->relationName->nameText) ?
-                        $edge->node->relationName->nameText : null;
-                }
-                $results[] = [
-                    'imdb' => $id,
-                    'name' => $relName,
-                    'relType' => isset($edge->node->relationshipType->text) && is_string($edge->node->relationshipType->text) ?
-                        $edge->node->relationshipType->text : null
-                ];
             }
         }
         return $results;

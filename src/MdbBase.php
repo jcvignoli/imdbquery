@@ -27,8 +27,6 @@ use Psr\SimpleCache\CacheInterface;
  */
 class MdbBase
 {
-    public const VERSION = '3.1';
-
     protected readonly CacheInterface $cache;
     protected readonly LoggerInterface $logger;
     protected readonly Config $config;

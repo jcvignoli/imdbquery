@@ -121,6 +121,7 @@ final class GraphQL
         $varsString = $encodedVars !== false ? $encodedVars : '';
 
         if ($this->cache instanceof Cache) {
+            /** @psalm-suppress WeakHash (it's not really meant to obfuscate the name) */
             return "gql.{$qn}." . $varsString . md5($query) . $localeSuffix . '.json';
         }
 

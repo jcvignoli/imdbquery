@@ -20,6 +20,7 @@ use stdClass;
  * @see \Imdb\Calendar
  * @phpstan-import-type ComingSoonItemDef from Calendar
  * @phpstan-import-type ComingSoonStreamingCreditsDef from Calendar
+ * @phpstan-import-type ComingSoonStreamingDef from Calendar
  * @phpstan-import-type ComingSoonStreamingItemDef from Calendar
  */
 final class CalendarHydrator
@@ -217,5 +218,50 @@ final class CalendarHydrator
             'thumbUrl' => $imgUrl,
             'credits' => $credits,
         );
+    }
+
+    /**
+     * Hydrate a ComingSoonStreaming list object into the full streaming calendar payload.
+     *
+     * @param stdClass $list Raw GraphQL list object
+     * @param Image $imageFunctions Image helper
+     * @param int $thumbWidth Desired thumbnail width
+     * @param int $thumbHeight Desired thumbnail height
+     * @return array{listId: string, listName: string, listCreateDate: string, listLastModifiedDate: string, items: list<ComingSoonStreamingItemDef>}
+     */
+    public static function hydrateStreamingList(
+        stdClass $list,
+        Image $imageFunctions,
+        int $thumbWidth,
+        int $thumbHeight
+    ): array {
+        $items = [];
+        if (
+            isset($list->items->edges)
+            && is_array($list->items->edges)
+            && count($list->items->edges) > 0
+        ) {
+            foreach ($list->items->edges as $edge) {
+                if (!$edge instanceof stdClass) {
+                    continue;
+                }
+                $items[] = self::hydrateComingSoonStreamingEdge(
+                    $edge,
+                    $imageFunctions,
+                    $thumbWidth,
+                    $thumbHeight
+                );
+            }
+        }
+
+        $listId = isset($list->id) ? str_replace('ls', '', (string) $list->id) : '';
+
+        return [
+            'listId' => $listId,
+            'listName' => (string) ($list->name->originalText ?? ''),
+            'listCreateDate' => (string) ($list->createdDate ?? ''),
+            'listLastModifiedDate' => (string) ($list->lastModifiedDate ?? ''),
+            'items' => $items,
+        ];
     }
 }

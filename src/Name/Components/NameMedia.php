@@ -152,17 +152,14 @@ final class NameMedia extends AbstractNameComponent
             count($data->name->images->edges) > 0
         ) {
             foreach ($data->name->images->edges as $edge) {
-                if (isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '') {
-                    $imgUrl = str_replace('.jpg', '', $edge->node->url);
-                    if ($thumb === true && isset($edge->node->width, $edge->node->height)) {
-                        $fullImageWidth = $edge->node->width;
-                        $fullImageHeight = $edge->node->height;
-                        $newImageHeight = $this->config->mainphotoThumbnailHeight;
-                        $newImageWidth = $this->imageFunctions->thumbUrlNewWidth($fullImageWidth, $fullImageHeight, $newImageHeight);
-                        $mainPhoto[] = $imgUrl . 'QL75_UX' . (string) $newImageWidth . '_.jpg';
-                    } else {
-                        $mainPhoto[] = $imgUrl . 'QL100_UX1000_.jpg';
-                    }
+                $url = NameHydrator::hydrateMainPhotoEdge(
+                    $edge,
+                    $this->imageFunctions,
+                    $this->config->mainphotoThumbnailHeight,
+                    $thumb
+                );
+                if ($url !== null) {
+                    $mainPhoto[] = $url;
                 }
             }
         }
@@ -187,26 +184,8 @@ final class NameMedia extends AbstractNameComponent
             count($data->name->primaryVideos->edges) > 0
         ) {
             foreach ($data->name->primaryVideos->edges as $edge) {
-                $videoId = NameHydrator::stripPrefix($edge->node->id ?? null, 'vi');
-                $thumbUrl = NameHydrator::buildThumbnailUrl($edge->node->thumbnail ?? null, $this->imageFunctions, 500, 281);
-                $contentType = isset($edge->node->contentType->displayName->value) && is_string($edge->node->contentType->displayName->value) ?
-                    $edge->node->contentType->displayName->value : '';
-                $videos[$contentType][] = [
-                    'id' => $videoId,
-                    'name' => isset($edge->node->name->value) && is_string($edge->node->name->value) ?
-                        $edge->node->name->value : null,
-                    'runtime' => isset($edge->node->runtime->value) && is_int($edge->node->runtime->value) ?
-                        $edge->node->runtime->value : null,
-                    'description' => isset($edge->node->description->value) && is_string($edge->node->description->value) ?
-                        $edge->node->description->value : null,
-                    'titleName' => isset($edge->node->primaryTitle->titleText->text) && is_string($edge->node->primaryTitle->titleText->text) ?
-                        $edge->node->primaryTitle->titleText->text : null,
-                    'titleYear' => isset($edge->node->primaryTitle->releaseYear->year) && is_int($edge->node->primaryTitle->releaseYear->year) ?
-                        $edge->node->primaryTitle->releaseYear->year : null,
-                    'playbackUrl' => $videoId !== '' ?
-                        'https://www.imdb.com/video/vi' . $videoId . '/' : '',
-                    'imageUrl' => $thumbUrl
-                ];
+                $hydrated = NameHydrator::hydrateVideoEdge($edge, $this->imageFunctions);
+                $videos[$hydrated['contentType']][] = $hydrated['item'];
             }
         }
         return $videos;
@@ -230,27 +209,7 @@ final class NameMedia extends AbstractNameComponent
             count($data->name->news->edges) > 0
         ) {
             foreach ($data->name->news->edges as $edge) {
-                $thumbUrl = NameHydrator::buildThumbnailUrl($edge->node->image ?? null, $this->imageFunctions, 500, 281);
-                $news[] = [
-                    'id' => NameHydrator::stripPrefix($edge->node->id ?? null, 'ni'),
-                    'title' => isset($edge->node->articleTitle->plainText) && is_string($edge->node->articleTitle->plainText) ?
-                        $edge->node->articleTitle->plainText : null,
-                    'author' => isset($edge->node->byline) && is_string($edge->node->byline) ?
-                        $edge->node->byline : null,
-                    'date' => isset($edge->node->date) && is_string($edge->node->date) ?
-                        $edge->node->date : null,
-                    'extUrl' => isset($edge->node->externalUrl) && is_string($edge->node->externalUrl) ?
-                        $edge->node->externalUrl : null,
-                    'extHomepageUrl' => isset($edge->node->source->homepage->url) && is_string($edge->node->source->homepage->url) ?
-                        $edge->node->source->homepage->url : null,
-                    'extHomepageLabel' => isset($edge->node->source->homepage->label) && is_string($edge->node->source->homepage->label) ?
-                        $edge->node->source->homepage->label : null,
-                    'textHtml' => isset($edge->node->text->plaidHtml) && is_string($edge->node->text->plaidHtml) ?
-                        $edge->node->text->plaidHtml : null,
-                    'textText' => isset($edge->node->text->plainText) && is_string($edge->node->text->plainText) ?
-                        $edge->node->text->plainText : null,
-                    'thumbnailUrl' => $thumbUrl
-                ];
+                $news[] = NameHydrator::hydrateNewsEdge($edge, $this->imageFunctions);
             }
         }
         return $news;

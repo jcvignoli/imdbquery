@@ -80,38 +80,22 @@ final class TitleSearchExecutor
             count($data->mainSearch->edges) > 0
         ) {
             foreach ($data->mainSearch->edges as $edge) {
-                $yearRange = null;
-                if (isset($edge->node->entity->releaseYear->year)) {
-                    $yearRange .= $edge->node->entity->releaseYear->year;
-                    if (isset($edge->node->entity->releaseYear->endYear)) {
-                        $yearRange .= '-' . $edge->node->entity->releaseYear->endYear;
-                    }
-                }
-                $rawId = $edge->node->entity->id ?? null;
-                $id = is_string($rawId) ? TitleHydrator::cleanId($rawId, 'tt') : '';
-                $title = isset($edge->node->entity->titleText->text) && is_string($edge->node->entity->titleText->text)
-                    ? $edge->node->entity->titleText->text : null;
-                $origTitle = isset($edge->node->entity->originalTitleText->text)
-                    && is_string($edge->node->entity->originalTitleText->text)
-                    ? $edge->node->entity->originalTitleText->text : null;
-                $movieType = isset($edge->node->entity->titleType->text) && is_string($edge->node->entity->titleType->text)
-                    ? $edge->node->entity->titleType->text : null;
-
+                $hydrated = TitleHydrator::hydrateTitleSearchEdge($edge);
                 $return = Title::fromSearchResult(
-                    $id,
-                    $title,
-                    $yearRange,
-                    $movieType,
+                    $hydrated['imdbid'],
+                    $hydrated['title'],
+                    $hydrated['year'],
+                    $hydrated['movietype'],
                     $this->config,
                     $this->logger,
                     $this->cache
                 );
                 $results[] = array(
-                    'imdbid' => $id,
-                    'title' => $title,
-                    'originalTitle' => $origTitle,
-                    'year' => $yearRange,
-                    'movietype' => $movieType,
+                    'imdbid' => $hydrated['imdbid'],
+                    'title' => $hydrated['title'],
+                    'originalTitle' => $hydrated['originalTitle'],
+                    'year' => $hydrated['year'],
+                    'movietype' => $hydrated['movietype'],
                     'titleSearchObject' => $return
                 );
             }

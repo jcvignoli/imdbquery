@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Imdb\Title\Components;
 
 use Imdb\Title;
+use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
 
 /**
@@ -52,24 +53,7 @@ final class TitleTechnical extends AbstractTitleComponent
             count($data->title->runtimes->edges) > 0
         ) {
             foreach ($data->title->runtimes->edges as $edge) {
-                $attributes = array();
-                if (
-                    isset($edge->node->attributes) &&
-                    is_array($edge->node->attributes) &&
-                    count($edge->node->attributes) > 0
-                ) {
-                    foreach ($edge->node->attributes as $attribute) {
-                        if (isset($attribute->text) && $attribute->text !== '') {
-                            $attributes[] = $attribute->text;
-                        }
-                    }
-                }
-                $runtimes[] = array(
-                    'time' => isset($edge->node->seconds) ?
-                                    $edge->node->seconds / 60 : null,
-                    'annotations' => $attributes,
-                    'country' => $edge->node->country?->text
-                );
+                $runtimes[] = TitleHydrator::hydrateRuntimeEdge($edge);
             }
         }
         return $runtimes;
@@ -84,31 +68,10 @@ final class TitleTechnical extends AbstractTitleComponent
     {
         $query = TitleQueries::QUERY_METACRITIC;
         $data = $this->graphql->query($query, "Metacritic", ["id" => "tt$this->imdbID"]);
-        if (!isset($data->title->metacritic)) {
+        if (!isset($data->title->metacritic) || !$data->title->metacritic instanceof \stdClass) {
             return [];
         }
-        $reviews = array();
-        if (
-            isset($data->title->metacritic->reviews->edges) &&
-            is_array($data->title->metacritic->reviews->edges) &&
-            count($data->title->metacritic->reviews->edges) > 0
-        ) {
-            foreach ($data->title->metacritic->reviews->edges as $edge) {
-                $reviews[] = array(
-                    'reviewer' => $edge->node->reviewer,
-                    'score' => $edge->node->score ?? 0,
-                    'quote' => $edge->node->quote->value,
-                    'siteName' => $edge->node->site,
-                    'siteUrl' => $edge->node->url
-                );
-            }
-        }
-        return array(
-            'url' => $data->title->metacritic->url,
-            'score' => $data->title->metacritic->metascore->score ?? 0,
-            'reviewCount' => $data->title->metacritic->metascore->reviewCount ?? 0,
-            'reviews' => $reviews
-        );
+        return TitleHydrator::hydrateMetacritic($data->title->metacritic);
     }
 
     /**
@@ -119,23 +82,9 @@ final class TitleTechnical extends AbstractTitleComponent
      */
     public function rank(): array
     {
-        $mainRank = [];
         $query = TitleQueries::QUERY_RANK;
         $data = $this->graphql->query($query, "Rank", ["id" => "tt$this->imdbID"]);
-        if (
-            isset($data->title->meterRanking->currentRank) &&
-            is_int($data->title->meterRanking->currentRank) &&
-            $data->title->meterRanking->currentRank !== 0
-        ) {
-            $mainRank = array(
-                'currentRank' => $data->title->meterRanking->currentRank,
-                'changeDirection' => isset($data->title->meterRanking->rankChange->changeDirection) && is_string($data->title->meterRanking->rankChange->changeDirection) ?
-                                           $data->title->meterRanking->rankChange->changeDirection : null,
-                'difference' => isset($data->title->meterRanking->rankChange->difference) && is_int($data->title->meterRanking->rankChange->difference) ?
-                                      $data->title->meterRanking->rankChange->difference : null
-            );
-        }
-        return $mainRank;
+        return TitleHydrator::hydrateRank($data->title ?? null);
     }
 
     /**
@@ -185,25 +134,7 @@ final class TitleTechnical extends AbstractTitleComponent
             is_array($data->title->titleGenres->genres) &&
             count($data->title->titleGenres->genres) > 0
         ) {
-            foreach ($data->title->titleGenres->genres as $edge) {
-                $subGenres = array();
-                if (
-                    isset($edge->subGenres) &&
-                    is_array($edge->subGenres) &&
-                    count($edge->subGenres) > 0
-                ) {
-                    foreach ($edge->subGenres as $subGenre) {
-                        if (isset($subGenre->keyword->text->text) && $subGenre->keyword->text->text !== '') {
-                            $subGenres[] = ucwords($subGenre->keyword->text->text);
-                        }
-                    }
-                }
-                $genres[] = array(
-                    'mainGenre' => isset($edge->genre->text) ?
-                                         $edge->genre->text : null,
-                    'subGenre' => $subGenres
-                );
-            }
+            return TitleHydrator::hydrateGenresTitleCase($data->title->titleGenres->genres);
         }
         return $genres;
     }
@@ -249,29 +180,7 @@ final class TitleTechnical extends AbstractTitleComponent
         $data = $this->graphQlGetAll("ReleaseDates", "releaseDates", $query);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $attributes = array();
-                if (
-                    isset($edge->node->attributes) &&
-                    is_array($edge->node->attributes) &&
-                    count($edge->node->attributes) > 0
-                ) {
-                    foreach ($edge->node->attributes as $attribute) {
-                        if (isset($attribute->text) && $attribute->text !== '') {
-                            $attributes[] = $attribute->text;
-                        }
-                    }
-                }
-                $releaseDates[] = array(
-                    'country' => isset($edge->node->country->text) && is_string($edge->node->country->text) ?
-                                       $edge->node->country->text : null,
-                    'day' => isset($edge->node->day) && is_int($edge->node->day) ?
-                                   $edge->node->day : null,
-                    'month' => isset($edge->node->month) && is_int($edge->node->month) ?
-                                     $edge->node->month : null,
-                    'year' => isset($edge->node->year) && is_int($edge->node->year) ?
-                                   $edge->node->year : null,
-                    'attributes' => $attributes
-                );
+                $releaseDates[] = TitleHydrator::hydrateReleaseDateEdge($edge);
             }
         }
         return $releaseDates;
@@ -304,31 +213,7 @@ final class TitleTechnical extends AbstractTitleComponent
         }
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $comments = array();
-                if (
-                    isset($edge->node->attributes) &&
-                    is_array($edge->node->attributes) &&
-                    count($edge->node->attributes) > 0
-                ) {
-                    foreach ($edge->node->attributes as $attribute) {
-                        if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
-                            $comments[] = $attribute->text;
-                        }
-                    }
-                }
-                $akas[] = array(
-                    'title' => isset($edge->node->text) && is_string($edge->node->text) ?
-                                    $edge->node->text : null,
-                    'country' => isset($edge->node->country->text) && is_string($edge->node->country->text) ?
-                                    ucwords($edge->node->country->text) : 'Unknown',
-                    'countryId' => isset($edge->node->country->id) && is_string($edge->node->country->id) ?
-                                        $edge->node->country->id : null,
-                    'language' => isset($edge->node->language->text) && is_string($edge->node->language->text) ?
-                                        ucwords($edge->node->language->text) : null,
-                    'languageId' => isset($edge->node->language->id) && is_string($edge->node->language->id) ?
-                                        $edge->node->language->id : null,
-                    'comment' => $comments
-                );
+                $akas[] = TitleHydrator::hydrateAkaEdge($edge);
             }
         }
         return $akas;
@@ -347,25 +232,7 @@ final class TitleTechnical extends AbstractTitleComponent
         $data = $this->graphQlGetAll("Mpaa", "certificates", $query);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $comments = array();
-                if (
-                    isset($edge->node->attributes) &&
-                    is_array($edge->node->attributes) &&
-                    count($edge->node->attributes) > 0
-                ) {
-                    foreach ($edge->node->attributes as $attribute) {
-                        if (isset($attribute->text) && $attribute->text !== '') {
-                            $comments[] = $attribute->text;
-                        }
-                    }
-                }
-                $mpaas[] = array(
-                    'country' => isset($edge->node->country->text) ?
-                                    $edge->node->country->text : null,
-                    'rating' => isset($edge->node->rating) ?
-                                    $edge->node->rating : null,
-                    'comment' => $comments
-                );
+                $mpaas[] = TitleHydrator::hydrateMpaaEdge($edge);
             }
         }
         return $mpaas;
@@ -384,25 +251,8 @@ final class TitleTechnical extends AbstractTitleComponent
         $edges = $this->graphQlGetAll("Connections", "connections", $query);
         if (count($edges) > 0) {
             foreach ($edges as $edge) {
-               // category Id
-                $catId = isset($edge->node->category->id) && $edge->node->category->id !== '' ? $edge->node->category->id : "unknown";
-                $catIdSplit = explode('_', $catId);
-                $categoryId = '';
-                foreach ($catIdSplit as $catIdItem) {
-                    $categoryId .= ucwords($catIdItem);
-                }
-                $categoryId = lcfirst($categoryId);
-                $rawConnId = $edge->node->associatedTitle->id ?? null;
-                $connections[$categoryId][] = array(
-                    'titleId' => is_string($rawConnId) ?
-                                    str_replace('tt', '', $rawConnId) : null,
-                    'titleName' => $edge->node->associatedTitle->titleText?->text,
-                    'titleType' => $edge->node->associatedTitle->titleType?->text,
-                    'year' => $edge->node->associatedTitle->releaseYear?->year,
-                    'endYear' => $edge->node->associatedTitle->releaseYear?->endYear,
-                    'seriesName' => $edge->node->associatedTitle?->series?->series?->titleText?->text,
-                    'description' => $edge->node->description?->plainText
-                );
+                $hydrated = TitleHydrator::hydrateConnectionEdge($edge);
+                $connections[$hydrated['categoryId']][] = $hydrated['item'];
             }
         }
         return $connections;
@@ -422,23 +272,8 @@ final class TitleTechnical extends AbstractTitleComponent
         $edges = $this->graphQlGetAll("ExternalSites", "externalLinks", $query, $filter);
         if (count($edges) > 0) {
             foreach ($edges as $edge) {
-                $language = array();
-                if (
-                    isset($edge->node->externalLinkLanguages) &&
-                    is_array($edge->node->externalLinkLanguages) &&
-                    count($edge->node->externalLinkLanguages) > 0
-                ) {
-                    foreach ($edge->node->externalLinkLanguages as $lang) {
-                        if (isset($lang->text) && $lang->text !== '') {
-                            $language[] = $lang->text;
-                        }
-                    }
-                }
-                $externalSites[$edge->node->externalLinkCategory->id][] = array(
-                    'label' => $edge->node->label,
-                    'url' => $edge->node->url,
-                    'language' => $language
-                );
+                $hydrated = TitleHydrator::hydrateExtSiteEdge($edge);
+                $externalSites[$hydrated['categoryId']][] = $hydrated['item'];
             }
         }
         return $externalSites;
@@ -457,14 +292,9 @@ final class TitleTechnical extends AbstractTitleComponent
         $data = $this->graphQlGetAll("Keywords", "keywords", $query);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $category = isset($edge->node->itemCategory->itemCategoryId) ?
-                                  $edge->node->itemCategory->itemCategoryId : 'Unknown';
-                if (isset($edge->node->keyword->text->text) && $edge->node->keyword->text->text !== '') {
-                    $keywords[$category][] = array(
-                        'id' => isset($edge->node->keyword->id) ?
-                                      $edge->node->keyword->id : null,
-                        'text' => $edge->node->keyword->text->text
-                    );
+                $hydrated = TitleHydrator::hydrateKeywordEdge($edge);
+                if ($hydrated !== null) {
+                    $keywords[$hydrated['category']][] = $hydrated['item'];
                 }
             }
         }
@@ -549,23 +379,7 @@ final class TitleTechnical extends AbstractTitleComponent
         $data = $this->graphQlGetAll("FilmingLocations", "filmingLocations", $query);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $movie = array();
-                if (
-                    isset($edge->node->displayableProperty->qualifiersInMarkdownList) &&
-                    is_array($edge->node->displayableProperty->qualifiersInMarkdownList) &&
-                    count($edge->node->displayableProperty->qualifiersInMarkdownList) > 0
-                ) {
-                    foreach ($edge->node->displayableProperty->qualifiersInMarkdownList as $attribute) {
-                        if (isset($attribute->plainText) && is_string($attribute->plainText) && $attribute->plainText !== '') {
-                            $movie[] = $attribute->plainText;
-                        }
-                    }
-                }
-                $locations[] = array(
-                    'real' => isset($edge->node->displayableProperty->value->plainText) && is_string($edge->node->displayableProperty->value->plainText) ?
-                                    $edge->node->displayableProperty->value->plainText : null,
-                    'movie' => $movie
-                );
+                $locations[] = TitleHydrator::hydrateLocationEdge($edge);
             }
         }
         return $locations;
@@ -590,18 +404,7 @@ final class TitleTechnical extends AbstractTitleComponent
             return $results;
         }
         foreach ($specData->edges as $edge) {
-            $attributes = array();
-            if (isset($edge->node->attributes) && is_array($edge->node->attributes) && count($edge->node->attributes) > 0) {
-                foreach ($edge->node->attributes as $attribute) {
-                    if (isset($attribute->text) && is_string($attribute->text) && $attribute->text !== '') {
-                        $attributes[] = $attribute->text;
-                    }
-                }
-            }
-            $nodeVars = is_object($edge->node ?? null) ? get_object_vars($edge->node) : [];
-            $propObj = $nodeVars[$property] ?? null;
-            $text = is_object($propObj) && isset($propObj->text) && is_string($propObj->text) ? $propObj->text : null;
-            $results[] = array('text' => $text, 'attributes' => $attributes);
+            $results[] = TitleHydrator::hydrateTechSpecEdge($edge, $property);
         }
         return $results;
     }

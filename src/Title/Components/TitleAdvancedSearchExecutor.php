@@ -110,86 +110,12 @@ final class TitleAdvancedSearchExecutor
             count($data->advancedTitleSearch->edges) > 0
         ) {
             foreach ($data->advancedTitleSearch->edges as $edge) {
-                $yearRange = '';
-                if (isset($edge->node->title->releaseYear->year)) {
-                    $yearRange .= (string) $edge->node->title->releaseYear->year;
-                    if (isset($edge->node->title->releaseYear->endYear)) {
-                        $yearRange .= '-' . $edge->node->title->releaseYear->endYear;
-                    }
-                }
-
-                $imgUrl = null;
-                if (
-                    isset($edge->node->title->primaryImage->url) &&
-                    is_string($edge->node->title->primaryImage->url) &&
-                    $edge->node->title->primaryImage->url !== '' &&
-                    isset($edge->node->title->primaryImage->width, $edge->node->title->primaryImage->height)
-                ) {
-                    $fullImageWidth = (int) $edge->node->title->primaryImage->width;
-                    $fullImageHeight = (int) $edge->node->title->primaryImage->height;
-                    $img = str_replace('.jpg', '', $edge->node->title->primaryImage->url);
-                    $parameter = $this->imageFunctions->resultParameter(
-                        $fullImageWidth,
-                        $fullImageHeight,
-                        $this->newImageWidth,
-                        $this->newImageHeight
-                    );
-                    $imgUrl = $img . $parameter;
-                }
-
-                $imdbid = isset($edge->node->title->id) && is_string($edge->node->title->id)
-                    ? TitleHydrator::cleanId($edge->node->title->id, 'tt')
-                    : null;
-
-                $originalTitle = isset($edge->node->title->originalTitleText->text)
-                    && is_string($edge->node->title->originalTitleText->text)
-                    ? $edge->node->title->originalTitleText->text
-                    : null;
-
-                $title = isset($edge->node->title->titleText->text)
-                    && is_string($edge->node->title->titleText->text)
-                    ? $edge->node->title->titleText->text
-                    : null;
-
-                $movietype = isset($edge->node->title->titleType->text)
-                    && is_string($edge->node->title->titleType->text)
-                    ? $edge->node->title->titleType->text
-                    : null;
-
-                $runtime = isset($edge->node->title->runtime->seconds)
-                    ? (int) $edge->node->title->runtime->seconds
-                    : null;
-
-                $rating = isset($edge->node->title->ratingsSummary->aggregateRating)
-                    ? (float) $edge->node->title->ratingsSummary->aggregateRating
-                    : null;
-
-                $voteCount = isset($edge->node->title->ratingsSummary->voteCount)
-                    ? (int) $edge->node->title->ratingsSummary->voteCount
-                    : null;
-
-                $metacritic = isset($edge->node->title->metacritic->metascore->score)
-                    ? (int) $edge->node->title->metacritic->metascore->score
-                    : null;
-
-                $plot = isset($edge->node->title->plot->plotText->plainText)
-                    && is_string($edge->node->title->plot->plotText->plainText)
-                    ? $edge->node->title->plot->plotText->plainText
-                    : null;
-
-                $titles[] = [
-                    'imdbid' => $imdbid,
-                    'originalTitle' => $originalTitle,
-                    'title' => $title,
-                    'year' => $yearRange,
-                    'movietype' => $movietype,
-                    'runtime' => $runtime,
-                    'rating' => $rating,
-                    'voteCount' => $voteCount,
-                    'metacritic' => $metacritic,
-                    'plot' => $plot,
-                    'imgUrl' => $imgUrl,
-                ];
+                $titles[] = TitleHydrator::hydrateAdvancedSearchEdge(
+                    $edge,
+                    $this->imageFunctions,
+                    $this->newImageWidth,
+                    $this->newImageHeight
+                );
             }
         }
 

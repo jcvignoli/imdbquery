@@ -56,37 +56,15 @@ final class StreamingCalendar
 
         $query = CalendarQueries::buildComingSoonStreamingQuery($listProviderId, $sortBy, $sortOrder);
         $data = $this->graphql->query($query, "ComingSoonStreaming", ["id" => "ls$listProviderId"]);
-        if (!isset($data->list)) {
+        if (!isset($data->list) || !$data->list instanceof stdClass) {
             return $calendarStreaming;
         }
 
-        $items = [];
-        if (
-            isset($data->list->items->edges)
-            && is_array($data->list->items->edges)
-            && count($data->list->items->edges) > 0
-        ) {
-            foreach ($data->list->items->edges as $edge) {
-                if (!$edge instanceof stdClass) {
-                    continue;
-                }
-                $items[] = CalendarHydrator::hydrateComingSoonStreamingEdge(
-                    $edge,
-                    $this->imageFunctions,
-                    $this->newImageWidth,
-                    $this->newImageHeight
-                );
-            }
-        }
-
-        $listId = isset($data->list->id) ? str_replace('ls', '', (string) $data->list->id) : '';
-
-        return array(
-            'listId' => $listId,
-            'listName' => (string) ($data->list->name->originalText ?? ''),
-            'listCreateDate' => (string) ($data->list->createdDate ?? ''),
-            'listLastModifiedDate' => (string) ($data->list->lastModifiedDate ?? ''),
-            'items' => $items,
+        return CalendarHydrator::hydrateStreamingList(
+            $data->list,
+            $this->imageFunctions,
+            $this->newImageWidth,
+            $this->newImageHeight
         );
     }
 }

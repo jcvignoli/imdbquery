@@ -92,22 +92,8 @@ final class NameProfile extends AbstractNameComponent
      */
     public function rank(): array
     {
-        $popRank = [];
         $data = $this->graphql->query(NameQueries::QUERY_RANK, 'Rank', ['id' => "nm$this->imdbID"]);
-        if (
-            isset($data->name->meterRanking->currentRank) &&
-            is_int($data->name->meterRanking->currentRank) &&
-            $data->name->meterRanking->currentRank !== 0
-        ) {
-            $popRank = [
-                'currentRank' => $data->name->meterRanking->currentRank,
-                'changeDirection' => isset($data->name->meterRanking->rankChange->changeDirection) && is_string($data->name->meterRanking->rankChange->changeDirection) ?
-                    $data->name->meterRanking->rankChange->changeDirection : null,
-                'difference' => isset($data->name->meterRanking->rankChange->difference) && is_int($data->name->meterRanking->rankChange->difference) ?
-                    $data->name->meterRanking->rankChange->difference : null
-            ];
-        }
-        return $popRank;
+        return NameHydrator::hydrateRank($data->name ?? null);
     }
 
     /**
@@ -118,27 +104,8 @@ final class NameProfile extends AbstractNameComponent
      */
     public function height(): array
     {
-        $bodyheight = [];
         $data = $this->graphql->query(NameQueries::QUERY_BODY_HEIGHT, 'BodyHeight', ['id' => "nm$this->imdbID"]);
-        if (
-            isset($data->name->height->measurement->value) &&
-            (is_int($data->name->height->measurement->value) || is_float($data->name->height->measurement->value)) &&
-            $data->name->height->measurement->value > 0
-        ) {
-            $value = (float) $data->name->height->measurement->value;
-            $inchesTotal = $value * 0.393701;
-            $feet = intval($inchesTotal / 12.0);
-            $inches = round($inchesTotal - (float) ($feet * 12), 1);
-            $imperial = [
-                'feet' => $feet,
-                'inches' => $inches
-            ];
-            $bodyheight = [
-                'imperial' => $imperial,
-                'metric' => (int) round($value)
-            ];
-        }
-        return $bodyheight;
+        return NameHydrator::hydrateHeight($data->name ?? null);
     }
 
     /**
@@ -149,42 +116,9 @@ final class NameProfile extends AbstractNameComponent
      */
     public function extSites(): array
     {
-        $categoryIds = [
-            'official' => 'official',
-            'video' => 'video',
-            'photo' => 'photo',
-            'sound' => 'sound',
-            'misc' => 'misc'
-        ];
-        $externalSites = [];
-        foreach ($categoryIds as $categoryId) {
-            $externalSites[$categoryId] = [];
-        }
         $filter = ' filter: {excludeCategories: "review"}';
         $edges = $this->graphQlGetAll('ExternalSites', 'externalLinks', NameQueries::FRAGMENT_EXTERNAL_SITES, $filter);
-        if (count($edges) > 0) {
-            foreach ($edges as $edge) {
-                $language = [];
-                if (isset($edge->node->externalLinkLanguages) && is_array($edge->node->externalLinkLanguages)) {
-                    foreach ($edge->node->externalLinkLanguages as $lang) {
-                        if (isset($lang->text) && is_string($lang->text) && $lang->text !== '') {
-                            $language[] = $lang->text;
-                        }
-                    }
-                }
-                $catKey = isset($edge->node->externalLinkCategory->id) && is_string($edge->node->externalLinkCategory->id) ?
-                    $edge->node->externalLinkCategory->id : 'misc';
-                $targetCategory = $categoryIds[$catKey] ?? 'misc';
-                $externalSites[$targetCategory][] = [
-                    'label' => isset($edge->node->label) && is_string($edge->node->label) && $edge->node->label !== '' ?
-                        $edge->node->label : null,
-                    'url' => isset($edge->node->url) && is_string($edge->node->url) && $edge->node->url !== '' ?
-                        $edge->node->url : null,
-                    'language' => $language
-                ];
-            }
-        }
-        return $externalSites;
+        return NameHydrator::hydrateExtSitesEdges($edges);
     }
 
     /**

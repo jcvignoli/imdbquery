@@ -31,47 +31,16 @@ final class TitleCredits extends AbstractTitleComponent
      */
     public function principalCredits(): array
     {
-        $creditsPrincipal = [];
         $query = TitleQueries::QUERY_PRINCIPAL_CREDITS;
         $data = $this->graphql->query($query, "PrincipalCredits", ["id" => "tt$this->imdbID"]);
-        if (!isset($data->title)) {
-            return $creditsPrincipal;
-        }
         if (
-            isset($data->title->principalCredits) &&
-            is_array($data->title->principalCredits) &&
-            count($data->title->principalCredits) > 0
+            !isset($data->title->principalCredits)
+            || !is_array($data->title->principalCredits)
+            || count($data->title->principalCredits) === 0
         ) {
-            foreach ($data->title->principalCredits as $value) {
-                $category = 'Unknown';
-                $credits = array();
-                if (isset($value->credits[0]->category->text) && is_string($value->credits[0]->category->text) && $value->credits[0]->category->text !== '') {
-                    $category = $value->credits[0]->category->text;
-                    if ($category === "Actor" || $category === "Actress") {
-                        $category = "Star";
-                    }
-                }
-                if (
-                    isset($value->credits) &&
-                    is_array($value->credits) &&
-                    count($value->credits) > 0
-                ) {
-                    foreach ($value->credits as $credit) {
-                        $rawPrincipalId = $credit->name->id ?? null;
-                        $rawPrincipalName = $credit->name->nameText->text ?? null;
-                        $credits[] = array(
-                            'name' => is_string($rawPrincipalName) ? $rawPrincipalName : null,
-                            'imdbid' => is_string($rawPrincipalId) ?
-                                            str_replace('nm', '', $rawPrincipalId) : ''
-                        );
-                    }
-                } elseif ($category === 'Unknown') {
-                    continue;
-                }
-                $creditsPrincipal[$category] = $credits;
-            }
+            return [];
         }
-        return $creditsPrincipal;
+        return TitleHydrator::hydratePrincipalCreditsList($data->title->principalCredits);
     }
 
     /**

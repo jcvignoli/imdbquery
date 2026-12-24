@@ -62,27 +62,19 @@ final class NameSearchExecutor
             count($data->mainSearch->edges) > 0
         ) {
             foreach ($data->mainSearch->edges as $edge) {
-                $creditKnownFor = [
-                    'title' => $edge->node->entity->knownFor->edges[0]->node->credit->title->titleText->text ?? null,
-                    'titleYear' => $edge->node->entity->knownFor->edges[0]->node->credit->title->releaseYear->year ?? null
-                ];
-                $id = NameHydrator::stripPrefix($edge->node->entity->id ?? null, 'nm');
-                $name = isset($edge->node->entity->nameText->text) && is_string($edge->node->entity->nameText->text) ?
-                    $edge->node->entity->nameText->text : null;
-                $primaryProfession = isset($edge->node->entity->primaryProfessions[0]->category->text) && is_string($edge->node->entity->primaryProfessions[0]->category->text) ?
-                    $edge->node->entity->primaryProfessions[0]->category->text : null;
+                $hydrated = NameHydrator::hydrateNameSearchEdge($edge);
                 $return = Name::fromSearchResult(
-                    $id,
-                    $name,
+                    $hydrated['id'],
+                    $hydrated['name'],
                     $this->config,
                     $this->logger,
                     $this->cache
                 );
                 $results[] = [
-                    'id' => $id,
-                    'name' => $name,
-                    'knownFor' => $creditKnownFor,
-                    'primaryProfession' => $primaryProfession,
+                    'id' => $hydrated['id'],
+                    'name' => $hydrated['name'],
+                    'knownFor' => $hydrated['knownFor'],
+                    'primaryProfession' => $hydrated['primaryProfession'],
                     'nameSearchObject' => $return
                 ];
             }

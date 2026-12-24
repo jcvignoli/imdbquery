@@ -37,23 +37,7 @@ final class NamePublicity extends AbstractNameComponent
         $data = $this->graphQlGetAll('PubPrint', 'publicityListings', NameQueries::FRAGMENT_PUB_PRINT, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $authors = [];
-                if (isset($edge->node->authors) && is_array($edge->node->authors)) {
-                    foreach ($edge->node->authors as $author) {
-                        if (isset($author->plainText) && is_string($author->plainText) && $author->plainText !== '') {
-                            $authors[] = $author->plainText;
-                        }
-                    }
-                }
-                $pubPrints[] = [
-                    'title' => isset($edge->node->title->text) && is_string($edge->node->title->text) ?
-                        $edge->node->title->text : null,
-                    'author' => $authors,
-                    'publisher' => isset($edge->node->publisher) && is_string($edge->node->publisher) ?
-                        $edge->node->publisher : null,
-                    'isbn' => isset($edge->node->isbn) && is_string($edge->node->isbn) ?
-                        $edge->node->isbn : null
-                ];
+                $pubPrints[] = NameHydrator::hydratePubPrintEdge($edge);
             }
         }
         return $pubPrints;
@@ -72,19 +56,7 @@ final class NamePublicity extends AbstractNameComponent
         $data = $this->graphQlGetAll('PubFilm', 'publicityListings', NameQueries::FRAGMENT_PUB_FILM, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $pubMovies[] = [
-                    'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
-                        $edge->node->title->titleText->text : null,
-                    'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
-                    'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
-                        $edge->node->title->releaseYear->year : null,
-                    'seriesTitle' => isset($edge->node->title->series->series->titleText->text) && is_string($edge->node->title->series->series->titleText->text) ?
-                        $edge->node->title->series->series->titleText->text : null,
-                    'seriesSeason' => isset($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) && is_int($edge->node->title->series->displayableEpisodeNumber->displayableSeason->text) ?
-                        $edge->node->title->series->displayableEpisodeNumber->displayableSeason->text : null,
-                    'seriesEpisode' => isset($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) && is_int($edge->node->title->series->displayableEpisodeNumber->episodeNumber->text) ?
-                        $edge->node->title->series->displayableEpisodeNumber->episodeNumber->text : null,
-                ];
+                $pubMovies[] = NameHydrator::hydratePubMovieEdge($edge);
             }
         }
         return $pubMovies;
@@ -103,13 +75,7 @@ final class NamePublicity extends AbstractNameComponent
         $data = $this->graphQlGetAll('PubPortrayal', 'publicityListings', NameQueries::FRAGMENT_PUB_PORTRAYAL, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $pubPortrayal[] = [
-                    'title' => isset($edge->node->title->titleText->text) && is_string($edge->node->title->titleText->text) ?
-                        $edge->node->title->titleText->text : null,
-                    'id' => NameHydrator::stripPrefix($edge->node->title->id ?? null, 'tt'),
-                    'year' => isset($edge->node->title->releaseYear->year) && is_int($edge->node->title->releaseYear->year) ?
-                        $edge->node->title->releaseYear->year : null
-                ];
+                $pubPortrayal[] = NameHydrator::hydratePubPortrayalEdge($edge);
             }
         }
         return $pubPortrayal;
@@ -174,31 +140,7 @@ final class NamePublicity extends AbstractNameComponent
         $data = $this->graphQlGetAll($listingType, 'publicityListings', $query, $filter);
         if (count($data) > 0) {
             foreach ($data as $edge) {
-                $date = NameHydrator::extractSimpleDate($edge->node->date ?? null);
-                $authors = [];
-                if (
-                    isset($edge->node->authors) &&
-                    is_array($edge->node->authors) &&
-                    count($edge->node->authors) > 0
-                ) {
-                    foreach ($edge->node->authors as $author) {
-                        if (isset($author->plainText) && is_string($author->plainText) && $author->plainText !== '') {
-                            $authors[] = $author->plainText;
-                        }
-                    }
-                }
-                $results[] = [
-                    'publication' => isset($edge->node->publication) && is_string($edge->node->publication) ?
-                        $edge->node->publication : null,
-                    'regionId' => isset($edge->node->region->id) && is_string($edge->node->region->id) ?
-                        $edge->node->region->id : null,
-                    'title' => isset($edge->node->title->text) && is_string($edge->node->title->text) ?
-                        $edge->node->title->text : null,
-                    'date' => $date,
-                    'reference' => isset($edge->node->reference) && is_string($edge->node->reference) ?
-                        $edge->node->reference : null,
-                    'authors' => $authors
-                ];
+                $results[] = NameHydrator::hydratePubOtherEdge($edge);
             }
         }
         return $results;

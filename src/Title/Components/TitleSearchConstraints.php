@@ -46,7 +46,7 @@ final class TitleSearchConstraints
     ): string|false {
         $constraint = '{';
 
-        if (strlen(trim((string) $searchTerm)) > 0) {
+        if ($searchTerm !== null && strlen(trim($searchTerm)) > 0) {
             $constraint .= 'titleTextConstraint:{searchTerm:"' . $searchTerm . '"}';
         }
 
@@ -155,7 +155,7 @@ final class TitleSearchConstraints
                 }
             } elseif ($startDate !== null && $startDate !== '' && $this->validateDate($startDate) !== false) {
                 $constraint .= 'releaseDateRange:{start:"' . $startDate . '"}}';
-            } elseif ($this->validateDate($endDate) !== false) {
+            } elseif ($endDate !== null && $endDate !== '' && $this->validateDate($endDate) !== false) {
                 $constraint .= 'releaseDateRange:{end:"' . $endDate . '"}}';
             } else {
                 return false;

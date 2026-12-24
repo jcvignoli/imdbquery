@@ -107,49 +107,12 @@ final class NameAdvancedSearchExecutor
             count($data->advancedNameSearch->edges) > 0
         ) {
             foreach ($data->advancedNameSearch->edges as $edge) {
-                $professions = [];
-                if (isset($edge->node->name->primaryProfessions) && is_array($edge->node->name->primaryProfessions)) {
-                    foreach ($edge->node->name->primaryProfessions as $profession) {
-                        if (isset($profession->category->text) && is_string($profession->category->text) && $profession->category->text !== '') {
-                            $professions[] = $profession->category->text;
-                        }
-                    }
-                }
-
-                $knownFor = [];
-                if (isset($edge->node->name->knownFor->edges) && is_array($edge->node->name->knownFor->edges)) {
-                    foreach ($edge->node->name->knownFor->edges as $known) {
-                        $rawTitleId = $known->node->credit->title->id ?? null;
-                        $rawTitleText = $known->node->credit->title->titleText->text ?? null;
-                        $rawYear = $known->node->credit->title->releaseYear->year ?? null;
-                        $rawEndYear = $known->node->credit->title->releaseYear->endYear ?? null;
-                        $knownFor[] = [
-                            'titleId' => NameHydrator::stripPrefix($rawTitleId, 'tt'),
-                            'title' => is_string($rawTitleText) ? $rawTitleText : null,
-                            'year' => is_int($rawYear) ? $rawYear : null,
-                            'endYear' => is_int($rawEndYear) ? $rawEndYear : null
-                        ];
-                    }
-                }
-
-                $imgUrl = NameHydrator::buildThumbnailUrl(
-                    $edge->node->name->primaryImage ?? null,
+                $names[] = NameHydrator::hydrateAdvancedSearchEdge(
+                    $edge,
                     $this->imageFunctions,
                     $newImageWidth,
                     $newImageHeight
                 );
-
-                $rawNameId = $edge->node->name->id ?? null;
-                $rawNameText = $edge->node->name->nameText->text ?? null;
-                $rawBioText = $edge->node->name->bio->text->plainText ?? null;
-                $names[] = [
-                    'imdbid' => NameHydrator::stripPrefix($rawNameId, 'nm'),
-                    'name' => is_string($rawNameText) ? $rawNameText : null,
-                    'bio' => is_string($rawBioText) ? $rawBioText : null,
-                    'professions' => $professions,
-                    'knownFor' => $knownFor,
-                    'imgUrl' => $imgUrl
-                ];
             }
         }
         if ($names !== []) {
