@@ -17,7 +17,7 @@ use Imdb\Name\Components\NameSearchExecutor;
  *
  * @phpstan-type SearchArray list<array{id: string, name: string|null, knownFor: array{title: mixed, titleYear: mixed}|null, primaryProfession: string|null, nameSearchObject: \Imdb\Name}>
  */
-class NameSearch extends MdbBase
+final class NameSearch extends MdbBase
 {
     /**
      * Get the name search executor component.

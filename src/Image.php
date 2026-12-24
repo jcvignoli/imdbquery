@@ -13,7 +13,7 @@ namespace Imdb;
 /**
  * Image processing functions to calculate image url parameters to get thumbnails just like imdb uses
  */
-class Image
+final class Image
 {
     /**
      * Calculate The total result parameter and determine if SX or SY is used

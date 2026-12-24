@@ -21,7 +21,7 @@ use stdClass;
  *
  * @see \Imdb\Trailers
  */
-class TrendingTrailers
+final class TrendingTrailers
 {
     /**
      * @param GraphQL $graphql GraphQL client

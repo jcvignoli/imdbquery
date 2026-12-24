@@ -54,7 +54,7 @@ use Psr\SimpleCache\CacheInterface;
  *     items: array{names?: list<UserListNameItemDef>, titles?: list<UserListTitleItemDef>}
  * }
  */
-class User extends MdbBase
+final class User extends MdbBase
 {
     /**
      * @param string $id IMDb user ID (e.g. 'ur285331' or '285331')

@@ -11,13 +11,14 @@ declare(strict_types=1);
 namespace Imdb;
 
 use CurlHandle;
+use Exception;
 
 /**
  * The request class
  * Here we emulate a browser accessing the IMDB site. You don't need to
  * call any of its method directly - they are rather used by the IMDB classes.
  */
-class Request
+final class Request
 {
     private const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
 

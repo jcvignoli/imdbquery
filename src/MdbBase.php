@@ -23,18 +23,19 @@ use Psr\SimpleCache\CacheInterface;
  * @author Izzy (izzysoft AT qumran DOT org)
  * @author Tom Boothman
  * @author Ed
- * @author jcv
+ * @author jcv (2026-)
  */
-class MdbBase extends Config
+class MdbBase
 {
-    protected CacheInterface $cache;
-    protected LoggerInterface $logger;
-    protected Config $config;
-    protected GraphQL $graphql;
+    public const VERSION = '3.1';
+
+    protected readonly CacheInterface $cache;
+    protected readonly LoggerInterface $logger;
+    protected readonly Config $config;
+    protected readonly GraphQL $graphql;
 
     /** @var string 7 or 8 digit identifier for this person or title */
-    protected string $imdbID;
-    public string $version = '3.0';
+    protected string $imdbID = '';
 
     /**
      * @param Config|null $config OPTIONAL override default config
@@ -43,8 +44,8 @@ class MdbBase extends Config
      */
     public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
     {
-        $this->config = $config ?? $this;
-        $this->logger = $logger ?? ($this->debug ? new Logger($this->debug) : new NullLogger());
+        $this->config = $config ?? new Config();
+        $this->logger = $logger ?? ($this->config->debug ? new Logger() : new NullLogger());
         $this->cache = $cache ?? new Cache($this->config, $this->logger);
         $this->graphql = new GraphQL($this->cache, $this->logger, $this->config);
     }

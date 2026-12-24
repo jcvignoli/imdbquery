@@ -27,7 +27,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type TitleNewsDef from Title
  * @phpstan-import-type WatchOptionDef from Title
  */
-class TitleCommunity extends AbstractTitleComponent
+final class TitleCommunity extends AbstractTitleComponent
 {
     /**
      * Get movie frequently asked questions, it includes questions with and without answer

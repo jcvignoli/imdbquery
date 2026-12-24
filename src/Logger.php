@@ -17,7 +17,7 @@ use Stringable;
  * Debug logging. Echos html to the page
  * Only used when `\Imdb\Config::debug` is true
  */
-class Logger extends AbstractLogger
+final class Logger extends AbstractLogger
 {
     public function __construct(protected bool $enabled = true)
     {
@@ -33,7 +33,7 @@ class Logger extends AbstractLogger
      */
     public function log($level, Stringable|string $message, array $context = []): void
     {
-        if ($this->enabled) {
+        if ($this->enabled === true) {
             $replace = array();
             foreach ($context as $key => $val) {
                 $replace['{' . $key . '}'] = "<pre>" . print_r($val, true) . "</pre>";

@@ -15,7 +15,7 @@ namespace Imdb\Title\Components;
  *
  * @see \Imdb\TitleSearchAdvanced
  */
-class TitleSearchConstraints
+final class TitleSearchConstraints
 {
     /**
      * Check input parameters and build GraphQL constraints object string.

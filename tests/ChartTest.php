@@ -20,7 +20,10 @@ use Imdb\Config;
 use Imdb\GraphQL;
 use Imdb\Image;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Psr\SimpleCache\CacheInterface;
 use ReflectionClass;
+use stdClass;
 
 /**
  * Tests for Chart architecture: ChartQueries, ChartHydrator, components, and delegation.
@@ -105,10 +108,7 @@ class ChartTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->willReturn($top250Response);
+        $graphql = $this->createGraphQL([$top250Response]);
 
         $component = new TitleCharts($graphql, new Image(), 140, 207);
         $results = $component->top250Title();
@@ -163,11 +163,7 @@ class ChartTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->with(ChartQueries::QUERY_MOST_POPULAR_NAME, 'MostPopularName')
-            ->willReturn($popularNameResponse);
+        $graphql = $this->createGraphQL([$popularNameResponse]);
 
         $component = new NameCharts($graphql, new Image(), 140, 207);
         $results = $component->mostPopularName();
@@ -212,11 +208,7 @@ class ChartTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->with(ChartQueries::QUERY_TOP_BOX_OFFICE, 'BoxOffice')
-            ->willReturn($boxOfficeResponse);
+        $graphql = $this->createGraphQL([$boxOfficeResponse]);
 
         $component = new BoxOfficeChart($graphql, new Image(), 140, 207);
         $results = $component->topBoxOffice();
@@ -230,5 +222,72 @@ class ChartTest extends TestCase
         $chart = new Chart(new Config());
         $this->assertSame(2, $chart->datediffInWeeks('01/01/2025', '01/15/2025'));
         $this->assertSame(0, ChartHydrator::datediffInWeeks('invalid', '01/15/2025'));
+    }
+
+    /**
+     * Create a real GraphQL instance backed by an in-memory PSR-16 cache returning queued responses.
+     *
+     * @param list<stdClass> $responses
+     * @return GraphQL
+     */
+    private function createGraphQL(array $responses): GraphQL
+    {
+        $cache = new class ($responses) implements CacheInterface {
+            /** @var list<stdClass> */
+            private array $queue;
+
+            /** @param list<stdClass> $responses */
+            public function __construct(array $responses)
+            {
+                $this->queue = $responses;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                $next = array_shift($this->queue);
+                return $next !== null ? json_encode($next) : $default;
+            }
+
+            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            /**
+             * @param iterable<mixed, mixed> $values
+             * @param int|\DateInterval|null $ttl
+             */
+            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+
+        return new GraphQL($cache, new NullLogger(), new Config());
     }
 }

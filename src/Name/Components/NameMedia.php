@@ -21,7 +21,7 @@ use Imdb\Request;
  * @phpstan-import-type NameVideoDef from \Imdb\Name
  * @phpstan-import-type NameNewsDef from \Imdb\Name
  */
-class NameMedia extends AbstractNameComponent
+final class NameMedia extends AbstractNameComponent
 {
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
@@ -30,10 +30,10 @@ class NameMedia extends AbstractNameComponent
      * Get the main photo image url for thumbnail or full size.
      *
      * @param bool $thumb Get the thumbnail (140x207 pixels) or large (max 1000 pixels)
-     * @return string|false|null Photo URL if found, false otherwise, or null
+     * @return string|false Photo URL if found, false otherwise
      * @see IMDB page / (NamePage)
      */
-    public function photo(bool $thumb = true): string|bool|null
+    public function photo(bool $thumb = true): string|bool
     {
         if ($this->mainPoster === null || $this->mainPoster === '') {
             $this->populatePoster();
@@ -41,11 +41,10 @@ class NameMedia extends AbstractNameComponent
         if ($thumb === false && ($this->mainPoster === null || $this->mainPoster === '')) {
             return false;
         }
-        if ($thumb === true && ($this->mainPosterThumb === null || $this->mainPosterThumb === '')) {
-            return false;
-        }
         if ($thumb === true) {
-            return $this->mainPosterThumb;
+            return ($this->mainPosterThumb === null || $this->mainPosterThumb === '')
+                ? false
+                : $this->mainPosterThumb;
         }
         return $this->mainPoster;
     }
@@ -61,7 +60,7 @@ class NameMedia extends AbstractNameComponent
     public function savephoto(string $path, bool $thumb = true): bool
     {
         $photoUrl = $this->photo($thumb);
-        if ($photoUrl === false || $photoUrl === null || $photoUrl === '') {
+        if ($photoUrl === false || $photoUrl === '') {
             return false;
         }
 

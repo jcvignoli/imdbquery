@@ -25,7 +25,7 @@ use Psr\SimpleCache\CacheInterface;
  * @phpstan-type ComingSoonStreamingItemDef array{id: string, title: string, type: string, year: int, description: string, runtime: int, rating: float, votes: int, metacritic: int, plot: string, thumbUrl: string, credits: ComingSoonStreamingCreditsDef}
  * @phpstan-type ComingSoonStreamingDef array{listId: string, listName: string, listCreateDate: string, listLastModifiedDate: string, items: list<ComingSoonStreamingItemDef>}|array{}
  */
-class Calendar extends MdbBase
+final class Calendar extends MdbBase
 {
     /**
      * @param Config|null $config OPTIONAL override default config

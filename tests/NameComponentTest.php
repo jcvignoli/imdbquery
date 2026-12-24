@@ -20,6 +20,7 @@ use Imdb\NameSearchAdvanced;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Psr\SimpleCache\CacheInterface;
+use stdClass;
 
 /**
  * Tests for Name, NameSearch, NameSearchAdvanced component delegation and NameHydrator helpers.
@@ -159,10 +160,7 @@ class NameComponentTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->willReturn($mockResponse);
+        $graphql = new GraphQL($this->createFakeCache([$mockResponse]), new NullLogger(), $this->config);
 
         $cache = self::createStub(CacheInterface::class);
         $executor = new NameSearchExecutor($graphql, $this->config, new NullLogger(), $cache);
@@ -209,10 +207,8 @@ class NameComponentTest extends TestCase
      */
     public function testNameProfileHeightRoundsImperialAndMetric(): void
     {
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->willReturn((object) [
+        $cache = $this->createFakeCache([
+            (object) [
                 'name' => (object) [
                     'height' => (object) [
                         'measurement' => (object) [
@@ -220,13 +216,10 @@ class NameComponentTest extends TestCase
                         ],
                     ],
                 ],
-            ]);
+            ],
+        ]);
 
-        $name = new Name('0000206', new Config());
-        $reflection = new \ReflectionClass($name);
-        $prop = $reflection->getProperty('graphql');
-        $prop->setAccessible(true);
-        $prop->setValue($name, $graphql);
+        $name = new Name('0000206', new Config(), null, $cache);
 
         $height = $name->height();
         $this->assertSame(['imperial' => ['feet' => 6, 'inches' => 2.6], 'metric' => 189], $height);
@@ -239,10 +232,8 @@ class NameComponentTest extends TestCase
      */
     public function testNameBioSpouseOmitsFromAndToDates(): void
     {
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->willReturn((object) [
+        $cache = $this->createFakeCache([
+            (object) [
                 'name' => (object) [
                     'spouses' => [
                         (object) [
@@ -263,13 +254,10 @@ class NameComponentTest extends TestCase
                         ],
                     ],
                 ],
-            ]);
+            ],
+        ]);
 
-        $name = new Name('0000206', new Config());
-        $reflection = new \ReflectionClass($name);
-        $prop = $reflection->getProperty('graphql');
-        $prop->setAccessible(true);
-        $prop->setValue($name, $graphql);
+        $name = new Name('0000206', new Config(), null, $cache);
 
         $spouses = $name->spouse();
         $this->assertCount(1, $spouses);
@@ -281,5 +269,70 @@ class NameComponentTest extends TestCase
         $this->assertSame(['separated'], $spouses[0]['comment']);
         $this->assertSame(2, $spouses[0]['children']);
         $this->assertSame('true', $spouses[0]['current']);
+    }
+
+    /**
+     * Create an in-memory PSR-16 cache returning queued JSON-encoded responses.
+     *
+     * @param list<stdClass> $responses
+     * @return CacheInterface
+     */
+    private function createFakeCache(array $responses): CacheInterface
+    {
+        return new class ($responses) implements CacheInterface {
+            /** @var list<stdClass> */
+            private array $queue;
+
+            /** @param list<stdClass> $responses */
+            public function __construct(array $responses)
+            {
+                $this->queue = $responses;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                $next = array_shift($this->queue);
+                return $next !== null ? json_encode($next) : $default;
+            }
+
+            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            /**
+             * @param iterable<mixed, mixed> $values
+             * @param int|\DateInterval|null $ttl
+             */
+            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
     }
 }

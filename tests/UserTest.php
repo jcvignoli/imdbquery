@@ -11,12 +11,13 @@ declare(strict_types=1);
 namespace Imdb\Tests;
 
 use Imdb\Config;
-use Imdb\GraphQL;
 use Imdb\Image;
 use Imdb\User;
 use Imdb\User\UserHydrator;
 use Imdb\User\UserQueries;
 use PHPUnit\Framework\TestCase;
+use Psr\SimpleCache\CacheInterface;
+use stdClass;
 
 /**
  * Tests for User architecture: queries, hydrator, components, and delegation.
@@ -148,34 +149,30 @@ class UserTest extends TestCase
      */
     public function testUserDelegationWithMockedGraphQL(): void
     {
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->exactly(3))
-            ->method('query')
-            ->willReturnOnConsecutiveCalls(
-                (object) [
-                    'predefinedList' => (object) [
-                        'id' => 'ls1',
-                        'name' => (object) ['originalText' => 'Watchlist'],
-                        'items' => (object) ['edges' => []],
-                    ],
+        $cache = new class ([
+            (object) [
+                'predefinedList' => (object) [
+                    'id' => 'ls1',
+                    'name' => (object) ['originalText' => 'Watchlist'],
+                    'items' => (object) ['edges' => []],
                 ],
-                (object) ['predefinedList' => null],
-                (object) [
-                    'lists' => (object) [
-                        'edges' => [
-                            (object) [
-                                'node' => (object) [
-                                    'id' => 'ls2',
-                                    'name' => (object) ['originalText' => 'Sci-Fi'],
-                                    'items' => (object) [
-                                        'edges' => [
-                                            (object) [
-                                                'node' => (object) [
-                                                    'item' => (object) [
-                                                        'id' => 'tt0133093',
-                                                        'titleText' => (object) ['text' => 'The Matrix'],
-                                                        'titleType' => (object) ['text' => 'Movie'],
-                                                    ],
+            ],
+            (object) ['predefinedList' => null],
+            (object) [
+                'lists' => (object) [
+                    'edges' => [
+                        (object) [
+                            'node' => (object) [
+                                'id' => 'ls2',
+                                'name' => (object) ['originalText' => 'Sci-Fi'],
+                                'items' => (object) [
+                                    'edges' => [
+                                        (object) [
+                                            'node' => (object) [
+                                                'item' => (object) [
+                                                    'id' => 'tt0133093',
+                                                    'titleText' => (object) ['text' => 'The Matrix'],
+                                                    'titleType' => (object) ['text' => 'Movie'],
                                                 ],
                                             ],
                                         ],
@@ -184,14 +181,65 @@ class UserTest extends TestCase
                             ],
                         ],
                     ],
-                ]
-            );
+                ],
+            ],
+        ]) implements CacheInterface {
+            /** @var list<stdClass> */
+            private array $queue;
 
-        $user = new User('ur285331', new Config());
-        $reflection = new \ReflectionClass($user);
-        $prop = $reflection->getProperty('graphql');
-        $prop->setAccessible(true);
-        $prop->setValue($user, $graphql);
+            /** @param list<stdClass> $responses */
+            public function __construct(array $responses)
+            {
+                $this->queue = $responses;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                $next = array_shift($this->queue);
+                return $next !== null ? json_encode($next) : $default;
+            }
+
+            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            /**
+             * @param iterable<mixed, mixed> $values
+             * @param int|\DateInterval|null $ttl
+             */
+            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+
+        $user = new User('ur285331', new Config(), null, $cache);
 
         $watch = $user->watch();
         $this->assertSame('ls1', $watch['id'] ?? null);

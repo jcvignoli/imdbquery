@@ -13,6 +13,7 @@ namespace Imdb;
 use Closure;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
+use Exception;
 use stdClass;
 
 /**
@@ -21,7 +22,7 @@ use stdClass;
  * @see Cache
  * @see Request
  */
-class GraphQL
+final class GraphQL
 {
     /**
      * In-memory (L1) cache of decoded GraphQL responses for this instance.

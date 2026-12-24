@@ -21,7 +21,7 @@ use Imdb\Keyword\KeywordQueries;
  * @see \Imdb\KeywordSearch
  * @phpstan-import-type KeywordSearchResult from \Imdb\KeywordSearch
  */
-class KeywordSearchExecutor
+final class KeywordSearchExecutor
 {
     /**
      * @param GraphQL $graphql GraphQL client

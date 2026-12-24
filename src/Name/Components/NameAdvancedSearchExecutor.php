@@ -21,7 +21,7 @@ use Imdb\Name\NameQueries;
  *
  * @see \Imdb\NameSearchAdvanced
  */
-class NameAdvancedSearchExecutor
+final class NameAdvancedSearchExecutor
 {
     /**
      * @param GraphQL $graphql GraphQL client

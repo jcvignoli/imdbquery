@@ -25,7 +25,7 @@ use Imdb\Name\NameQueries;
  * @phpstan-import-type MiniBioDef from \Imdb\Name
  * @phpstan-import-type OtherWorkDef from \Imdb\Name
  */
-class NameBio extends AbstractNameComponent
+final class NameBio extends AbstractNameComponent
 {
     /**
      * Get the birth name.
@@ -102,7 +102,7 @@ class NameBio extends AbstractNameComponent
      * @phpstan-return BirthDateDef
      * @see IMDB person page /bio
      */
-    public function born(): ?array
+    public function born(): array
     {
         $data = $this->graphql->query(NameQueries::QUERY_BIRTH_DATE, 'BirthDate', ['id' => "nm$this->imdbID"]);
         $date = NameHydrator::extractDateComponents($data->name->birthDate->dateComponents ?? null);

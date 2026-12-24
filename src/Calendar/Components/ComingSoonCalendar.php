@@ -23,7 +23,7 @@ use stdClass;
  * @see \Imdb\Calendar
  * @phpstan-import-type ComingSoonDef from Calendar
  */
-class ComingSoonCalendar
+final class ComingSoonCalendar
 {
     /**
      * @param GraphQL $graphql GraphQL client

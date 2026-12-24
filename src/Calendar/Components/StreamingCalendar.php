@@ -24,7 +24,7 @@ use stdClass;
  * @see \Imdb\Calendar
  * @phpstan-import-type ComingSoonStreamingDef from Calendar
  */
-class StreamingCalendar
+final class StreamingCalendar
 {
     /**
      * @param GraphQL $graphql GraphQL client

@@ -19,6 +19,9 @@ use Imdb\CompanySearch;
 use Imdb\Config;
 use Imdb\GraphQL;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Psr\SimpleCache\CacheInterface;
+use stdClass;
 
 /**
  * Tests for Company and CompanySearch architecture: queries, hydrator, components, and delegation.
@@ -147,10 +150,7 @@ class CompanyTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->exactly(2))
-            ->method('query')
-            ->willReturnOnConsecutiveCalls($companyResponse, (object) []);
+        $graphql = $this->createGraphQL([$companyResponse, (object) []]);
 
         $profile = new CompanyProfile($graphql);
         $info = $profile->companyInfo('co0002663');
@@ -204,10 +204,7 @@ class CompanyTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->willReturn($searchResponse);
+        $graphql = $this->createGraphQL([$searchResponse]);
 
         $executor = new CompanySearchExecutor($graphql, new Config());
 
@@ -246,5 +243,72 @@ class CompanyTest extends TestCase
             ['currentRank' => 10, 'changeDirection' => null, 'difference' => 0],
             $hydrated['meterRanking']
         );
+    }
+
+    /**
+     * Create a real GraphQL instance backed by an in-memory PSR-16 cache returning queued responses.
+     *
+     * @param list<stdClass> $responses
+     * @return GraphQL
+     */
+    private function createGraphQL(array $responses): GraphQL
+    {
+        $cache = new class ($responses) implements CacheInterface {
+            /** @var list<stdClass> */
+            private array $queue;
+
+            /** @param list<stdClass> $responses */
+            public function __construct(array $responses)
+            {
+                $this->queue = $responses;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                $next = array_shift($this->queue);
+                return $next !== null ? json_encode($next) : $default;
+            }
+
+            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            /**
+             * @param iterable<mixed, mixed> $values
+             * @param int|\DateInterval|null $ttl
+             */
+            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+
+        return new GraphQL($cache, new NullLogger(), new Config());
     }
 }

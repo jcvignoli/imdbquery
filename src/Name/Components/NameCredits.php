@@ -22,7 +22,7 @@ use Imdb\Name\NameQueries;
  * @phpstan-import-type KnownForDef from \Imdb\Name
  * @phpstan-import-type NameCreditsDef from \Imdb\Name
  */
-class NameCredits extends AbstractNameComponent
+final class NameCredits extends AbstractNameComponent
 {
     /**
      * Get all awards for a name.

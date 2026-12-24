@@ -22,7 +22,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type CreditsArrayDef from Title
  * @phpstan-import-type PrincipalCreditsDef from Title
  */
-class TitleCredits extends AbstractTitleComponent
+final class TitleCredits extends AbstractTitleComponent
 {
     /**
      * Get the PrincipalCredits for this title (limited to 3 items per category)

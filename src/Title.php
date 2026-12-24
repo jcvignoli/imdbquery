@@ -60,7 +60,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-type GoofDef array<array-key, array<array{content: string|null, isSpoiler: bool}>>
  * @phpstan-type SoundtrackDef list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
  */
-class Title extends MdbBase
+final class Title extends MdbBase
 {
     protected Image $imageFunctions;
     protected ?string $mainPlotoutline = null;
@@ -189,10 +189,10 @@ class Title extends MdbBase
 
     /**
      * Get movie rating
-     * @return int|float or 0
+     * @return float or 0.0
      * @see IMDB page / (TitlePage)
      */
-    public function rating(): int|float
+    public function rating(): float
     {
         if ($this->mainRating === 0.0) {
             $query = TitleQueries::QUERY_RATING;
@@ -841,10 +841,10 @@ class Title extends MdbBase
     /**
      * Get the main photo image url for thumbnail or full size
      * @param bool $thumb get the thumbnail (height: 281) or large (max 1000 pixels)
-     * @return string|false|null photo (string URL if found, FALSE otherwise)
+     * @return string|false photo (string URL if found, FALSE otherwise)
      * @see IMDB page / (TitlePage)
      */
-    public function photo(bool $thumb = true): string|bool|null
+    public function photo(bool $thumb = true): string|bool
     {
         return $this->media()->photo($thumb);
     }

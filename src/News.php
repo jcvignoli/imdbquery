@@ -19,7 +19,7 @@ use Imdb\Image;
  * https://www.imdb.com/trailers/
  * @Note thumbnail width and height are set in config, one setting for all methods!
  */
-class News extends MdbBase
+final class News extends MdbBase
 {
     protected readonly int $newImageWidth;
     protected readonly int $newImageHeight;

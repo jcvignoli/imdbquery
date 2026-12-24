@@ -20,7 +20,7 @@ use Psr\SimpleCache\CacheInterface;
  * https://www.imdb.com/trailers/
  * @Note thumbnail width and height are set in config, one setting for all methods!
  */
-class Trailers extends MdbBase
+final class Trailers extends MdbBase
 {
     /**
      * @param Config|null $config OPTIONAL override default config

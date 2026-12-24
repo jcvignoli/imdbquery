@@ -21,7 +21,7 @@ use Psr\SimpleCache\CacheInterface;
  * https://www.imdb.com/chart
  * @Note thumbnail width and height are set in config, one setting for all methods!
  */
-class Chart extends MdbBase
+final class Chart extends MdbBase
 {
     /**
      * @param Config|null $config OPTIONAL override default config

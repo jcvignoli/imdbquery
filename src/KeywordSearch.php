@@ -20,7 +20,7 @@ use Imdb\Keyword\Components\KeywordSearchExecutor;
  *     totalTitles: int|null
  * }>|array{}
  */
-class KeywordSearch extends MdbBase
+final class KeywordSearch extends MdbBase
 {
     /**
      * Get the keyword search executor component.

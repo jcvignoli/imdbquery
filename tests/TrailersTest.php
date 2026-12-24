@@ -19,7 +19,10 @@ use Imdb\Trailers\Components\TrendingTrailers;
 use Imdb\Trailers\TrailersHydrator;
 use Imdb\Trailers\TrailersQueries;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Psr\SimpleCache\CacheInterface;
 use ReflectionClass;
+use stdClass;
 
 /**
  * Tests for Trailers architecture: TrailersQueries, TrailersHydrator, components, and delegation.
@@ -94,11 +97,7 @@ class TrailersTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->with(TrailersQueries::QUERY_RECENT_VIDEO, 'RecentVideo')
-            ->willReturn($mockResponse);
+        $graphql = $this->createGraphQL([$mockResponse]);
 
         $component = new RecentTrailers($graphql, new Image(), 140, 207);
         $results = $component->recentVideo();
@@ -154,11 +153,7 @@ class TrailersTest extends TestCase
             ],
         ];
 
-        $graphql = $this->createMock(GraphQL::class);
-        $graphql->expects($this->once())
-            ->method('query')
-            ->with(TrailersQueries::QUERY_TRENDING_VIDEO, 'TrendingVideo')
-            ->willReturn($mockResponse);
+        $graphql = $this->createGraphQL([$mockResponse]);
 
         $component = new TrendingTrailers($graphql, new Image(), 140, 207);
         $results = $component->trendingVideo();
@@ -183,5 +178,72 @@ class TrailersTest extends TestCase
     {
         $this->assertNull(TrailersHydrator::buildThumbUrl(null, new Image(), 140, 207));
         $this->assertNull(TrailersHydrator::buildThumbUrl((object) ['url' => ''], new Image(), 140, 207));
+    }
+
+    /**
+     * Create a real GraphQL instance backed by an in-memory PSR-16 cache returning queued responses.
+     *
+     * @param list<stdClass> $responses
+     * @return GraphQL
+     */
+    private function createGraphQL(array $responses): GraphQL
+    {
+        $cache = new class ($responses) implements CacheInterface {
+            /** @var list<stdClass> */
+            private array $queue;
+
+            /** @param list<stdClass> $responses */
+            public function __construct(array $responses)
+            {
+                $this->queue = $responses;
+            }
+
+            public function get(string $key, mixed $default = null): mixed
+            {
+                $next = array_shift($this->queue);
+                return $next !== null ? json_encode($next) : $default;
+            }
+
+            public function set(string $key, mixed $value, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function delete(string $key): bool
+            {
+                return true;
+            }
+
+            public function clear(): bool
+            {
+                return true;
+            }
+
+            public function getMultiple(iterable $keys, mixed $default = null): iterable
+            {
+                return [];
+            }
+
+            /**
+             * @param iterable<mixed, mixed> $values
+             * @param int|\DateInterval|null $ttl
+             */
+            public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
+            {
+                return true;
+            }
+
+            public function deleteMultiple(iterable $keys): bool
+            {
+                return true;
+            }
+
+            public function has(string $key): bool
+            {
+                return false;
+            }
+        };
+
+        return new GraphQL($cache, new NullLogger(), new Config());
     }
 }

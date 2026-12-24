@@ -21,7 +21,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type TitleVideoDef from Title
  * @phpstan-import-type TrailerDef from Title
  */
-class TitleMedia extends AbstractTitleComponent
+final class TitleMedia extends AbstractTitleComponent
 {
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
@@ -29,10 +29,10 @@ class TitleMedia extends AbstractTitleComponent
     /**
      * Get the main photo image url for thumbnail or full size
      * @param bool $thumb get the thumbnail (height: 281) or large (max 1000 pixels)
-     * @return string|false|null photo (string URL if found, FALSE otherwise)
+     * @return string|false photo (string URL if found, FALSE otherwise)
      * @see IMDB page / (TitlePage)
      */
-    public function photo(bool $thumb = true): string|bool|null
+    public function photo(bool $thumb = true): string|bool
     {
         if ($this->mainPoster === null || $this->mainPoster === '') {
             $this->populatePoster();
@@ -40,11 +40,10 @@ class TitleMedia extends AbstractTitleComponent
         if (!$thumb && ($this->mainPoster === null || $this->mainPoster === '')) {
             return false;
         }
-        if ($thumb && ($this->mainPosterThumb === null || $this->mainPosterThumb === '')) {
-            return false;
-        }
         if ($thumb) {
-            return $this->mainPosterThumb;
+            return ($this->mainPosterThumb === null || $this->mainPosterThumb === '')
+                ? false
+                : $this->mainPosterThumb;
         }
         return $this->mainPoster;
     }
@@ -60,7 +59,7 @@ class TitleMedia extends AbstractTitleComponent
     public function savephoto(string $path, bool $thumb = true): bool
     {
         $photoUrl = $this->photo($thumb);
-        if ($photoUrl === false || $photoUrl === null || $photoUrl === '') {
+        if ($photoUrl === false || $photoUrl === '') {
             return false;
         }
 

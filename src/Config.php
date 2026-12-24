@@ -13,7 +13,7 @@ namespace Imdb;
 /**
  * Configuration class
  */
-class Config
+final class Config
 {
     #========================================================[ Cache options]===
     /**

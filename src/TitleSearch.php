@@ -17,7 +17,7 @@ use Imdb\Title\Components\TitleSearchExecutor;
  *
  * @phpstan-type SearchArray list<array{imdbid: string, title: string|null, originalTitle: string|null, year: string|null, movietype: string|null, titleSearchObject: \Imdb\Title}>
  */
-class TitleSearch extends MdbBase
+final class TitleSearch extends MdbBase
 {
     /**
      * Get the title search executor component.

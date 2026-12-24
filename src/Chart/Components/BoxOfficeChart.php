@@ -21,7 +21,7 @@ use stdClass;
  *
  * @see \Imdb\Chart
  */
-class BoxOfficeChart
+final class BoxOfficeChart
 {
     /**
      * @param GraphQL $graphql GraphQL client

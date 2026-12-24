@@ -22,7 +22,7 @@ use Imdb\Name\NameQueries;
  * @phpstan-import-type PubMovieDef from \Imdb\Name
  * @phpstan-import-type PubPortrayalDef from \Imdb\Name
  */
-class NamePublicity extends AbstractNameComponent
+final class NamePublicity extends AbstractNameComponent
 {
     /**
      * Print media about this person.

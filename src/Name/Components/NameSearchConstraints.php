@@ -17,7 +17,7 @@ use DateTime;
  *
  * @see \Imdb\NameSearchAdvanced
  */
-class NameSearchConstraints
+final class NameSearchConstraints
 {
     /**
      * Check input parameters and build constraints.

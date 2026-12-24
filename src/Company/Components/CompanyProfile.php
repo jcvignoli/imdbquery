@@ -20,7 +20,7 @@ use Imdb\GraphQL;
  * @see \Imdb\Company
  * @phpstan-import-type CompanyInfoResult from \Imdb\Company
  */
-class CompanyProfile
+final class CompanyProfile
 {
     /**
      * @param GraphQL $graphql GraphQL client

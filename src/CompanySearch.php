@@ -22,7 +22,7 @@ use Imdb\Company\Components\CompanySearchExecutor;
  *     type: string
  * }>
  */
-class CompanySearch extends MdbBase
+final class CompanySearch extends MdbBase
 {
     /**
      * Get the company search executor component.

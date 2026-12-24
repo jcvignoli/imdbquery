@@ -52,7 +52,7 @@ use Imdb\Company\Components\CompanyProfile;
  *      }>
  * }
  */
-class Company extends MdbBase
+final class Company extends MdbBase
 {
     /**
      * Get the company profile component.

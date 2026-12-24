@@ -19,7 +19,7 @@ use Psr\SimpleCache\CacheInterface;
  *
  * @phpstan-type TitleCombinedMainDef array{title: string|null, originalTitle: string|null, imdbid: string, reDirectId: string|false, movieType: string|null, year: int|string|null, endYear: int|string|null, imgThumb: string|null, imgFull: string|null, runtime: int|float, rating: float|int, genre: list<array{mainGenre: string|null, subGenre: list<string>}>|null, plotoutline: string|null, credits: array<string, list<array{name: string|null, imdbid: string|null}>>|null}|array{}
  */
-class TitleCombined extends MdbBase
+final class TitleCombined extends MdbBase
 {
     /**
      * @param string $id IMDb ID. e.g. 285331 for https://www.imdb.com/title/tt0285331/

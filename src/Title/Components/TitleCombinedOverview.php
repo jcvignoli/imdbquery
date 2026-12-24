@@ -22,7 +22,7 @@ use Imdb\Title\TitleQueries;
  * @see \Imdb\TitleCombined
  * @phpstan-import-type TitleCombinedMainDef from TitleCombined
  */
-class TitleCombinedOverview
+final class TitleCombinedOverview
 {
     /**
      * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)

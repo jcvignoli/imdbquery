@@ -21,7 +21,7 @@ use Imdb\Title\TitleQueries;
  *
  * @see \Imdb\TitleSearchAdvanced
  */
-class TitleAdvancedSearchExecutor
+final class TitleAdvancedSearchExecutor
 {
     /**
      * @param GraphQL $graphql GraphQL client

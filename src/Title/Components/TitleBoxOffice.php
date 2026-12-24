@@ -22,7 +22,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type CompCredits from Title
  * @phpstan-import-type GrossDef from Title
  */
-class TitleBoxOffice extends AbstractTitleComponent
+final class TitleBoxOffice extends AbstractTitleComponent
 {
     /**
      * Info about Production Companies

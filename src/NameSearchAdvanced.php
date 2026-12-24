@@ -18,7 +18,7 @@ use Psr\SimpleCache\CacheInterface;
 /**
  * Name Search Advanced Class for advanced searches
  */
-class NameSearchAdvanced extends MdbBase
+final class NameSearchAdvanced extends MdbBase
 {
     /**
      * @param Config|null $config OPTIONAL override default config

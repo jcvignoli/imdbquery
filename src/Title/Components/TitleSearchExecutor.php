@@ -24,7 +24,7 @@ use Psr\SimpleCache\CacheInterface;
  * @see \Imdb\TitleSearch
  * @phpstan-import-type SearchArray from \Imdb\TitleSearch
  */
-class TitleSearchExecutor
+final class TitleSearchExecutor
 {
     /**
      * @param GraphQL $graphql GraphQL client

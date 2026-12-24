@@ -23,7 +23,7 @@ use Imdb\User\UserQueries;
  * @phpstan-import-type PredefinedUserListDef from \Imdb\User
  * @phpstan-import-type CustomUserListDef from \Imdb\User
  */
-class UserLists
+final class UserLists
 {
     /**
      * @param GraphQL $graphql GraphQL client

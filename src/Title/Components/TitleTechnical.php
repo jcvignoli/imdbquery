@@ -30,7 +30,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type TitleExtSitesDef from Title
  * @phpstan-import-type TitleRankDef from Title
  */
-class TitleTechnical extends AbstractTitleComponent
+final class TitleTechnical extends AbstractTitleComponent
 {
     /**
      * Retrieve all runtimes and their descriptions

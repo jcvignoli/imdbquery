@@ -21,7 +21,7 @@ use Imdb\GraphQL;
  * @see \Imdb\CompanySearch
  * @phpstan-import-type CompanySearchResult from \Imdb\CompanySearch
  */
-class CompanySearchExecutor
+final class CompanySearchExecutor
 {
     /**
      * @param GraphQL $graphql GraphQL client

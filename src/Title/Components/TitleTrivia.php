@@ -21,7 +21,7 @@ use Imdb\Title\TitleQueries;
  * @phpstan-import-type SoundtrackDef from Title
  * @phpstan-import-type TriviaArrayDef from Title
  */
-class TitleTrivia extends AbstractTitleComponent
+final class TitleTrivia extends AbstractTitleComponent
 {
     /**
      * Get the Crazy Credits

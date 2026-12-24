@@ -13,12 +13,13 @@ namespace Imdb;
 use FilesystemIterator;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
+use Exception;
 
 /**
  * File caching
  * Caches files to disk in cacheDir optionally gzipping if cacheUseZip
  */
-class Cache implements CacheInterface
+final class Cache implements CacheInterface
 {
     private const UNSAFE_KEY_CHARS = ['/', '\\', '?', '%', '*', ':', '|', '"', '<', '>'];
 

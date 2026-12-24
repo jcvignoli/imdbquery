@@ -20,7 +20,7 @@ use Imdb\Title\TitleQueries;
  * @see \Imdb\Title
  * @phpstan-import-type EpisodeDef from Title
  */
-class TitleEpisodes extends AbstractTitleComponent
+final class TitleEpisodes extends AbstractTitleComponent
 {
     /**
      * Get the series episode(s)

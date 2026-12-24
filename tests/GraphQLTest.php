@@ -11,10 +11,10 @@ declare(strict_types=1);
 namespace Imdb\Tests;
 
 use Imdb\Config;
-use Imdb\Exception;
 use Imdb\GraphQL;
 use Imdb\Request;
 use PHPUnit\Framework\TestCase;
+use Exception;
 use Psr\Log\NullLogger;
 use Psr\SimpleCache\CacheInterface;
 
@@ -25,6 +25,134 @@ use Psr\SimpleCache\CacheInterface;
  */
 class GraphQLTest extends TestCase
 {
+    /** @var resource|null */
+    private static $serverProcess = null;
+
+    private static string $serverUrl = '';
+    private static string $routerFile = '';
+    private static string $hitCountFile = '';
+
+    /**
+     * Start a local PHP built-in HTTP server for real Request + cURL testing without external network calls.
+     *
+     * @return void
+     */
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+
+        $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+        if ($socket === false) {
+            self::fail("Unable to bind local test port: {$errstr} ({$errno})");
+        }
+        $address = stream_socket_get_name($socket, false);
+        fclose($socket);
+        if (!is_string($address)) {
+            self::fail('Unable to determine local test server address.');
+        }
+
+        self::$serverUrl = 'http://' . $address . '/';
+        $tmpDir = sys_get_temp_dir();
+        $hitTmp = tempnam($tmpDir, 'gql_hits_');
+        self::$hitCountFile = $hitTmp !== false ? $hitTmp : ($tmpDir . '/gql_hits_' . uniqid());
+        file_put_contents(self::$hitCountFile, '0');
+        $routerTmp = tempnam($tmpDir, 'gql_router_');
+        self::$routerFile = $routerTmp !== false ? $routerTmp : ($tmpDir . '/gql_router_' . uniqid() . '.php');
+
+        $hitFileExport = var_export(self::$hitCountFile, true);
+        $routerCode = <<<PHP
+<?php
+\$hitFile = {$hitFileExport};
+\$count = (int) file_get_contents(\$hitFile);
+file_put_contents(\$hitFile, (string) (\$count + 1));
+
+\$raw = file_get_contents('php://input');
+\$payload = is_string(\$raw) ? json_decode(\$raw, true) : [];
+\$op = is_array(\$payload) ? (\$payload['operationName'] ?? '') : '';
+
+switch (\$op) {
+    case 'TitleQuery':
+        http_response_code(200);
+        header('Content-Type: application/json');
+        echo '{"data":{"title":{"id":"tt0133093"}}}';
+        break;
+    case 'NameQuery':
+        http_response_code(200);
+        header('Content-Type: application/json');
+        echo '{"data":{"name":{"id":"nm0000206"}}}';
+        break;
+    case 'TestQuery':
+        http_response_code(500);
+        echo 'Internal Server Error';
+        break;
+    case 'QueryA':
+        http_response_code(503);
+        echo 'Service Unavailable';
+        break;
+    case 'QueryB':
+        http_response_code(200);
+        header('Content-Type: application/json');
+        echo '{"errors":[{"message":"PersistedQueryNotFound"}]}';
+        break;
+    case 'PartialQuery':
+        http_response_code(200);
+        header('Content-Type: application/json');
+        echo '{"data":{"title":{"id":"tt0133093"}},"errors":[{"message":"Minor field error"}]}';
+        break;
+    default:
+        http_response_code(404);
+        echo 'Unknown operation';
+        break;
+}
+PHP;
+        file_put_contents(self::$routerFile, $routerCode);
+
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ];
+        $proc = proc_open([PHP_BINARY, '-S', $address, self::$routerFile], $descriptors, $pipes);
+        if (!is_resource($proc)) {
+            self::fail('Failed to start local PHP test server.');
+        }
+        self::$serverProcess = $proc;
+
+        // Wait briefly until the local socket accepts connections
+        $deadline = microtime(true) + 3.0;
+        while (microtime(true) < $deadline) {
+            $conn = @fsockopen('127.0.0.1', (int) explode(':', $address)[1], $e1, $e2, 0.1);
+            if (is_resource($conn)) {
+                fclose($conn);
+                return;
+            }
+            usleep(20000);
+        }
+
+        self::fail('Local PHP test server did not become ready in time.');
+    }
+
+    /**
+     * Stop the local PHP built-in HTTP server and remove temporary files.
+     *
+     * @return void
+     */
+    public static function tearDownAfterClass(): void
+    {
+        if (is_resource(self::$serverProcess)) {
+            proc_terminate(self::$serverProcess);
+            proc_close(self::$serverProcess);
+            self::$serverProcess = null;
+        }
+        if (self::$routerFile !== '' && is_file(self::$routerFile)) {
+            @unlink(self::$routerFile);
+        }
+        if (self::$hitCountFile !== '' && is_file(self::$hitCountFile)) {
+            @unlink(self::$hitCountFile);
+        }
+
+        parent::tearDownAfterClass();
+    }
     /**
      * Create an in-memory PSR-16 cache double that records get/set calls.
      *
@@ -92,90 +220,26 @@ class GraphQLTest extends TestCase
     }
 
     /**
-     * Create a fake Request stub returning preconfigured status and body responses.
-     *
-     * @param Config $config
-     * @param array<int, array{status: int|null, body: string|false}> $responses
-     * @return Request&object{postCalls: int, headers: array<int, string>}
-     */
-    private function createFakeRequest(Config $config, array $responses): Request
-    {
-        return new class ($config, $responses) extends Request {
-            public int $postCalls = 0;
-
-            /** @var array<int, string> */
-            public array $headers = [];
-
-            /** @var array<int, array{status: int|null, body: string|false}> */
-            private array $queue;
-
-            /** @var array{status: int|null, body: string|false} */
-            private array $current = ['status' => 200, 'body' => '{"data":{}}'];
-
-            /**
-             * @param Config $config
-             * @param array<int, array{status: int|null, body: string|false}> $responses
-             */
-            public function __construct(Config $config, array $responses)
-            {
-                parent::__construct('https://example.invalid/', $config);
-                $this->queue = $responses;
-            }
-
-            public function addHeaderLine(string $name, string $value): void
-            {
-                $this->headers[] = "{$name}: {$value}";
-            }
-
-            public function post(string|array $content): bool
-            {
-                $this->postCalls++;
-                $next = array_shift($this->queue);
-                if ($next !== null) {
-                    $this->current = $next;
-                }
-                return $this->current['body'] !== false;
-            }
-
-            public function getStatus(): ?int
-            {
-                return $this->current['status'];
-            }
-
-            public function getResponseBody(): string|false
-            {
-                return $this->current['body'];
-            }
-
-            public function getLastResponseHeaders(): array
-            {
-                return ['HTTP/1.1 ' . ($this->current['status'] ?? 0)];
-            }
-        };
-    }
-
-    /**
      * Verify L1 in-memory cache, Request reuse across queries, and PSR-16-safe cache keys.
      *
      * @return void
      */
     public function testMemoryCacheReuseRequestAndPsr16SafeKey(): void
     {
+        file_put_contents(self::$hitCountFile, '0');
+
         $config = new Config();
+        $config->apiUrl = self::$serverUrl;
         $cache = $this->createMemoryCache();
-        $fakeRequest = $this->createFakeRequest($config, [
-            ['status' => 200, 'body' => '{"data":{"title":{"id":"tt0133093"}}}'],
-            ['status' => 200, 'body' => '{"data":{"name":{"id":"nm0000206"}}}'],
-        ]);
 
         $factoryCalls = 0;
         $graphql = new GraphQL(
             $cache,
             new NullLogger(),
             $config,
-            function () use (&$factoryCalls, $fakeRequest): Request {
+            function (string $url, Config $cfg) use (&$factoryCalls): Request {
                 $factoryCalls++;
-                return $fakeRequest;
+                return new Request($url, $cfg);
             }
         );
 
@@ -189,7 +253,7 @@ class GraphQLTest extends TestCase
 
         // Request factory called once (connection/request reused across both HTTP queries)
         $this->assertSame(1, $factoryCalls);
-        $this->assertSame(2, $fakeRequest->postCalls);
+        $this->assertSame('2', file_get_contents(self::$hitCountFile));
 
         // L1 memory cache prevented a second PSR-16 cache->get() on the repeated query
         $this->assertCount(2, $cache->gets);
@@ -209,13 +273,11 @@ class GraphQLTest extends TestCase
     public function testHttpErrorDoesNotCacheAndThrowsWhenEnabled(): void
     {
         $config = new Config();
+        $config->apiUrl = self::$serverUrl;
         $config->throwHttpExceptions = true;
         $cache = $this->createMemoryCache();
-        $fakeRequest = $this->createFakeRequest($config, [
-            ['status' => 500, 'body' => 'Internal Server Error'],
-        ]);
 
-        $graphql = new GraphQL($cache, new NullLogger(), $config, fn(): Request => $fakeRequest);
+        $graphql = new GraphQL($cache, new NullLogger(), $config);
 
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Failed to retrieve query [TestQuery], IMDb id [tt0133093]');
@@ -235,14 +297,11 @@ class GraphQLTest extends TestCase
     public function testFailedResponsesDoNotPoisonCache(): void
     {
         $config = new Config();
+        $config->apiUrl = self::$serverUrl;
         $config->throwHttpExceptions = false;
         $cache = $this->createMemoryCache();
-        $fakeRequest = $this->createFakeRequest($config, [
-            ['status' => 503, 'body' => 'Service Unavailable'],
-            ['status' => 200, 'body' => '{"errors":[{"message":"PersistedQueryNotFound"}]}'],
-        ]);
 
-        $graphql = new GraphQL($cache, new NullLogger(), $config, fn(): Request => $fakeRequest);
+        $graphql = new GraphQL($cache, new NullLogger(), $config);
 
         $httpFail = $graphql->query('query { a }', 'QueryA');
         $gqlFail = $graphql->query('query { b }', 'QueryB');
@@ -260,12 +319,10 @@ class GraphQLTest extends TestCase
     public function testPartialGraphQLErrorsStillReturnData(): void
     {
         $config = new Config();
+        $config->apiUrl = self::$serverUrl;
         $cache = $this->createMemoryCache();
-        $fakeRequest = $this->createFakeRequest($config, [
-            ['status' => 200, 'body' => '{"data":{"title":{"id":"tt0133093"}},"errors":[{"message":"Minor field error"}]}'],
-        ]);
 
-        $graphql = new GraphQL($cache, new NullLogger(), $config, fn(): Request => $fakeRequest);
+        $graphql = new GraphQL($cache, new NullLogger(), $config);
         $result = $graphql->query('query { title { id } }', 'PartialQuery');
 
         $this->assertSame('tt0133093', $result->title->id);

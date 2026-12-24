@@ -21,7 +21,7 @@ use Imdb\Name\NameQueries;
  * @phpstan-import-type HeightDef from \Imdb\Name
  * @phpstan-import-type ExtSitesDef from \Imdb\Name
  */
-class NameProfile extends AbstractNameComponent
+final class NameProfile extends AbstractNameComponent
 {
     /**
      * Get the name of the person.

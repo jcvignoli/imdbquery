@@ -25,8 +25,8 @@ use Psr\SimpleCache\CacheInterface;
  * @phpstan-type SimpleDateDef array{ day: int|null, month: int|null, year: int|null }
  * @phpstan-type PublicityDef array{ publication: string|null, regionId: string|null, title: string|null, date: SimpleDateDef, reference: string|null, authors: list<string> }|array{}
  * @phpstan-type DateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null }
- * @phpstan-type BirthDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null }|array{}|null
- * @phpstan-type DeathDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null, cause: string|null, status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null }|array{}
+ * @phpstan-type BirthDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null }
+ * @phpstan-type DeathDateDef array{ day: int|null, month: string|null, mon: int|null, year: int|null, place: string|null, cause: string|null, status: 'ALIVE'|'DEAD'|'PRESUMED_DEAD'|null }
  * @phpstan-type RankDef array{ currentRank: int|null, changeDirection: string|null, difference: int|null }|array{}
  * @phpstan-type HeightDef array{ imperial: array{feet: int, inches: float}, metric: int }|array{}
  * @phpstan-type SpouseDef array{ imdb: string|null, name: string|null, dateText: string|null, comment: list<string>, children: int, current: string }
@@ -44,7 +44,7 @@ use Psr\SimpleCache\CacheInterface;
  * @phpstan-type AwardsShort = array{ awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardTitles: list<array{ titleId: string, titleName: string|null, titleNote: string|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null }>, awardNotes: string|null, awardOutcome: string|null }
  * @phpstan-type AwardsWins = array{win?: int, nom?: int}
  */
-class Name extends MdbBase
+final class Name extends MdbBase
 {
     protected Image $imageFunctions;
     protected ?string $fullName = null;
@@ -190,10 +190,10 @@ class Name extends MdbBase
     /**
      * Get the main photo image url for thumbnail or full size
      * @param bool $thumb get the thumbnail (140x207 pixels) or large (max 1000 pixels)
-     * @return string|false|null photo (string URL if found, false otherwise, but can be null)
+     * @return string|false photo (string URL if found, false otherwise)
      * @see IMDB page / (NamePage)
      */
-    public function photo(bool $thumb = true): string|bool|null
+    public function photo(bool $thumb = true): string|bool
     {
         return $this->media()->photo($thumb);
     }
@@ -260,7 +260,7 @@ class Name extends MdbBase
      *         where $monthName is the month name, and $monthInt the month number
      * @see IMDB person page /bio
      */
-    public function born(): ?array
+    public function born(): array
     {
         return $this->biography()->born();
     }
