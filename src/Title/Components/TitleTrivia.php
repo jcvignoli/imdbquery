@@ -19,6 +19,7 @@ use Imdb\Title\TitleQueries;
  *
  * @see \Imdb\Title
  * @phpstan-import-type GoofDef from Title
+ * @phpstan-import-type QuoteDef from Title
  * @phpstan-import-type SoundtrackDef from Title
  * @phpstan-import-type TriviaArrayDef from Title
  */
@@ -77,7 +78,7 @@ final class TitleTrivia extends AbstractTitleComponent
     /**
      * Get the quotes for a given movie
      *
-     * @return array<array<string>|string>
+     * @phpstan-return QuoteDef
      * @see IMDB page /quotes
      */
     public function quote(): array

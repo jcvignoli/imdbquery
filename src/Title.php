@@ -59,6 +59,10 @@ use Imdb\Title\TitleQueries;
  * @phpstan-type LocationDef list<array{real: string|null, movie: list<string>}>
  * @phpstan-type GoofDef array<array-key, array<array{content: string|null, isSpoiler: bool}>>
  * @phpstan-type SoundtrackDef list<array{soundtrack: string, credits: list<string>, creditSplit: array{creditors: list<array{creditType: string|null, name: string, nameId: string|null, attribute: string|null}>, comment: list<string>}}>
+ * @phpstan-type QuoteDef array<int, list<string>>
+ * @phpstan-type LanguageDef list<string>
+ * @phpstan-type CountryDef list<string>
+ * @phpstan-type TaglineDef list<string>
  */
 final class Title extends MdbBase
 {
@@ -73,7 +77,7 @@ final class Title extends MdbBase
     protected int $mainRatingVotes = 0;
     /** @phpstan-var PlotDef */
     protected array $plot = array();
-    /** @var string[] */
+    /** @phpstan-var TaglineDef */
     protected array $taglines = array();
     private ?TitleMedia $mediaComponent = null;
 
@@ -274,7 +278,7 @@ final class Title extends MdbBase
 
     /**
      * Get all available taglines for the movie
-     * @return string[] taglines
+     * @phpstan-return TaglineDef taglines
      * @see IMDB page /taglines
      */
     public function tagline(): array
@@ -291,7 +295,7 @@ final class Title extends MdbBase
                 count($data->title->taglines->edges) > 0
             ) {
                 foreach ($data->title->taglines->edges as $edge) {
-                    if (isset($edge->node->text) && $edge->node->text !== '') {
+                    if (isset($edge->node->text) && is_string($edge->node->text) && $edge->node->text !== '') {
                         $this->taglines[] = $edge->node->text;
                     }
                 }
@@ -940,7 +944,7 @@ final class Title extends MdbBase
 
     /**
      * Get all spoken languages spoken in this title
-     * @return string[]
+     * @phpstan-return LanguageDef
      * @see IMDB page / (TitlePage)
      */
     public function language(): array
@@ -960,7 +964,7 @@ final class Title extends MdbBase
 
     /**
      * Get country of origin
-     * @return string[]
+     * @phpstan-return CountryDef
      * @see IMDB page / (TitlePage)
      */
     public function country(): array
@@ -1113,7 +1117,7 @@ final class Title extends MdbBase
 
     /**
      * Get the quotes for a given movie
-     * @return array<array<string>|string>
+     * @phpstan-return QuoteDef
      * @see IMDB page /quotes
      */
     public function quote(): array

@@ -17,13 +17,17 @@ use Imdb\Name\NameQueries;
  * Handles biographical details for an IMDb Name: birth/death, aliases, family, mini-bio, trivia, quotes, trademarks, salary, and other works.
  *
  * @see \Imdb\Name
- * @phpstan-import-type RelativeDef from \Imdb\Name
- * @phpstan-import-type SpouseDef from \Imdb\Name
- * @phpstan-import-type SalaryDef from \Imdb\Name
  * @phpstan-import-type BirthDateDef from \Imdb\Name
  * @phpstan-import-type DeathDateDef from \Imdb\Name
  * @phpstan-import-type MiniBioDef from \Imdb\Name
+ * @phpstan-import-type NameQuoteDef from \Imdb\Name
+ * @phpstan-import-type NameTriviaDef from \Imdb\Name
+ * @phpstan-import-type NicknameDef from \Imdb\Name
  * @phpstan-import-type OtherWorkDef from \Imdb\Name
+ * @phpstan-import-type RelativeDef from \Imdb\Name
+ * @phpstan-import-type SalaryDef from \Imdb\Name
+ * @phpstan-import-type SpouseDef from \Imdb\Name
+ * @phpstan-import-type TrademarkDef from \Imdb\Name
  */
 final class NameBio extends AbstractNameComponent
 {
@@ -45,7 +49,7 @@ final class NameBio extends AbstractNameComponent
     /**
      * Get the nicknames.
      *
-     * @return string[] Nicknames
+     * @phpstan-return NicknameDef Nicknames
      * @see IMDB person page /bio
      */
     public function nickname(): array
@@ -207,7 +211,7 @@ final class NameBio extends AbstractNameComponent
     /**
      * Get the trivia.
      *
-     * @return string[] Trivias
+     * @phpstan-return NameTriviaDef Trivias
      * @see IMDB person page /bio
      */
     public function trivia(): array
@@ -218,7 +222,7 @@ final class NameBio extends AbstractNameComponent
     /**
      * Get the personal quotes.
      *
-     * @return string[] Quotes
+     * @phpstan-return NameQuoteDef Quotes
      * @see IMDB person page /bio
      */
     public function quotes(): array
@@ -229,7 +233,7 @@ final class NameBio extends AbstractNameComponent
     /**
      * Get the trademarks of the person.
      *
-     * @return string[] Trademarks
+     * @phpstan-return TrademarkDef Trademarks
      * @see IMDB person page /bio
      */
     public function trademark(): array
@@ -277,7 +281,7 @@ final class NameBio extends AbstractNameComponent
      * Parse trivia, quotes, and trademarks.
      *
      * @param string $name GraphQL field name ('trivia', 'quotes', or 'trademarks')
-     * @return string[]
+     * @return list<string>
      */
     protected function dataParse(string $name): array
     {

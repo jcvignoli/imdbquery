@@ -43,6 +43,10 @@ use Psr\SimpleCache\CacheInterface;
  * @phpstan-type NameNewsDef list<array{ id: string, title: string|null, author: string|null, date: string|null, extUrl: string|null, extHomepageUrl: string|null, extHomepageLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null }>
  * @phpstan-type AwardsShort = array{ awardYear: int|null, awardWinner: bool, awardCategory: string|null, awardName: string|null, awardTitles: list<array{ titleId: string, titleName: string|null, titleNote: string|null, titleFullImageUrl: string|null, titleThumbImageUrl: string|null }>, awardNotes: string|null, awardOutcome: string|null }
  * @phpstan-type AwardsWins = array{win?: int, nom?: int}
+ * @phpstan-type NicknameDef list<string>
+ * @phpstan-type NameTriviaDef list<string>
+ * @phpstan-type TrademarkDef list<string>
+ * @phpstan-type NameQuoteDef list<string>
  */
 final class Name extends MdbBase
 {
@@ -235,7 +239,7 @@ final class Name extends MdbBase
 
     /**
      * Get the nick name
-     * @return string[] nicknames
+     * @phpstan-return NicknameDef nicknames
      * @see IMDB person page /bio
      */
     public function nickname(): array
@@ -370,7 +374,7 @@ final class Name extends MdbBase
 
     /**
      * Get the Trivia
-     * @return string[] trivias
+     * @phpstan-return NameTriviaDef trivias
      * @see IMDB person page /bio
      */
     public function trivia(): array
@@ -380,7 +384,7 @@ final class Name extends MdbBase
 
     /**
      * Get the Personal Quotes
-     * @return string[] quotes
+     * @phpstan-return NameQuoteDef quotes
      * @see IMDB person page /bio
      */
     public function quotes(): array
@@ -390,7 +394,7 @@ final class Name extends MdbBase
 
     /**
      * Get the "trademarks" of the person
-     * @return string[] trademarks
+     * @phpstan-return TrademarkDef trademarks
      * @see IMDB person page /bio
      */
     public function trademark(): array

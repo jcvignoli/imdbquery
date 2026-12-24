@@ -20,8 +20,10 @@ use Imdb\Title\TitleQueries;
  * @see \Imdb\Title
  * @phpstan-import-type AkaDef from Title
  * @phpstan-import-type ConnectionDef from Title
+ * @phpstan-import-type CountryDef from Title
  * @phpstan-import-type GenreDef from Title
  * @phpstan-import-type KeywordDef from Title
+ * @phpstan-import-type LanguageDef from Title
  * @phpstan-import-type LocationDef from Title
  * @phpstan-import-type MetacriticDef from Title
  * @phpstan-import-type MpaaDef from Title
@@ -90,7 +92,7 @@ final class TitleTechnical extends AbstractTitleComponent
     /**
      * Get all spoken languages spoken in this title
      *
-     * @return string[]
+     * @phpstan-return LanguageDef
      * @see IMDB page / (TitlePage)
      */
     public function language(): array
@@ -107,7 +109,7 @@ final class TitleTechnical extends AbstractTitleComponent
             count($data->title->spokenLanguages->spokenLanguages) > 0
         ) {
             foreach ($data->title->spokenLanguages->spokenLanguages as $language) {
-                if (isset($language->text) && $language->text !== '') {
+                if (isset($language->text) && is_string($language->text) && $language->text !== '') {
                     $languages[] = $language->text;
                 }
             }
@@ -142,7 +144,7 @@ final class TitleTechnical extends AbstractTitleComponent
     /**
      * Get country of origin
      *
-     * @return string[]
+     * @phpstan-return CountryDef
      * @see IMDB page / (TitlePage)
      */
     public function country(): array
@@ -159,7 +161,7 @@ final class TitleTechnical extends AbstractTitleComponent
             count($data->title->countriesOfOrigin->countries) > 0
         ) {
             foreach ($data->title->countriesOfOrigin->countries as $country) {
-                if (isset($country->text) && $country->text !== '') {
+                if (isset($country->text) && is_string($country->text) && $country->text !== '') {
                     $countries[] = $country->text;
                 }
             }
