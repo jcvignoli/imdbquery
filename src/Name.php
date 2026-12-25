@@ -53,7 +53,11 @@ final class Name extends MdbBase
     protected Image $imageFunctions;
     protected ?string $fullName = null;
 
+    private ?NameProfile $profileComponent = null;
     private ?NameMedia $mediaComponent = null;
+    private ?NameBio $biographyComponent = null;
+    private ?NamePublicity $publicityComponent = null;
+    private ?NameCredits $creditsComponent = null;
 
     #----------------------------------------------------------[ Helper for NameSearch class ]---
     /**
@@ -63,6 +67,7 @@ final class Name extends MdbBase
      * @param Config|null $config
      * @param LoggerInterface|null $logger OPTIONAL override default logger
      * @param CacheInterface|null $cache OPTIONAL override default cache
+     * @param GraphQL|null $graphql OPTIONAL override shared GraphQL client
      * @return Name
      */
     public static function fromSearchResult(
@@ -70,9 +75,10 @@ final class Name extends MdbBase
         ?string $name,
         ?Config $config = null,
         ?LoggerInterface $logger = null,
-        ?CacheInterface $cache = null
+        ?CacheInterface $cache = null,
+        ?GraphQL $graphql = null
     ): self {
-        $person = new self($id, $config, $logger, $cache);
+        $person = new self($id, $config, $logger, $cache, $graphql);
         $person->fullName = $name;
         return $person;
     }
@@ -82,29 +88,39 @@ final class Name extends MdbBase
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param GraphQL|null $graphql OPTIONAL override shared GraphQL client
+     * @param Image|null $imageFunctions OPTIONAL override shared Image helper
      */
-    public function __construct(string $id, ?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
-        parent::__construct($config, $logger, $cache);
+    public function __construct(
+        string $id,
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        ?GraphQL $graphql = null,
+        ?Image $imageFunctions = null
+    ) {
+        parent::__construct($config, $logger, $cache, $graphql);
         $this->setid($id);
-        $this->imageFunctions = new Image();
+        $this->imageFunctions = $imageFunctions ?? new Image();
     }
 
     /**
-     * Get the profile component.
+     * Get the lazy-loaded profile component.
      *
      * @return NameProfile
      */
     public function profile(): NameProfile
     {
-        return new NameProfile(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->profileComponent === null) {
+            $this->profileComponent = new NameProfile(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+        return $this->profileComponent;
     }
 
     /**
@@ -116,7 +132,6 @@ final class Name extends MdbBase
     {
         if ($this->mediaComponent === null) {
             $this->mediaComponent = new NameMedia(
-                $this,
                 $this->imdbID,
                 $this->graphql,
                 $this->config,
@@ -128,54 +143,60 @@ final class Name extends MdbBase
     }
 
     /**
-     * Get the biography component.
+     * Get the lazy-loaded biography component.
      *
      * @return NameBio
      */
     public function biography(): NameBio
     {
-        return new NameBio(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->biographyComponent === null) {
+            $this->biographyComponent = new NameBio(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+        return $this->biographyComponent;
     }
 
     /**
-     * Get the publicity component.
+     * Get the lazy-loaded publicity component.
      *
      * @return NamePublicity
      */
     public function publicity(): NamePublicity
     {
-        return new NamePublicity(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->publicityComponent === null) {
+            $this->publicityComponent = new NamePublicity(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+        return $this->publicityComponent;
     }
 
     /**
-     * Get the credits and awards component.
+     * Get the lazy-loaded credits and awards component.
      *
      * @return NameCredits
      */
     public function credits(): NameCredits
     {
-        return new NameCredits(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->creditsComponent === null) {
+            $this->creditsComponent = new NameCredits(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+        return $this->creditsComponent;
     }
 
     /**

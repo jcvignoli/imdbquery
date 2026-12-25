@@ -79,7 +79,13 @@ final class Title extends MdbBase
     protected array $plot = array();
     /** @phpstan-var TaglineDef */
     protected array $taglines = array();
+    private ?TitleCredits $creditsComponent = null;
     private ?TitleMedia $mediaComponent = null;
+    private ?TitleEpisodes $episodesComponent = null;
+    private ?TitleBoxOffice $boxOfficeComponent = null;
+    private ?TitleTrivia $extrasComponent = null;
+    private ?TitleCommunity $communityComponent = null;
+    private ?TitleTechnical $technicalComponent = null;
 
     /**
      * Create an imdb object populated with id, title, year, and movie type
@@ -90,6 +96,7 @@ final class Title extends MdbBase
      * @param Config|null $config
      * @param LoggerInterface|null $logger OPTIONAL override default logger
      * @param CacheInterface|null $cache OPTIONAL override default cache
+     * @param GraphQL|null $graphql OPTIONAL override shared GraphQL client
      * @return Title
      */
     public static function fromSearchResult(
@@ -99,9 +106,10 @@ final class Title extends MdbBase
         ?string $type,
         ?Config $config = null,
         ?LoggerInterface $logger = null,
-        ?CacheInterface $cache = null
+        ?CacheInterface $cache = null,
+        ?GraphQL $graphql = null
     ): Title {
-            $imdb = new Title($id, $config, $logger, $cache);
+            $imdb = new Title($id, $config, $logger, $cache, $graphql);
             $imdb->mainTitle = $title;
             $imdb->mainYear = (int) $year;
             $imdb->mainMovietype = $type;
@@ -113,12 +121,20 @@ final class Title extends MdbBase
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param GraphQL|null $graphql OPTIONAL override shared GraphQL client
+     * @param Image|null $imageFunctions OPTIONAL override shared Image helper
      */
-    public function __construct(string $id, ?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
-            parent::__construct($config, $logger, $cache);
+    public function __construct(
+        string $id,
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        ?GraphQL $graphql = null,
+        ?Image $imageFunctions = null
+    ) {
+            parent::__construct($config, $logger, $cache, $graphql);
             $this->setid($id);
-            $this->imageFunctions = new Image();
+            $this->imageFunctions = $imageFunctions ?? new Image();
     }
 
     /**
@@ -322,42 +338,6 @@ final class Title extends MdbBase
     }
 
     /**
-     * Get all edges of a field in the title type
-     * @param string $queryName The cached query name
-     * @param string $propertyName The field on title you want to get
-     * @param string $query Graphql query that fits inside node { }
-     * @param string $filter Add's extra Graphql query filters like categories
-     * @return \stdClass[]
-     */
-    protected function graphQlGetAll(string $queryName, string $propertyName, string $query, string $filter = ''): array
-    {
-            $results = array();
-            $after = '';
-            $hasNextPage = true;
-        while ($hasNextPage) {
-            $gqlQuery = TitleQueries::buildGraphQlAllQuery($queryName, $propertyName, $query, $filter, $after);
-            $data = $this->graphql->query($gqlQuery, $queryName, ["id" => "tt$this->imdbID"]);
-            $titleVars = is_object($data->title ?? null) ? get_object_vars($data->title) : [];
-            $propData = $titleVars[$propertyName] ?? null;
-
-            if (!isset($propData->edges) || !is_array($propData->edges)) {
-                return $results;
-            }
-            foreach ($propData->edges as $edge) {
-                $results[] = $edge;
-            }
-            $hasNextPage = $propData->pageInfo->hasNextPage ?? false;
-            $endCursor = $propData->pageInfo->endCursor ?? '';
-            if ($hasNextPage === true && is_string($endCursor) && $endCursor !== '') {
-                $after = ', after: "' . $endCursor . '"';
-            } else {
-                $hasNextPage = false;
-            }
-        }
-            return $results;
-    }
-
-    /**
      * Check if imdbid is redirected to another id or not.
      * It sometimes happens that imdb redirects an existing id to a new id.
      * If user uses search class this check isn't nessecary as the returned results already contain a possible new imdbid
@@ -386,20 +366,23 @@ final class Title extends MdbBase
     }
 
     /**
-     * Get the cast and crew credits component.
+     * Get the lazy-loaded cast and crew credits component.
      *
      * @return TitleCredits
      */
     public function credits(): TitleCredits
     {
-        return new TitleCredits(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->creditsComponent === null) {
+            $this->creditsComponent = new TitleCredits(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+
+        return $this->creditsComponent;
     }
 
     /**
@@ -411,7 +394,6 @@ final class Title extends MdbBase
     {
         if ($this->mediaComponent === null) {
             $this->mediaComponent = new TitleMedia(
-                $this,
                 $this->imdbID,
                 $this->graphql,
                 $this->config,
@@ -424,88 +406,105 @@ final class Title extends MdbBase
     }
 
     /**
-     * Get the TV episodes component.
+     * Get the lazy-loaded TV episodes component.
      *
      * @return TitleEpisodes
      */
     public function episodes(): TitleEpisodes
     {
-        return new TitleEpisodes(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->episodesComponent === null) {
+            $this->episodesComponent = new TitleEpisodes(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions,
+                fn (): string => $this->movietype()
+            );
+        }
+
+        return $this->episodesComponent;
     }
 
     /**
-     * Get the box office and company credits component.
+     * Get the lazy-loaded box office and company credits component.
      *
      * @return TitleBoxOffice
      */
     public function boxOffice(): TitleBoxOffice
     {
-        return new TitleBoxOffice(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->boxOfficeComponent === null) {
+            $this->boxOfficeComponent = new TitleBoxOffice(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+
+        return $this->boxOfficeComponent;
     }
 
     /**
-     * Get the trivia, goofs, quotes, and soundtracks component.
+     * Get the lazy-loaded trivia, goofs, quotes, and soundtracks component.
      *
      * @return TitleTrivia
      */
     public function extras(): TitleTrivia
     {
-        return new TitleTrivia(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->extrasComponent === null) {
+            $this->extrasComponent = new TitleTrivia(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+
+        return $this->extrasComponent;
     }
 
     /**
-     * Get the community, awards, reviews, and news component.
+     * Get the lazy-loaded community, awards, reviews, and news component.
      *
      * @return TitleCommunity
      */
     public function community(): TitleCommunity
     {
-        return new TitleCommunity(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->communityComponent === null) {
+            $this->communityComponent = new TitleCommunity(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions
+            );
+        }
+
+        return $this->communityComponent;
     }
 
     /**
-     * Get the technical specs, release info, and metadata component.
+     * Get the lazy-loaded technical specs, release info, and metadata component.
      *
      * @return TitleTechnical
      */
     public function technical(): TitleTechnical
     {
-        return new TitleTechnical(
-            $this,
-            $this->imdbID,
-            $this->graphql,
-            $this->config,
-            $this->logger,
-            $this->imageFunctions
-        );
+        if ($this->technicalComponent === null) {
+            $this->technicalComponent = new TitleTechnical(
+                $this->imdbID,
+                $this->graphql,
+                $this->config,
+                $this->logger,
+                $this->imageFunctions,
+                fn (): ?string => $this->originalTitle()
+            );
+        }
+
+        return $this->technicalComponent;
     }
 
     /**

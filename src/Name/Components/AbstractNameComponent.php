@@ -13,7 +13,6 @@ namespace Imdb\Name\Components;
 use Imdb\Config;
 use Imdb\GraphQL;
 use Imdb\Image;
-use Imdb\Name;
 use Imdb\Name\NameQueries;
 use Psr\Log\LoggerInterface;
 
@@ -25,7 +24,6 @@ use Psr\Log\LoggerInterface;
 abstract class AbstractNameComponent
 {
     /**
-     * @param Name $person Owning Name instance
      * @param string $imdbID 7-digit IMDb name identifier (without 'nm' prefix)
      * @param GraphQL $graphql GraphQL client
      * @param Config $config Library configuration
@@ -33,7 +31,6 @@ abstract class AbstractNameComponent
      * @param Image $imageFunctions Image URL helper
      */
     public function __construct(
-        protected readonly Name $person,
         protected readonly string $imdbID,
         protected readonly GraphQL $graphql,
         protected readonly Config $config,
@@ -49,7 +46,7 @@ abstract class AbstractNameComponent
      * @param string $fieldName The field on name to retrieve
      * @param string $nodeQuery GraphQL query fragment inside node { }
      * @param string $filter Optional extra GraphQL query filters
-     * @return \stdClass[] List of edge objects
+     * @return list<\stdClass> List of edge objects
      */
     protected function graphQlGetAll(
         string $queryName,
@@ -59,32 +56,17 @@ abstract class AbstractNameComponent
     ): array {
         $fullQuery = NameQueries::buildGraphQlAllQuery($queryName, $fieldName, $nodeQuery, $filter);
 
-        // Results are paginated, so loop until we've got all the data
-        $endCursor = null;
-        $hasNextPage = true;
-        $edges = [];
-        while ($hasNextPage) {
-            $data = $this->graphql->query($fullQuery, $queryName, ['id' => "nm$this->imdbID", 'after' => $endCursor]);
-
-            if (isset($data->name) && is_object($data->name)) {
-                $nameVars = get_object_vars($data->name);
-                if (isset($nameVars[$fieldName]) && is_object($nameVars[$fieldName])) {
-                    $field = $nameVars[$fieldName];
-                    if (isset($field->edges) && is_array($field->edges)) {
-                        foreach ($field->edges as $edge) {
-                            if ($edge instanceof \stdClass) {
-                                $edges[] = $edge;
-                            }
-                        }
-                    }
-                    $hasNextPage = isset($field->pageInfo->hasNextPage) && $field->pageInfo->hasNextPage === true;
-                    $endCursor = $field->pageInfo->endCursor ?? null;
-                    continue;
-                }
-            }
-
-            $hasNextPage = false;
-        }
-        return $edges;
+        return $this->graphql->paginate(
+            fn (?string $cursor): array => [
+                'query' => $fullQuery,
+                'variables' => ['id' => "nm{$this->imdbID}", 'after' => $cursor],
+            ],
+            static function (\stdClass $data) use ($fieldName): ?\stdClass {
+                $nameVars = isset($data->name) && is_object($data->name) ? get_object_vars($data->name) : [];
+                $field = $nameVars[$fieldName] ?? null;
+                return $field instanceof \stdClass ? $field : null;
+            },
+            $queryName
+        );
     }
 }

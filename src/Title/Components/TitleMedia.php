@@ -10,10 +10,14 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
-use Imdb\Request;
+use Imdb\Config;
+use Imdb\GraphQL;
+use Imdb\Image;
+use Imdb\MediaDownloader;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
+use Psr\Log\LoggerInterface;
 
 /**
  * Photos, posters, trailers, and video media component for Title.
@@ -26,6 +30,27 @@ final class TitleMedia extends AbstractTitleComponent
 {
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
+    private ?MediaDownloader $mediaDownloader;
+
+    /**
+     * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)
+     * @param GraphQL $graphql GraphQL client
+     * @param Config $config Library configuration
+     * @param LoggerInterface $logger PSR-3 logger
+     * @param Image $imageFunctions Image URL helper
+     * @param MediaDownloader|null $mediaDownloader OPTIONAL image downloader for testing/sharing
+     */
+    public function __construct(
+        string $imdbID,
+        GraphQL $graphql,
+        Config $config,
+        LoggerInterface $logger,
+        Image $imageFunctions,
+        ?MediaDownloader $mediaDownloader = null
+    ) {
+        parent::__construct($imdbID, $graphql, $config, $logger, $imageFunctions);
+        $this->mediaDownloader = $mediaDownloader;
+    }
 
     /**
      * Get the main photo image url for thumbnail or full size
@@ -64,34 +89,11 @@ final class TitleMedia extends AbstractTitleComponent
             return false;
         }
 
-        $req = new Request($photoUrl, $this->config);
-        $req->sendRequest();
-        if (
-            strpos($req->getResponseHeader("Content-Type"), 'image/jpeg') === 0 ||
-            strpos($req->getResponseHeader("Content-Type"), 'image/gif') === 0 ||
-            strpos($req->getResponseHeader("Content-Type"), 'image/bmp') === 0
-        ) {
-            $image = $req->getResponseBody();
-            if ($image === false) {
-                return false;
-            }
-        } else {
-            $ctype = $req->getResponseHeader("Content-Type");
-            $this->logger->error("*photoerror* at " . __FILE__ . " line " . __LINE__ . ": " . $photoUrl . ": Content Type is '$ctype'");
-            if (substr($ctype, 0, 4) === 'text') {
-                $body = $req->getResponseBody();
-                $this->logger->error("Details: <PRE>" . (is_string($body) ? $body : '') . "</PRE>\n");
-            }
-            return false;
+        if ($this->mediaDownloader === null) {
+            $this->mediaDownloader = new MediaDownloader($this->config, $this->logger);
         }
 
-        $fp2 = fopen($path, "w");
-        if ($fp2 === false) {
-            $this->logger->warning("Failed to open [$path] for writing  at " . __FILE__ . " line " . __LINE__ . "...<BR>");
-            return false;
-        }
-        fputs($fp2, $image);
-        return true;
+        return $this->mediaDownloader->downloadImage($photoUrl, $path);
     }
 
     /**
@@ -109,7 +111,7 @@ final class TitleMedia extends AbstractTitleComponent
             $ext = "_big";
         }
         if (!is_dir($this->config->photoroot)) {
-            $this->logger->error("<BR>***ERROR*** The configured image directory does not exist!<BR>");
+            $this->logger->error("[TitleMedia] Configured image directory [{$this->config->photoroot}] does not exist");
             return false;
         }
         $path = $this->config->photoroot . "tt{$this->imdbID}" . "{$ext}.jpg";
@@ -117,7 +119,7 @@ final class TitleMedia extends AbstractTitleComponent
             return $this->config->photodir . "tt{$this->imdbID}" . "{$ext}.jpg";
         }
         if (!is_writable($this->config->photoroot)) {
-            $this->logger->error("<BR>***ERROR*** The configured image directory lacks write permission!<BR>");
+            $this->logger->error("[TitleMedia] Configured image directory [{$this->config->photoroot}] lacks write permission");
             return false;
         }
         if ($this->savephoto($path, $thumb)) {

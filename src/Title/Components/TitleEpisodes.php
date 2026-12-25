@@ -10,9 +10,14 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Closure;
+use Imdb\Config;
+use Imdb\GraphQL;
+use Imdb\Image;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
+use Psr\Log\LoggerInterface;
 
 /**
  * TV episodes, seasons, and airdate component for Title.
@@ -22,6 +27,25 @@ use Imdb\Title\TitleQueries;
  */
 final class TitleEpisodes extends AbstractTitleComponent
 {
+    /**
+     * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)
+     * @param GraphQL $graphql GraphQL client
+     * @param Config $config Library configuration
+     * @param LoggerInterface $logger PSR-3 logger
+     * @param Image $imageFunctions Image URL helper
+     * @param null|(Closure(): string) $movietypeProvider Optional callback resolving the title's movietype
+     */
+    public function __construct(
+        string $imdbID,
+        GraphQL $graphql,
+        Config $config,
+        LoggerInterface $logger,
+        Image $imageFunctions,
+        private readonly ?Closure $movietypeProvider = null
+    ) {
+        parent::__construct($imdbID, $graphql, $config, $logger, $imageFunctions);
+    }
+
     /**
      * Get the series episode(s)
      * @see IMDB page /episodes
@@ -33,7 +57,8 @@ final class TitleEpisodes extends AbstractTitleComponent
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {
         $seasonEpisodes = [];
-        if ($this->title->movietype() === "TV Series" || $this->title->movietype() === "TV Mini Series") {
+        $movietype = $this->movietypeProvider !== null ? ($this->movietypeProvider)() : '';
+        if ($movietype === "TV Series" || $movietype === "TV Mini Series") {
             // Check if season or year based
             $seasonsData = $this->seasonYearCheck($yearbased);
             if ($seasonsData === false) {
@@ -129,7 +154,7 @@ final class TitleEpisodes extends AbstractTitleComponent
     /**
      * Get all episodes of a title
      * @param string $filter add filter options to query
-     * @return array<string, mixed>
+     * @return list<\stdClass>
      */
     protected function graphQlGetAllEpisodes(string $filter): array
     {
@@ -137,16 +162,16 @@ final class TitleEpisodes extends AbstractTitleComponent
         // strip spaces from query due to hosters request limit
         $fullQuery = implode("\n", array_map('trim', explode("\n", $query)));
 
-        // Results are paginated, so loop until we've got all the data
-        $endCursor = null;
-        $hasNextPage = true;
-        $edges = array();
-        while ($hasNextPage) {
-            $data = $this->graphql->query($fullQuery, "Episodes", ["id" => "tt$this->imdbID", "after" => $endCursor]);
-            $edges = array_merge($edges, $data->title->episodes->episodes->edges);
-            $hasNextPage = $data->title->episodes->episodes->pageInfo->hasNextPage;
-            $endCursor = $data->title->episodes->episodes->pageInfo->endCursor;
-        }
-        return $edges;
+        return $this->graphql->paginate(
+            fn (?string $cursor): array => [
+                'query' => $fullQuery,
+                'variables' => ['id' => "tt{$this->imdbID}", 'after' => $cursor],
+            ],
+            static function (\stdClass $data): ?\stdClass {
+                $episodes = $data->title->episodes->episodes ?? null;
+                return $episodes instanceof \stdClass ? $episodes : null;
+            },
+            'Episodes'
+        );
     }
 }

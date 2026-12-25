@@ -59,6 +59,25 @@ $calendar = new \Imdb\Calendar();
 $releases = $calendar->comingSoon();
 ```
 
+ImdbClient: One ring to rule them all
+
+Instead of new Title(...) / new TitleSearch(...) directly, consumers create one ImdbClient and use its   
+factory methods:
+
+```php
+use Imdb\Config;
+use Imdb\ImdbClient;
+
+$config = new Config();
+$client = new ImdbClient($config); // also accepts optional $logger, $cache, $graphql, $image          
+
+$search  = $client->titleSearch();
+$results = $search->search('The Matrix');
+
+$title = $client->title('0133093');
+$actor = $client->name('0000206');
+```
+
 ### Requirements
 * PHP >= works 8.1
 * PHP cURL extension

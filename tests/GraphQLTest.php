@@ -99,6 +99,18 @@ switch (\$op) {
         header('Content-Type: application/json');
         echo '{"data":{"title":{"id":"tt0133093"}},"errors":[{"message":"Minor field error"}]}';
         break;
+    case 'PaginateQuery':
+        http_response_code(200);
+        header('Content-Type: application/json');
+        \$after = is_array(\$payload) && is_array(\$payload['variables'] ?? null) ? (\$payload['variables']['after'] ?? null) : null;
+        if (\$after === null) {
+            echo '{"data":{"title":{"items":{"edges":[{"node":{"id":"1"}},{"node":{"id":"2"}}],"pageInfo":{"hasNextPage":true,"endCursor":"cursor-2"}}}}}';
+        } elseif (\$after === 'cursor-2') {
+            echo '{"data":{"title":{"items":{"edges":[{"node":{"id":"3"}}],"pageInfo":{"hasNextPage":false,"endCursor":"cursor-3"}}}}}';
+        } else {
+            echo '{"data":{"title":{"items":{"edges":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}}}';
+        }
+        break;
     default:
         http_response_code(404);
         echo 'Unknown operation';
@@ -327,5 +339,58 @@ PHP;
 
         $this->assertSame('tt0133093', $result->title->id);
         $this->assertCount(1, $cache->sets);
+    }
+
+    /**
+     * Verify paginate() collects edges across multiple cursor pages and stops when hasNextPage is false.
+     *
+     * @return void
+     */
+    public function testPaginateCollectsAllPagesAndStopsCleanly(): void
+    {
+        $config = new Config();
+        $config->apiUrl = self::$serverUrl;
+        $cache = $this->createMemoryCache();
+
+        $graphql = new GraphQL($cache, new NullLogger(), $config);
+        $edges = $graphql->paginate(
+            static fn (?string $cursor): array => [
+                'query' => 'query Paginate($after: ID) { title { items(after: $after) { edges { node { id } } pageInfo { hasNextPage endCursor } } } }',
+                'variables' => ['after' => $cursor],
+            ],
+            static fn (\stdClass $data): ?\stdClass => ($data->title->items ?? null) instanceof \stdClass
+                ? $data->title->items
+                : null,
+            'PaginateQuery'
+        );
+
+        $this->assertCount(3, $edges);
+        $this->assertSame('1', $edges[0]->node->id);
+        $this->assertSame('2', $edges[1]->node->id);
+        $this->assertSame('3', $edges[2]->node->id);
+    }
+
+    /**
+     * Verify paginate() returns an empty list when the connection object is missing.
+     *
+     * @return void
+     */
+    public function testPaginateReturnsEmptyListWhenConnectionMissing(): void
+    {
+        $config = new Config();
+        $config->apiUrl = self::$serverUrl;
+        $cache = $this->createMemoryCache();
+
+        $graphql = new GraphQL($cache, new NullLogger(), $config);
+        $edges = $graphql->paginate(
+            static fn (?string $cursor): array => [
+                'query' => 'query { title { id } }',
+                'variables' => ['after' => $cursor],
+            ],
+            static fn (\stdClass $data): ?\stdClass => null,
+            'TitleQuery'
+        );
+
+        $this->assertSame([], $edges);
     }
 }

@@ -68,7 +68,8 @@ final class NameSearchExecutor
                     $hydrated['name'],
                     $this->config,
                     $this->logger,
-                    $this->cache
+                    $this->cache,
+                    $this->graphql
                 );
                 $results[] = [
                     'id' => $hydrated['id'],

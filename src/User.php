@@ -67,9 +67,10 @@ final class User extends MdbBase
         ?Config $config = null,
         ?LoggerInterface $logger = null,
         ?CacheInterface $cache = null,
-        protected readonly Image $imageFunctions = new Image()
+        protected readonly Image $imageFunctions = new Image(),
+        ?GraphQL $graphql = null
     ) {
-        parent::__construct($config, $logger, $cache);
+        parent::__construct($config, $logger, $cache, $graphql);
         $this->imdbID = '';
         $this->setid($id);
     }
@@ -85,7 +86,7 @@ final class User extends MdbBase
         if (preg_match('/^(?:ur)?(\d+)$/', $id, $matches) === 1) {
             $this->imdbID = $matches[1];
         } else {
-            $this->logger->error("<BR>setid: Invalid IMDB User ID '$id'!<BR>");
+            $this->logger->error("[User] Invalid IMDb User ID [{$id}]");
         }
     }
 

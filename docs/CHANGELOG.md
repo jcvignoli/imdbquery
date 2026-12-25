@@ -4,6 +4,10 @@ History for IMDbQuery
 
 v3.1
 -------------------
+* Extracted `MediaDownloader` with injectable `$requestFactory` and proper `fclose()` cleanup, refactored `TitleMedia::savephoto()` and `NameMedia::savephoto()` to delegate to it, and removed all `<BR>`/`<PRE>` HTML tags from PSR-3 log messages across `TitleMedia`, `NameMedia`, `MdbBase`, and `User`, with unit tests in `tests/MediaDownloaderTest.php`.
+* Added `ImdbClient` factory sharing a single `Config`, `LoggerInterface`, `CacheInterface`, `GraphQL`, and `Image` instance across all facades; added optional `?GraphQL $graphql = null` injection to `MdbBase`, all facade constructors, `Title::fromSearchResult()`, `Name::fromSearchResult()`, `TitleSearchExecutor`, and `NameSearchExecutor`, with tests in `tests/ImdbClientTest.php`.
+* Unified GraphQL cursor pagination into `GraphQL::paginate()` and refactored `AbstractTitleComponent::graphQlGetAll()`, `AbstractNameComponent::graphQlGetAll()`, and `TitleEpisodes::graphQlGetAllEpisodes()` to use it, with unit tests in `tests/GraphQLTest.php`.
+* Memoized all domain component accessors in `Title` and `Name`, removed unused `Title::graphQlGetAll()`, and eliminated circular facade back-references from `AbstractTitleComponent` and `AbstractNameComponent` (passing targeted `Closure` providers to `TitleEpisodes` and `TitleTechnical`).
 * Removed a default logger and debug property in Config class. If you want a debug log, just pass it.
 * Modernized `MdbBase` properties: marked `$cache`, `$logger`, `$config`, and `$graphql` as `readonly`, initialized `$imdbID = ''`.
 * Improved `Request`: batched `curl_setopt_array()` options with `CURLOPT_CONNECTTIMEOUT`, `CURLOPT_FOLLOWLOCATION`, `CURLOPT_TCP_KEEPALIVE`, and `CURL_HTTP_VERSION_2TLS`, added case-insensitive header deduplication (`setHeader()`/`resetHeaders()`), O(1) response header lookup with redirect reset, explicit `get()` method, and `getError()` cURL error reporting; added `tests/RequestTest.php`.

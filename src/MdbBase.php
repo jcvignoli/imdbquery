@@ -39,13 +39,18 @@ class MdbBase
      * @param Config|null $config OPTIONAL override default config
      * @param LoggerInterface|null $logger OPTIONAL override default logger `\Imdb\Logger` with a custom one
      * @param CacheInterface|null $cache OPTIONAL override the default cache with any PSR-16 cache.
+     * @param GraphQL|null $graphql OPTIONAL override the GraphQL client (useful for sharing L1 cache and HTTP keep-alive)
      */
-    public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
-    {
+    public function __construct(
+        ?Config $config = null,
+        ?LoggerInterface $logger = null,
+        ?CacheInterface $cache = null,
+        ?GraphQL $graphql = null
+    ) {
         $this->config = $config ?? new Config();
         $this->logger = $logger ?? new NullLogger();
         $this->cache = $cache ?? new Cache($this->config, $this->logger);
-        $this->graphql = new GraphQL($this->cache, $this->logger, $this->config);
+        $this->graphql = $graphql ?? new GraphQL($this->cache, $this->logger, $this->config);
     }
 
     /**
@@ -68,7 +73,7 @@ class MdbBase
         } elseif (preg_match("/(?:nm|tt)(\d{7,8})/", $id, $matches) === 1) {
             $this->imdbID = $matches[1];
         } else {
-            $this->logger->error("<BR>setid: Invalid IMDB ID '$id'!<BR>");
+            $this->logger->error("[MdbBase] Invalid IMDb ID [{$id}]");
         }
     }
 }

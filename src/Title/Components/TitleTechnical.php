@@ -10,9 +10,14 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Closure;
+use Imdb\Config;
+use Imdb\GraphQL;
+use Imdb\Image;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
+use Psr\Log\LoggerInterface;
 
 /**
  * Technical specifications, metadata, genres, certifications, and release details component for Title.
@@ -35,6 +40,25 @@ use Imdb\Title\TitleQueries;
  */
 final class TitleTechnical extends AbstractTitleComponent
 {
+    /**
+     * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)
+     * @param GraphQL $graphql GraphQL client
+     * @param Config $config Library configuration
+     * @param LoggerInterface $logger PSR-3 logger
+     * @param Image $imageFunctions Image URL helper
+     * @param null|(Closure(): ?string) $originalTitleProvider Optional callback resolving the title's originalTitle
+     */
+    public function __construct(
+        string $imdbID,
+        GraphQL $graphql,
+        Config $config,
+        LoggerInterface $logger,
+        Image $imageFunctions,
+        private readonly ?Closure $originalTitleProvider = null
+    ) {
+        parent::__construct($imdbID, $graphql, $config, $logger, $imageFunctions);
+    }
+
     /**
      * Retrieve all runtimes and their descriptions
      *
@@ -202,7 +226,7 @@ final class TitleTechnical extends AbstractTitleComponent
         $filter = ', sort: {order: ASC by: COUNTRY}';
         $query = TitleQueries::FRAGMENT_ALSO_KNOW;
         $data = $this->graphQlGetAll("AlsoKnow", "akas", $query, $filter);
-        $originalTitle = $this->title->originalTitle();
+        $originalTitle = $this->originalTitleProvider !== null ? ($this->originalTitleProvider)() : null;
         if ($originalTitle !== null && $originalTitle !== '') {
             $akas[] = array(
                 'title' => $originalTitle,

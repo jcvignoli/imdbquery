@@ -98,6 +98,48 @@ final class GraphQL
     }
 
     /**
+     * Execute a cursor-paginated GraphQL query until all edges are fetched.
+     *
+     * @param callable(?string): array{query: string, variables: array<string, mixed>} $requestBuilder Builds query and variables for a given cursor
+     * @param callable(stdClass): ?stdClass $connectionExtractor Extracts the connection object (containing edges and pageInfo) from decoded response data
+     * @param string|null $queryName GraphQL operation name
+     * @return list<stdClass> List of edge objects
+     * @throws Exception When HTTP request fails and Config::$throwHttpExceptions is enabled
+     */
+    public function paginate(callable $requestBuilder, callable $connectionExtractor, ?string $queryName = null): array
+    {
+        $edges = [];
+        $cursor = null;
+        $hasNextPage = true;
+
+        while ($hasNextPage) {
+            $request = $requestBuilder($cursor);
+            $data = $this->query($request['query'], $queryName, $request['variables']);
+            $connection = $connectionExtractor($data);
+
+            if (!$connection instanceof stdClass || !isset($connection->edges) || !is_array($connection->edges)) {
+                return $edges;
+            }
+
+            foreach ($connection->edges as $edge) {
+                if ($edge instanceof stdClass) {
+                    $edges[] = $edge;
+                }
+            }
+
+            $hasNextPageFlag = $connection->pageInfo->hasNextPage ?? false;
+            $endCursor = $connection->pageInfo->endCursor ?? null;
+            if ($hasNextPageFlag === true && is_string($endCursor) && $endCursor !== '') {
+                $cursor = $endCursor;
+            } else {
+                $hasNextPage = false;
+            }
+        }
+
+        return $edges;
+    }
+
+    /**
      * Build a cache key compatible with both legacy disk Cache fixtures and strict PSR-16 stores.
      *
      * @param string $query

@@ -46,19 +46,19 @@ class TitleComponentTest extends TestCase
     }
 
     /**
-     * Verify media() returns a lazy singleton while stateless component accessors return fresh instances.
+     * Verify all component accessors return memoized lazy-loaded instances.
      *
      * @return void
      */
     public function testComponentAccessorLifecycle(): void
     {
-        $this->assertNotSame($this->title->credits(), $this->title->credits());
+        $this->assertSame($this->title->credits(), $this->title->credits());
         $this->assertSame($this->title->media(), $this->title->media());
-        $this->assertNotSame($this->title->episodes(), $this->title->episodes());
-        $this->assertNotSame($this->title->boxOffice(), $this->title->boxOffice());
-        $this->assertNotSame($this->title->extras(), $this->title->extras());
-        $this->assertNotSame($this->title->community(), $this->title->community());
-        $this->assertNotSame($this->title->technical(), $this->title->technical());
+        $this->assertSame($this->title->episodes(), $this->title->episodes());
+        $this->assertSame($this->title->boxOffice(), $this->title->boxOffice());
+        $this->assertSame($this->title->extras(), $this->title->extras());
+        $this->assertSame($this->title->community(), $this->title->community());
+        $this->assertSame($this->title->technical(), $this->title->technical());
     }
 
     /**

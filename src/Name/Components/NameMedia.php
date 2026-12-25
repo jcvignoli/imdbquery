@@ -10,9 +10,13 @@ declare(strict_types=1);
 
 namespace Imdb\Name\Components;
 
+use Imdb\Config;
+use Imdb\GraphQL;
+use Imdb\Image;
+use Imdb\MediaDownloader;
 use Imdb\Name\NameHydrator;
 use Imdb\Name\NameQueries;
-use Imdb\Request;
+use Psr\Log\LoggerInterface;
 
 /**
  * Handles media assets for an IMDb Name: cover photos, photo gallery, videos, and news.
@@ -25,6 +29,27 @@ final class NameMedia extends AbstractNameComponent
 {
     protected ?string $mainPoster = null;
     protected ?string $mainPosterThumb = null;
+    private ?MediaDownloader $mediaDownloader;
+
+    /**
+     * @param string $imdbID 7-digit IMDb name identifier (without 'nm' prefix)
+     * @param GraphQL $graphql GraphQL client
+     * @param Config $config Library configuration
+     * @param LoggerInterface $logger PSR-3 logger
+     * @param Image $imageFunctions Image URL helper
+     * @param MediaDownloader|null $mediaDownloader OPTIONAL image downloader for testing/sharing
+     */
+    public function __construct(
+        string $imdbID,
+        GraphQL $graphql,
+        Config $config,
+        LoggerInterface $logger,
+        Image $imageFunctions,
+        ?MediaDownloader $mediaDownloader = null
+    ) {
+        parent::__construct($imdbID, $graphql, $config, $logger, $imageFunctions);
+        $this->mediaDownloader = $mediaDownloader;
+    }
 
     /**
      * Get the main photo image url for thumbnail or full size.
@@ -64,37 +89,11 @@ final class NameMedia extends AbstractNameComponent
             return false;
         }
 
-        $req = new Request($photoUrl, $this->config);
-        $req->sendRequest();
-        if (
-            strpos($req->getResponseHeader('Content-Type'), 'image/jpeg') === 0 ||
-            strpos($req->getResponseHeader('Content-Type'), 'image/gif') === 0 ||
-            strpos($req->getResponseHeader('Content-Type'), 'image/bmp') === 0
-        ) {
-            $image = $req->getResponseBody();
-            if ($image === false || $image === '') {
-                $this->logger->error("Failed to find image at {$photoUrl}<br>");
-                return false;
-            }
-        } else {
-            $ctype = $req->getResponseHeader('Content-Type');
-            $this->logger->error('*photoerror* at ' . __FILE__ . ' line ' . __LINE__ . ': ' . $photoUrl . ": Content Type is '$ctype'");
-            if (substr($ctype, 0, 4) === 'text') {
-                $body = $req->getResponseBody();
-                if ($body !== false) {
-                    $this->logger->error("Details: <PRE>" . $body . "</PRE>\n");
-                }
-            }
-            return false;
+        if ($this->mediaDownloader === null) {
+            $this->mediaDownloader = new MediaDownloader($this->config, $this->logger);
         }
 
-        $fp2 = fopen($path, 'w');
-        if ($fp2 === false) {
-            $this->logger->error("Failed to open [$path] for writing  at " . __FILE__ . ' line ' . __LINE__ . '...<BR>');
-            return false;
-        }
-        fputs($fp2, $image);
-        return true;
+        return $this->mediaDownloader->downloadImage($photoUrl, $path);
     }
 
     /**
@@ -112,8 +111,8 @@ final class NameMedia extends AbstractNameComponent
             $ext = '_big';
         }
         if (!is_dir($this->config->photoroot)) {
-            if (mkdir($this->config->photoroot, 0777, true) === false) {
-                $this->logger->error('<br>***ERROR*** The configured image directory does not exist and couldn\'t be created.');
+            if (@mkdir($this->config->photoroot, 0777, true) === false) {
+                $this->logger->error("[NameMedia] Configured image directory [{$this->config->photoroot}] does not exist and could not be created");
                 return false;
             }
         }
@@ -122,7 +121,7 @@ final class NameMedia extends AbstractNameComponent
             return $this->config->photodir . "nm{$this->imdbID}{$ext}.jpg";
         }
         if (!is_writable($this->config->photoroot)) {
-            $this->logger->error('<BR>***ERROR*** The configured image directory lacks write permission!<BR>');
+            $this->logger->error("[NameMedia] Configured image directory [{$this->config->photoroot}] lacks write permission");
             return false;
         }
         if ($this->savephoto($path, $thumb)) {

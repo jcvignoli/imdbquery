@@ -88,7 +88,8 @@ final class TitleSearchExecutor
                     $hydrated['movietype'],
                     $this->config,
                     $this->logger,
-                    $this->cache
+                    $this->cache,
+                    $this->graphql
                 );
                 $results[] = array(
                     'imdbid' => $hydrated['imdbid'],

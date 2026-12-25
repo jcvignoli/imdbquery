@@ -30,9 +30,10 @@ final class TitleSearchAdvanced extends MdbBase
         ?Config $config = null,
         ?LoggerInterface $logger = null,
         ?CacheInterface $cache = null,
-        protected readonly Image $imageFunctions = new Image()
+        protected readonly Image $imageFunctions = new Image(),
+        ?GraphQL $graphql = null
     ) {
-        parent::__construct($config, $logger, $cache);
+        parent::__construct($config, $logger, $cache, $graphql);
     }
 
     /**

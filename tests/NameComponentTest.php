@@ -52,17 +52,17 @@ class NameComponentTest extends TestCase
     }
 
     /**
-     * Verify media() returns a lazy singleton while stateless Name component accessors return fresh instances.
+     * Verify all Name component accessors return memoized lazy-loaded instances.
      *
      * @return void
      */
     public function testNameComponentAccessorLifecycle(): void
     {
-        $this->assertNotSame($this->person->profile(), $this->person->profile());
+        $this->assertSame($this->person->profile(), $this->person->profile());
         $this->assertSame($this->person->media(), $this->person->media());
-        $this->assertNotSame($this->person->biography(), $this->person->biography());
-        $this->assertNotSame($this->person->publicity(), $this->person->publicity());
-        $this->assertNotSame($this->person->credits(), $this->person->credits());
+        $this->assertSame($this->person->biography(), $this->person->biography());
+        $this->assertSame($this->person->publicity(), $this->person->publicity());
+        $this->assertSame($this->person->credits(), $this->person->credits());
     }
 
     /**
