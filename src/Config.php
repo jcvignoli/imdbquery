@@ -432,12 +432,7 @@ final class Config
      */
     public int $titleSearchAdvancedThumbnailHeight = 207;
 
-    #========================================================[ Debug / Expert options ]===
-    /**
-     * Enable debug mode?
-     */
-    public bool $debug = false;
-
+    #========================================================[ Expert options ]===
     /**
      * Throw exceptions when a request to fetch some content fails?
      */

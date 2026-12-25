@@ -27,14 +27,14 @@ class TitleComponentTest extends TestCase
     private Title $title;
 
     /**
-     * Set up a Title instance backed strictly by the local gzipped demo cache.
+     * Set up a Title instance backed strictly by the local gzipped test cache.
      *
      * @return void
      */
     protected function setUp(): void
     {
         $config = new Config();
-        $config->cacheDir = dirname(__DIR__) . '/demo/cache';
+        $config->cacheDir = __DIR__ . '/cache';
         $config->cacheUse = true;
         $config->cacheStore = false;
         $config->cacheUseZip = true;

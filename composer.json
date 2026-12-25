@@ -26,6 +26,7 @@
         "phpstan/phpstan": "@stable",
         "phan/phan": "@stable",
         "lipemat/phpstan-wordpress": "@stable",
+        "monolog/monolog": "@stable",
         "phpstan/phpstan-strict-rules": "@stable",
         "szepeviktor/phpstan-wordpress": "@stable",
         "vimeo/psalm": "@stable",

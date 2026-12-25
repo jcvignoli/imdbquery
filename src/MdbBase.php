@@ -18,9 +18,9 @@ use Psr\SimpleCache\CacheInterface;
 
 /**
  * Accessing Movie information
- * @created by 2002-2004 by Giorgos Giagas and 2004-2009 by Itzchak Rehberg and IzzySoft
- * @author Georgos Giagas
- * @author Izzy (izzysoft AT qumran DOT org)
+ * @created by Giorgos Giagas and by Itzchak Rehberg
+ * @author Georgos Giagas (2002-2004)
+ * @author Izzy (2004-2009) (izzysoft AT qumran DOT org)
  * @author Tom Boothman
  * @author Ed
  * @author jcv (2026-)
@@ -43,7 +43,7 @@ class MdbBase
     public function __construct(?Config $config = null, ?LoggerInterface $logger = null, ?CacheInterface $cache = null)
     {
         $this->config = $config ?? new Config();
-        $this->logger = $logger ?? ($this->config->debug ? new Logger() : new NullLogger());
+        $this->logger = $logger ?? new NullLogger();
         $this->cache = $cache ?? new Cache($this->config, $this->logger);
         $this->graphql = new GraphQL($this->cache, $this->logger, $this->config);
     }
@@ -68,13 +68,7 @@ class MdbBase
         } elseif (preg_match("/(?:nm|tt)(\d{7,8})/", $id, $matches) === 1) {
             $this->imdbID = $matches[1];
         } else {
-            $this->debugScalar("<BR>setid: Invalid IMDB ID '$id'!<BR>");
+            $this->logger->error("<BR>setid: Invalid IMDB ID '$id'!<BR>");
         }
-    }
-
-    #---------------------------------------------------------[ Debug helpers ]---
-    protected function debugScalar(string $scalar): void
-    {
-        $this->logger->error($scalar);
     }
 }

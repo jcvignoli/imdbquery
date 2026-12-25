@@ -87,17 +87,4 @@ abstract class AbstractNameComponent
         }
         return $edges;
     }
-
-    /**
-     * Log a debug scalar message when debug mode is enabled.
-     *
-     * @param string $scalar Debug message
-     * @return void
-     */
-    protected function debugScalar(string $scalar): void
-    {
-        if ($this->config->debug) {
-            $this->logger->debug($scalar);
-        }
-    }
 }

@@ -8,6 +8,7 @@ $messageType = 'success';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cacheUse = isset($_POST['cacheUse']) && ($_POST['cacheUse'] === '1' || $_POST['cacheUse'] === 'true' || $_POST['cacheUse'] === 'on');
     $cacheStore = isset($_POST['cacheStore']) && ($_POST['cacheStore'] === '1' || $_POST['cacheStore'] === 'true' || $_POST['cacheStore'] === 'on');
+    $useLocalization = isset($_POST['useLocalization']) && ($_POST['useLocalization'] === '1' || $_POST['useLocalization'] === 'true' || $_POST['useLocalization'] === 'on');
     $language = $_POST['language'] ?? 'en-US';
     $apiUrl = trim($_POST['apiUrl'] ?? '');
     if ($apiUrl === '') {
@@ -18,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $configData = [
         'cacheUse' => $cacheUse,
         'cacheStore' => $cacheStore,
+        'useLocalization' => $useLocalization,
         'language' => $language,
         'apiUrl' => $apiUrl,
         'logger' => $logger
@@ -41,7 +43,7 @@ $cacheStoreVal = isset($currentData['cacheStore']) ? (bool)$currentData['cacheSt
 $languageVal = $currentData['language'] ?? 'en-US';
 $apiUrlVal = $currentData['apiUrl'] ?? 'https://api.graphql.imdb.com/';
 $loggerVal = $currentData['logger'] ?? 'null';
-$useLocalization = $currentData['useLocalization'] ?? 'null';
+$useLocalization = isset($currentData['useLocalization']) ? (bool)$currentData['useLocalization'] : false;
 
 ?>
 <!DOCTYPE html>
@@ -99,6 +101,15 @@ $useLocalization = $currentData['useLocalization'] ?? 'null';
         </td>
       </tr>
       <tr>
+        <td class="text-right pl-10 pr-10"><strong>$useLocalization:</strong></td>
+        <td>
+          <label>
+            <input type="checkbox" name="useLocalization" value="1" <?php echo $useLocalization ? 'checked' : ''; ?>>
+            Use localisation for Cache files (add lang)
+          </label>
+        </td>
+      </tr>
+      <tr>
         <td class="text-right pl-10 pr-10"><strong>$language:</strong></td>
         <td>
           <select name="language">
@@ -119,7 +130,7 @@ $useLocalization = $currentData['useLocalization'] ?? 'null';
         <td>
           <select name="logger">
             <option value="null" <?php echo ($loggerVal === 'null' || $loggerVal === null) ? 'selected' : ''; ?>>null</option>
-            <option value="new \Imdb\Logger()" <?php echo ($loggerVal === 'new \Imdb\Logger()' || $loggerVal === 'logger') ? 'selected' : ''; ?>>new \Imdb\Logger()</option>
+            <option value="new \Monolog\Logger()" <?php echo ($loggerVal === 'new \Monolog\Logger()' || $loggerVal === 'logger') ? 'selected' : ''; ?>>new \Monolog\Logger()</option>
           </select>
         </td>
       </tr>

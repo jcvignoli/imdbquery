@@ -86,26 +86,31 @@ function getDemoConfig(): \Imdb\Config
     if (isset($data['cacheStore'])) {
         $config->cacheStore = (bool)$data['cacheStore'];
     }
+    if (isset($data['useLocalization'])) {
+        $config->useLocalization = (bool)$data['useLocalization'];
+    }
     if (!empty($data['language'])) {
         $config->language = (string)$data['language'];
     }
     if (!empty($data['apiUrl'])) {
         $config->apiUrl = (string)$data['apiUrl'];
     }
-    if (!empty($data['useLocalization'])) {
-        $config->useLocalization = (string)$data['useLocalization'];
-    }
 
     return $config;
 }
 
-function getDemoLogger(): ?\Imdb\Logger
+function getDemoLogger(): ?\Monolog\Logger
 {
     $data = getDemoConfigData();
     if (isset($data['logger'])) {
         $val = (string)$data['logger'];
-        if ($val === 'new \Imdb\Logger()' || $val === 'logger' || $val === 'true' || $val === '1') {
-            return new \Imdb\Logger();
+        if ($val === 'new \Monolog\Logger()' || $val === 'logger' || $val === 'true' || $val === '1') {
+            require_once __DIR__ . '/ColorLineFormatter.php';
+            $log = new \Monolog\Logger('demoImdbQuery');
+            $handler = new \Monolog\Handler\StreamHandler('php://output', \Monolog\Level::Debug);
+            $handler->setFormatter(new \Imdb\Demo\ColorLineFormatter("[IMDbQuery] <b>%level_name%</b> %message% %context% [%datetime%]", null, true, true));
+            $log->pushHandler($handler);
+            return $log;
         }
     }
     return null;

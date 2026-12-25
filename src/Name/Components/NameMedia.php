@@ -78,11 +78,11 @@ final class NameMedia extends AbstractNameComponent
             }
         } else {
             $ctype = $req->getResponseHeader('Content-Type');
-            $this->debugScalar('*photoerror* at ' . __FILE__ . ' line ' . __LINE__ . ': ' . $photoUrl . ": Content Type is '$ctype'");
+            $this->logger->error('*photoerror* at ' . __FILE__ . ' line ' . __LINE__ . ': ' . $photoUrl . ": Content Type is '$ctype'");
             if (substr($ctype, 0, 4) === 'text') {
                 $body = $req->getResponseBody();
                 if ($body !== false) {
-                    $this->debugScalar("Details: <PRE>" . $body . "</PRE>\n");
+                    $this->logger->error("Details: <PRE>" . $body . "</PRE>\n");
                 }
             }
             return false;
@@ -113,7 +113,7 @@ final class NameMedia extends AbstractNameComponent
         }
         if (!is_dir($this->config->photoroot)) {
             if (mkdir($this->config->photoroot, 0777, true) === false) {
-                $this->debugScalar('<br>***ERROR*** The configured image directory does not exist and couldn\'t be created.');
+                $this->logger->error('<br>***ERROR*** The configured image directory does not exist and couldn\'t be created.');
                 return false;
             }
         }
@@ -122,7 +122,7 @@ final class NameMedia extends AbstractNameComponent
             return $this->config->photodir . "nm{$this->imdbID}{$ext}.jpg";
         }
         if (!is_writable($this->config->photoroot)) {
-            $this->debugScalar('<BR>***ERROR*** The configured image directory lacks write permission!<BR>');
+            $this->logger->error('<BR>***ERROR*** The configured image directory lacks write permission!<BR>');
             return false;
         }
         if ($this->savephoto($path, $thumb)) {

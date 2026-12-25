@@ -85,7 +85,7 @@ final class User extends MdbBase
         if (preg_match('/^(?:ur)?(\d+)$/', $id, $matches) === 1) {
             $this->imdbID = $matches[1];
         } else {
-            $this->debugScalar("<BR>setid: Invalid IMDB User ID '$id'!<BR>");
+            $this->logger->error("<BR>setid: Invalid IMDB User ID '$id'!<BR>");
         }
     }
 

@@ -42,7 +42,7 @@ class NameComponentTest extends TestCase
     protected function setUp(): void
     {
         $this->config = new Config();
-        $this->config->cacheDir = dirname(__DIR__) . '/demo/cache';
+        $this->config->cacheDir = __DIR__ . '/cache';
         $this->config->cacheUse = true;
         $this->config->cacheStore = false;
         $this->config->cacheUseZip = true;

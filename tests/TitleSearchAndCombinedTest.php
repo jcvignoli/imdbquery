@@ -28,12 +28,12 @@ class TitleSearchAndCombinedTest extends TestCase
     private Config $config;
 
     /**
-     * Setup config pointing to demo cache
+     * Setup config pointing to test cache
      */
     protected function setUp(): void
     {
         $this->config = new Config();
-        $this->config->cacheDir = dirname(__DIR__) . '/demo/cache';
+        $this->config->cacheDir = __DIR__ . '/cache';
         $this->config->cacheUse = true;
         $this->config->cacheStore = false;
         $this->config->cacheUseZip = true;
