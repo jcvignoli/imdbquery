@@ -114,6 +114,7 @@ final class Name extends MdbBase
      */
     private function createComponent(string $componentClass): AbstractNameComponent
     {
+        /** @psalm-suppress UnsafeInstantiation */
         return new $componentClass(
             $this->imdbID,
             $this->graphql,

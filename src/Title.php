@@ -377,6 +377,7 @@ final class Title extends MdbBase
      */
     private function createComponent(string $componentClass): AbstractTitleComponent
     {
+        /** @psalm-suppress UnsafeInstantiation */
         return new $componentClass(
             $this->imdbID,
             $this->graphql,
