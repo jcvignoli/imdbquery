@@ -7,7 +7,9 @@
 - The project is a PHP library for retrieving film and TV information from IMDb. It is located in src folder.
 - This library uses GraphQL API from imdb to get the data.
 - A demo is available in demo folder
-- A former source of the libraries can be found there: https://github.com/duck7000/imdbGraphQLPHP/ check the commits, since it's stilled developped.
+- The former library: https://github.com/duck7000/imdbGraphQLPHP
+- A description of the architecture can be found in docs/ARCHITECTURE.md
+- Regulary parse docs/UPDATES.md and follow instructions
 
 ### Version Requirements
 - Target compatibility should match current supported PHP versions in composer.json
@@ -37,7 +39,4 @@
 - Create new PHPUnit tests to cover all functionalities
 - Parse docs/TODO.md to check any new task. Remove the tasks from there and increment docs/CHANGELOG.md
 
-## History
 
-Originally, this library was created by [Andreas Itzchak Rehberg](https://izzy.rehbergs.info/ "Personal Website"). A few years later, when Andreas got tired, T. Boothman took over [IMDbPHP](https://github.com/tboothman/imdbphp/ "IMDbPHP GIT"). When Boothman got tired, [Duck700](https://github.com/duck7000/imdbGraphQLPHP "IMDbGraphQLPHP GIT") took over.
-Now this developped by jcv.

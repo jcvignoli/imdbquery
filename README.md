@@ -232,3 +232,5 @@ composer phpcs                 # PHP_CodeSniffer
 composer phan                  # Phan
 composer phpdd                 # PHP Deprecation Detector
 ```
+
+A description of the architecture can be found in `docs/ARCHITECTURE.md`

@@ -5,8 +5,7 @@ History for IMDbQuery
 v3.1
 -------------------
 * Consolidated duplicated thumbnail/full-size URL builders into `Image::buildThumbnailUrl()` and `Image::buildFullAndThumbUrls()`.
-* Introduced immutable `readonly` DTOs in `src/Dto/` 
-* Added PHP 8.1 string-backed enums
+* Added PHP 8.1 string-backed enums and immutable `readonly` DTOs in `src/Dto/`
 * Extracted `MediaDownloader` with injectable `$requestFactory` and proper `fclose()` cleanup, refactored `TitleMedia::savephoto()` and `NameMedia::savephoto()` to delegate to it, and removed all `<BR>`/`<PRE>` HTML tags from PSR-3 log messages across `TitleMedia`, `NameMedia`, `MdbBase`, and `User`, with unit tests in `tests/MediaDownloaderTest.php`.
 * Added `ImdbClient` factory sharing a single `Config`, `LoggerInterface`, `CacheInterface`, `GraphQL`, and `Image` instance across all facades.
 * Unified GraphQL cursor pagination into `GraphQL::paginate()` and refactored `AbstractTitleComponent::graphQlGetAll()`, `AbstractNameComponent::graphQlGetAll()`, and `TitleEpisodes::graphQlGetAllEpisodes()` to use it, with unit tests in `tests/GraphQLTest.php`.
