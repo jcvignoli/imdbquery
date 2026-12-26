@@ -228,14 +228,14 @@ final class TitleTechnical extends AbstractTitleComponent
         $data = $this->graphQlGetAll("AlsoKnow", "akas", $query, $filter);
         $originalTitle = $this->originalTitleProvider !== null ? ($this->originalTitleProvider)() : null;
         if ($originalTitle !== null && $originalTitle !== '') {
-            $akas[] = array(
+            $akas[] = [
                 'title' => $originalTitle,
                 'country' => "(Original Title)",
                 'countryId' => null,
                 'language' => null,
                 'languageId' => null,
-                'comment' => array()
-            );
+                'comment' => []
+            ];
         }
         if (count($data) > 0) {
             foreach ($data as $edge) {

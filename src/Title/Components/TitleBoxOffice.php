@@ -74,7 +74,7 @@ final class TitleBoxOffice extends AbstractTitleComponent
         $filter = ', filter: { categories: ["' . $category . '"] }';
         $query = TitleQueries::FRAGMENT_COMPANY_CREDITS;
         $data = $this->graphQlGetAll("CompanyCredits", "companyCredits", $query, $filter);
-        $results = array();
+        $results = [];
         foreach ($data as $edge) {
             $results[] = TitleHydrator::hydrateCompanyCreditEdge($edge);
         }

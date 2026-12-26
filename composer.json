@@ -38,7 +38,8 @@
         "phpcs": "vendor/bin/phpcs",
         "test": "vendor/bin/phpunit",
         "phpstan": "vendor/bin/phpstan analyse",
-        "phanci": "vendor/bin/phan",
+        "phan": "vendor/bin/phan",
+        "psalm": "vendor/bin/psalm --no-progress",
         "phpdd": "vendor/bin/phpdd ./src"
     },
     "config": {

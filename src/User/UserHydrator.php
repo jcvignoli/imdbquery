@@ -38,35 +38,12 @@ final class UserHydrator
         int $newImageWidth,
         int $newImageHeight
     ): string {
-        if (
-            !isset($item->primaryImage->url)
-            || !is_string($item->primaryImage->url)
-            || $item->primaryImage->url === ''
-        ) {
-            return '';
-        }
-
-        if (
-            !isset($item->primaryImage->width, $item->primaryImage->height)
-            || !is_int($item->primaryImage->width)
-            || !is_int($item->primaryImage->height)
-            || $item->primaryImage->width <= 0
-            || $item->primaryImage->height <= 0
-        ) {
-            return '';
-        }
-
-        $rawUrl = $item->primaryImage->url;
-        /** @var string $img */
-        $img = str_replace('.jpg', '', $rawUrl);
-        $parameter = $imageFunctions->resultParameter(
-            $item->primaryImage->width,
-            $item->primaryImage->height,
+        return $imageFunctions->buildThumbnailUrl(
+            $item->primaryImage ?? null,
             $newImageWidth,
-            $newImageHeight
-        );
-
-        return $img . $parameter;
+            $newImageHeight,
+            ''
+        ) ?? '';
     }
 
     /**

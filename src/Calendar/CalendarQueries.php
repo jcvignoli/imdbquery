@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb\Calendar;
 
+use Imdb\Enum\SortBy;
+use Imdb\Enum\SortOrder;
+
 /**
  * GraphQL queries used by \Imdb\Calendar and its components.
  *
@@ -87,15 +90,18 @@ EOF;
      * Build ComingSoonStreaming query.
      *
      * @param string $listProviderId Streaming provider list ID (e.g. '549391228')
-     * @param string $sortBy Sort by field
-     * @param string $sortOrder Sort order (ASC or DESC)
+     * @param SortBy|string $sortBy Sort by field
+     * @param SortOrder|string $sortOrder Sort order (ASC or DESC)
      * @return string
+     * @throws \InvalidArgumentException When $sortBy or $sortOrder is invalid
      */
     public static function buildComingSoonStreamingQuery(
         string $listProviderId,
-        string $sortBy,
-        string $sortOrder
+        SortBy|string $sortBy,
+        SortOrder|string $sortOrder
     ): string {
+        $resolvedSortBy = SortBy::fromInput($sortBy)->value;
+        $resolvedSortOrder = SortOrder::fromInput($sortOrder)->value;
         return <<<EOF
 query ComingSoonStreaming {
   list(id: "ls$listProviderId") {
@@ -107,7 +113,7 @@ query ComingSoonStreaming {
     }
     items(
       first: 250
-      sort: {by: $sortBy, order: $sortOrder}
+      sort: {by: $resolvedSortBy, order: $resolvedSortOrder}
     ) {
       edges {
         node {

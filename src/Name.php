@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb;
 
+use Imdb\Name\Components\AbstractNameComponent;
 use Imdb\Name\Components\NameBio;
 use Imdb\Name\Components\NameCredits;
 use Imdb\Name\Components\NameMedia;
@@ -105,22 +106,31 @@ final class Name extends MdbBase
     }
 
     /**
+     * Instantiate a Name domain component with shared collaborators.
+     *
+     * @template T of AbstractNameComponent
+     * @param class-string<T> $componentClass Component class name
+     * @return T
+     */
+    private function createComponent(string $componentClass): AbstractNameComponent
+    {
+        return new $componentClass(
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
+    }
+
+    /**
      * Get the lazy-loaded profile component.
      *
      * @return NameProfile
      */
     public function profile(): NameProfile
     {
-        if ($this->profileComponent === null) {
-            $this->profileComponent = new NameProfile(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->profileComponent;
+        return $this->profileComponent ??= $this->createComponent(NameProfile::class);
     }
 
     /**
@@ -130,16 +140,7 @@ final class Name extends MdbBase
      */
     public function media(): NameMedia
     {
-        if ($this->mediaComponent === null) {
-            $this->mediaComponent = new NameMedia(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->mediaComponent;
+        return $this->mediaComponent ??= $this->createComponent(NameMedia::class);
     }
 
     /**
@@ -149,16 +150,7 @@ final class Name extends MdbBase
      */
     public function biography(): NameBio
     {
-        if ($this->biographyComponent === null) {
-            $this->biographyComponent = new NameBio(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->biographyComponent;
+        return $this->biographyComponent ??= $this->createComponent(NameBio::class);
     }
 
     /**
@@ -168,16 +160,7 @@ final class Name extends MdbBase
      */
     public function publicity(): NamePublicity
     {
-        if ($this->publicityComponent === null) {
-            $this->publicityComponent = new NamePublicity(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->publicityComponent;
+        return $this->publicityComponent ??= $this->createComponent(NamePublicity::class);
     }
 
     /**
@@ -187,16 +170,7 @@ final class Name extends MdbBase
      */
     public function credits(): NameCredits
     {
-        if ($this->creditsComponent === null) {
-            $this->creditsComponent = new NameCredits(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-        return $this->creditsComponent;
+        return $this->creditsComponent ??= $this->createComponent(NameCredits::class);
     }
 
     /**

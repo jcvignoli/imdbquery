@@ -12,6 +12,7 @@ namespace Imdb\Title\Components;
 
 use Closure;
 use Imdb\Config;
+use Imdb\Dto\Episode;
 use Imdb\GraphQL;
 use Imdb\Image;
 use Imdb\Title;
@@ -76,7 +77,7 @@ final class TitleEpisodes extends AbstractTitleComponent
                     }
                     // Get all episodes
                     $episodesData = $this->graphQlGetAllEpisodes($filter);
-                    $episodes = array();
+                    $episodes = [];
                     foreach ($episodesData as $edge) {
                         $episodes[] = TitleHydrator::hydrateEpisodeEdge(
                             $edge,
@@ -91,6 +92,52 @@ final class TitleEpisodes extends AbstractTitleComponent
                 }
             }
         }
+        return $seasonEpisodes;
+    }
+
+    /**
+     * Get all episodes as immutable Episode DTOs grouped by season/year.
+     *
+     * @param bool $thumb true for thumbnail image, false for full image
+     * @param int $yearbased 0 for season-based, 1 for year-based
+     * @return array<int|string, list<Episode>>
+     */
+    public function episodeDto(bool $thumb = true, int $yearbased = 0): array
+    {
+        $seasonEpisodes = [];
+        $movietype = $this->movietypeProvider !== null ? ($this->movietypeProvider)() : '';
+        if ($movietype === "TV Series" || $movietype === "TV Mini Series") {
+            $seasonsData = $this->seasonYearCheck($yearbased);
+            if ($seasonsData === false) {
+                return $seasonEpisodes;
+            }
+            if (is_array($seasonsData) && count($seasonsData) > 0) {
+                foreach ($seasonsData as $seasonsDataEdge) {
+                    if (!isset($seasonsDataEdge->node->text) || $seasonsDataEdge->node->text === '') {
+                        return $seasonEpisodes;
+                    }
+                    $seasonYear = $seasonsDataEdge->node->text;
+                    $filter = $this->buildFilter($seasonYear);
+                    if ($seasonYear === "Unknown") {
+                        $seasonYear = -1;
+                    }
+                    $episodesData = $this->graphQlGetAllEpisodes($filter);
+                    $episodes = [];
+                    foreach ($episodesData as $edge) {
+                        $episodes[] = TitleHydrator::hydrateEpisodeDto(
+                            $edge,
+                            $seasonYear,
+                            $this->imageFunctions,
+                            $thumb,
+                            $this->config->episodeThumbnailWidth,
+                            $this->config->episodeThumbnailHeight
+                        );
+                    }
+                    $seasonEpisodes[$seasonYear] = $episodes;
+                }
+            }
+        }
+
         return $seasonEpisodes;
     }
 

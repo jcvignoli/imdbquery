@@ -57,20 +57,7 @@ final class CalendarHydrator
         int $thumbWidth,
         int $thumbHeight
     ): string {
-        if ($primaryImage !== null && isset($primaryImage->url) && is_string($primaryImage->url) && $primaryImage->url !== '') {
-            $fullImageWidth = (int) ($primaryImage->width ?? 0);
-            $fullImageHeight = (int) ($primaryImage->height ?? 0);
-            $img = str_replace('.jpg', '', $primaryImage->url);
-            $parameter = $imageFunctions->resultParameter(
-                $fullImageWidth,
-                $fullImageHeight,
-                $thumbWidth,
-                $thumbHeight
-            );
-            return $img . $parameter;
-        }
-
-        return '';
+        return $imageFunctions->buildThumbnailUrl($primaryImage, $thumbWidth, $thumbHeight, '') ?? '';
     }
 
     /**
@@ -98,11 +85,11 @@ final class CalendarHydrator
             return null;
         }
 
-        $dateParts = array(
+        $dateParts = [
             'month' => (string) ($node->releaseDate->month ?? ''),
             'day' => (string) ($node->releaseDate->day ?? ''),
             'year' => (string) ($node->releaseDate->year ?? ''),
-        );
+        ];
         $releaseDate = self::buildDateString($dateParts);
         if ($releaseDate === false) {
             return null;
@@ -142,16 +129,16 @@ final class CalendarHydrator
         $imgUrl = self::buildThumbUrl($primaryImage, $imageFunctions, $thumbWidth, $thumbHeight);
         $imdbId = isset($node->id) ? str_replace('tt', '', (string) $node->id) : '';
 
-        return array(
+        return [
             'releaseDate' => $releaseDate,
-            'item' => array(
+            'item' => [
                 'title' => $title,
                 'imdbid' => $imdbId,
                 'genres' => $genres,
                 'cast' => $cast,
                 'imgUrl' => $imgUrl,
-            ),
-        );
+            ],
+        ];
     }
 
     /**
@@ -192,10 +179,10 @@ final class CalendarHydrator
                             continue;
                         }
                         $nameId = isset($credit->name->id) ? str_replace('nm', '', (string) $credit->name->id) : '';
-                        $temp[] = array(
+                        $temp[] = [
                             'nameId' => $nameId,
                             'name' => (string) ($credit->name->nameText->text ?? ''),
-                        );
+                        ];
                     }
                 }
                 $credits[$category] = $temp;
@@ -204,7 +191,7 @@ final class CalendarHydrator
 
         $itemId = $item !== null && isset($item->id) ? str_replace('tt', '', (string) $item->id) : '';
 
-        return array(
+        return [
             'id' => $itemId,
             'title' => (string) ($item->titleText->text ?? ''),
             'type' => (string) ($item->titleType->text ?? ''),
@@ -217,7 +204,7 @@ final class CalendarHydrator
             'plot' => (string) ($item->plot->plotText->plainText ?? ''),
             'thumbUrl' => $imgUrl,
             'credits' => $credits,
-        );
+        ];
     }
 
     /**

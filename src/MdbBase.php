@@ -63,17 +63,20 @@ class MdbBase
     }
 
     /**
-     * Set and validate the IMDb ID
-     * @param string $id IMDb ID
+     * Set and validate the IMDb ID.
+     *
+     * @param string $id IMDb ID (e.g. '0133093', 'tt0133093', or 'nm0000206')
+     * @throws \InvalidArgumentException When the IMDb ID format is invalid
      */
     protected function setid(string $id): void
     {
-        if (is_numeric($id)) {
+        if (preg_match('/^\d{1,8}$/', $id) === 1) {
             $this->imdbID = str_pad($id, 7, '0', STR_PAD_LEFT);
-        } elseif (preg_match("/(?:nm|tt)(\d{7,8})/", $id, $matches) === 1) {
+        } elseif (preg_match('/^(?:nm|tt)(\d{7,8})$/', $id, $matches) === 1) {
             $this->imdbID = $matches[1];
         } else {
             $this->logger->error("[MdbBase] Invalid IMDb ID [{$id}]");
+            throw new \InvalidArgumentException("Invalid IMDb ID: '{$id}'.");
         }
     }
 }

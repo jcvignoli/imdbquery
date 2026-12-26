@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb;
 
+use Imdb\Enum\TitleType;
 use Imdb\Title\Components\TitleSearchExecutor;
 
 /**
@@ -37,7 +38,7 @@ final class TitleSearch extends MdbBase
     /**
      * Search IMDb for titles matching $searchTerms
      * @param string $searchTerms
-     * @param string|null $types input search types like "MOVIE" or "MOVIE,TV" (separate by comma if more then one)
+     * @param TitleType|array<int, TitleType|string>|string|null $types input search types like TitleType::MOVIE, [TitleType::MOVIE, TitleType::TV], "MOVIE", or "MOVIE,TV" (separate by comma if more than one)
      * Default for $types: null (search within all types)
      * Possible values for $types:
      *  MOVIE
@@ -54,8 +55,9 @@ final class TitleSearch extends MdbBase
      *
      * @return list<array<string, string|null|\Imdb\Title>>
      * @phpstan-return SearchArray
+     * @throws \InvalidArgumentException When any provided title type is invalid
      */
-    public function search(string $searchTerms, ?string $types = null, string $startDate = '', string $endDate = ''): array
+    public function search(string $searchTerms, TitleType|array|string|null $types = null, string $startDate = '', string $endDate = ''): array
     {
         return $this->executor()->search($searchTerms, $types, $startDate, $endDate);
     }

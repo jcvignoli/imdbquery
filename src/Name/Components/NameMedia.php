@@ -13,6 +13,7 @@ namespace Imdb\Name\Components;
 use Imdb\Config;
 use Imdb\GraphQL;
 use Imdb\Image;
+use Imdb\Media\PosterMediaTrait;
 use Imdb\MediaDownloader;
 use Imdb\Name\NameHydrator;
 use Imdb\Name\NameQueries;
@@ -27,9 +28,7 @@ use Psr\Log\LoggerInterface;
  */
 final class NameMedia extends AbstractNameComponent
 {
-    protected ?string $mainPoster = null;
-    protected ?string $mainPosterThumb = null;
-    private ?MediaDownloader $mediaDownloader;
+    use PosterMediaTrait;
 
     /**
      * @param string $imdbID 7-digit IMDb name identifier (without 'nm' prefix)
@@ -52,82 +51,21 @@ final class NameMedia extends AbstractNameComponent
     }
 
     /**
-     * Get the main photo image url for thumbnail or full size.
-     *
-     * @param bool $thumb Get the thumbnail (140x207 pixels) or large (max 1000 pixels)
-     * @return string|false Photo URL if found, false otherwise
-     * @see IMDB page / (NamePage)
+     * {@inheritdoc}
      */
-    public function photo(bool $thumb = true): string|bool
+    protected function mediaPrefix(): string
     {
-        if ($this->mainPoster === null || $this->mainPoster === '') {
-            $this->populatePoster();
-        }
-        if ($thumb === false && ($this->mainPoster === null || $this->mainPoster === '')) {
-            return false;
-        }
-        if ($thumb === true) {
-            return ($this->mainPosterThumb === null || $this->mainPosterThumb === '')
-                ? false
-                : $this->mainPosterThumb;
-        }
-        return $this->mainPoster;
+        return 'nm';
     }
 
     /**
-     * Save the poster/cover image to disk.
+     * Allow creating missing photoroot directory for Name cover images.
      *
-     * @param string $path Where to store the file
-     * @param bool $thumb Get the thumbnail or bigger variant (max width 1000 pixels - FALSE)
-     * @return bool Success
-     * @see IMDB page / (NamePage)
+     * @return bool
      */
-    public function savephoto(string $path, bool $thumb = true): bool
+    protected function shouldCreateMissingPhotoRoot(): bool
     {
-        $photoUrl = $this->photo($thumb);
-        if ($photoUrl === false || $photoUrl === '') {
-            return false;
-        }
-
-        if ($this->mediaDownloader === null) {
-            $this->mediaDownloader = new MediaDownloader($this->config, $this->logger);
-        }
-
-        return $this->mediaDownloader->downloadImage($photoUrl, $path);
-    }
-
-    /**
-     * Get the URL for the Name cover image stored locally.
-     *
-     * @param bool $thumb Get the thumbnail (default) or bigger variant (max width 1000 pixels - FALSE)
-     * @return string|bool URL or FALSE if none
-     * @see IMDB page / (NamePage)
-     */
-    public function photoLocalurl(bool $thumb = true): string|bool
-    {
-        if ($thumb) {
-            $ext = '';
-        } else {
-            $ext = '_big';
-        }
-        if (!is_dir($this->config->photoroot)) {
-            if (@mkdir($this->config->photoroot, 0777, true) === false) {
-                $this->logger->error("[NameMedia] Configured image directory [{$this->config->photoroot}] does not exist and could not be created");
-                return false;
-            }
-        }
-        $path = $this->config->photoroot . "nm{$this->imdbID}{$ext}.jpg";
-        if (file_exists($path)) {
-            return $this->config->photodir . "nm{$this->imdbID}{$ext}.jpg";
-        }
-        if (!is_writable($this->config->photoroot)) {
-            $this->logger->error("[NameMedia] Configured image directory [{$this->config->photoroot}] lacks write permission");
-            return false;
-        }
-        if ($this->savephoto($path, $thumb)) {
-            return $this->config->photodir . "nm{$this->imdbID}{$ext}.jpg";
-        }
-        return false;
+        return true;
     }
 
     /**
@@ -220,29 +158,13 @@ final class NameMedia extends AbstractNameComponent
      * @return void
      * @see IMDB page / (NamePage)
      */
-    private function populatePoster(): void
+    protected function populatePoster(): void
     {
         $data = $this->graphql->query(NameQueries::QUERY_POSTER, 'Poster', ['id' => "nm$this->imdbID"]);
-        if (
-            isset($data->name->primaryImage->url) &&
-            is_string($data->name->primaryImage->url) &&
-            $data->name->primaryImage->url !== ''
-        ) {
-            $img = str_replace('.jpg', '', $data->name->primaryImage->url);
-            $this->mainPoster = $img . 'QL100_UX1000_.jpg';
-
-            if (
-                isset($data->name->primaryImage->width, $data->name->primaryImage->height) &&
-                $data->name->primaryImage->width !== 0 &&
-                $data->name->primaryImage->height !== 0
-            ) {
-                $fullImageWidth = $data->name->primaryImage->width;
-                $fullImageHeight = $data->name->primaryImage->height;
-                $newImageWidth = $this->config->namePhotoThumbnailWidth;
-                $newImageHeight = $this->config->namePhotoThumbnailHeight;
-                $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                $this->mainPosterThumb = $img . $parameter;
-            }
-        }
+        $this->populatePosterFromNode(
+            $data->name->primaryImage ?? null,
+            $this->config->namePhotoThumbnailWidth,
+            $this->config->namePhotoThumbnailHeight
+        );
     }
 }

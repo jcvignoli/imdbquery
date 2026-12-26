@@ -12,6 +12,7 @@ namespace Imdb\Name;
 
 use DateTimeImmutable;
 use Imdb\Image;
+use Imdb\Support\ValueHelper;
 use stdClass;
 
 /**
@@ -43,7 +44,7 @@ final class NameHydrator
      */
     public static function stripPrefix(mixed $rawId, string $prefix): string
     {
-        return is_string($rawId) ? str_replace($prefix, '', $rawId) : '';
+        return ValueHelper::stripPrefix($rawId, $prefix);
     }
 
     /**
@@ -55,7 +56,7 @@ final class NameHydrator
      */
     public static function stripPrefixOrNull(mixed $rawId, string $prefix): ?string
     {
-        return is_string($rawId) ? str_replace($prefix, '', $rawId) : null;
+        return ValueHelper::stripPrefixOrNull($rawId, $prefix);
     }
 
     /**
@@ -87,14 +88,14 @@ final class NameHydrator
         $monthInt = is_object($dateComponents) && isset($dateComponents->month) && is_int($dateComponents->month) ?
             $dateComponents->month : null;
 
-        return array(
+        return [
             'day' => is_object($dateComponents) && isset($dateComponents->day) && is_int($dateComponents->day) ?
                 $dateComponents->day : null,
             'month' => self::formatMonthName($monthInt),
             'mon' => $monthInt,
             'year' => is_object($dateComponents) && isset($dateComponents->year) && is_int($dateComponents->year) ?
                 $dateComponents->year : null
-        );
+        ];
     }
 
     /**
@@ -105,11 +106,11 @@ final class NameHydrator
      */
     public static function extractSimpleDate(mixed $dateObj): array
     {
-        return array(
+        return [
             'day' => is_object($dateObj) && isset($dateObj->day) && is_int($dateObj->day) ? $dateObj->day : null,
             'month' => is_object($dateObj) && isset($dateObj->month) && is_int($dateObj->month) ? $dateObj->month : null,
             'year' => is_object($dateObj) && isset($dateObj->year) && is_int($dateObj->year) ? $dateObj->year : null
-        );
+        ];
     }
 
     /**
@@ -148,22 +149,7 @@ final class NameHydrator
         int $width,
         int $height
     ): ?string {
-        if (
-            !is_object($imageNode) ||
-            !isset($imageNode->url, $imageNode->width, $imageNode->height) ||
-            !is_string($imageNode->url) ||
-            $imageNode->url === ''
-        ) {
-            return null;
-        }
-        $img = str_replace('.jpg', '', $imageNode->url);
-        $parameter = $imageFunctions->resultParameter(
-            $imageNode->width,
-            $imageNode->height,
-            $width,
-            $height
-        );
-        return $img . $parameter;
+        return $imageFunctions->buildThumbnailUrl($imageNode, $width, $height);
     }
 
     /**
@@ -181,31 +167,7 @@ final class NameHydrator
         int $thumbWidth = 140,
         int $thumbHeight = 207
     ): array {
-        $fullUrl = null;
-        $thumbUrl = null;
-        if (
-            is_object($primaryImage) &&
-            isset($primaryImage->url) &&
-            is_string($primaryImage->url) &&
-            $primaryImage->url !== ''
-        ) {
-            $img = str_replace('.jpg', '', $primaryImage->url);
-            $fullUrl = $img . 'QL100_UX1000_.jpg';
-            if (isset($primaryImage->width, $primaryImage->height)) {
-                $parameter = $imageFunctions->resultParameter(
-                    $primaryImage->width,
-                    $primaryImage->height,
-                    $thumbWidth,
-                    $thumbHeight
-                );
-                $thumbUrl = $img . $parameter;
-            }
-        }
-
-        return array(
-            'full' => $fullUrl,
-            'thumb' => $thumbUrl
-        );
+        return $imageFunctions->buildFullAndThumbUrls($primaryImage, $thumbWidth, $thumbHeight);
     }
 
     /**

@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Imdb;
 
+use Imdb\Enum\NewsCategory;
+use Imdb\Support\ValueHelper;
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 use Imdb\Image;
@@ -47,17 +49,19 @@ final class News extends MdbBase
      * Thumbnail size: fixed 500x281
      * max 250 items are returned, this covers about a year
      *
-     * @param string $listType determines which list to return
-     *                         possible values: CELEBRITY, INDIE, MOVIE, TOP, TV
+     * @param NewsCategory|string $listType determines which list to return
+     *                                      possible values: CELEBRITY, INDIE, MOVIE, TOP, TV
      *
      * @return array<int, array{id: string|null, title: string|null, author: string|null, date: string|null, extUrl: string|null, exturlLabel: string|null, textHtml: string|null, textText: string|null, thumbnailUrl: string|null}>
+     * @throws \InvalidArgumentException When $listType is not a valid NewsCategory
      */
-    public function newsList(string $listType = "MOVIE"): array
+    public function newsList(NewsCategory|string $listType = NewsCategory::MOVIE): array
     {
-        $newsListItems = array();
+        $category = NewsCategory::fromInput($listType)->value;
+        $newsListItems = [];
         $query = <<<EOF
 query News{
-  news(first: 250, category: $listType) {
+  news(first: 250, category: $category) {
     edges {
       node {
         articleTitle {
@@ -96,18 +100,14 @@ EOF;
             count($data->news->edges) > 0
         ) {
             foreach ($data->news->edges as $edge) {
-                $thumbUrl = null;
-                if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
-                    $fullImageWidth = $edge->node->image->width;
-                    $fullImageHeight = $edge->node->image->height;
-                    $img = str_replace('.jpg', '', $edge->node->image->url);
-                    $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $this->newImageWidth, $this->newImageHeight);
-                    $thumbUrl = $img . $parameter;
-                }
+                $thumbUrl = $this->imageFunctions->buildThumbnailUrl(
+                    $edge->node->image ?? null,
+                    $this->newImageWidth,
+                    $this->newImageHeight
+                );
                 $rawNewsId = $edge->node->id ?? null;
-                $newsListItems[] = array(
-                    'id' => is_string($rawNewsId) ?
-                                str_replace('ni', '', $rawNewsId) : null,
+                $newsListItems[] = [
+                    'id' => ValueHelper::stripPrefixOrNull($rawNewsId, 'ni'),
                     'title' => isset($edge->node->articleTitle->plainText) ?
                                     $edge->node->articleTitle->plainText : null,
                     'author' => isset($edge->node->byline) ?
@@ -123,7 +123,7 @@ EOF;
                     'textText' => isset($edge->node->text->plainText) ?
                                         $edge->node->text->plainText : null,
                     'thumbnailUrl' => $thumbUrl
-                );
+                ];
             }
         }
         return $newsListItems;

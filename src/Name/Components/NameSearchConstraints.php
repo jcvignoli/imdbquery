@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Name\Components;
 
-use DateTime;
+use Imdb\Support\ValueHelper;
 
 /**
  * Builds and validates GraphQL constraint strings for NameSearchAdvanced.
@@ -78,8 +78,7 @@ final class NameSearchConstraints
      */
     public function validateDate(string $date): bool
     {
-        $d = DateTime::createFromFormat('Y-m-d', $date);
-        return $d !== false && $d->format('Y-m-d') === $date;
+        return ValueHelper::isValidIsoDate($date);
     }
 
     /**

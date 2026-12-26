@@ -36,25 +36,7 @@ final class ChartHydrator
         int $thumbWidth,
         int $thumbHeight
     ): ?string {
-        if (
-            is_object($primaryImage) &&
-            isset($primaryImage->url, $primaryImage->width, $primaryImage->height) &&
-            is_string($primaryImage->url) &&
-            $primaryImage->url !== ''
-        ) {
-            $fullImageWidth = (int) $primaryImage->width;
-            $fullImageHeight = (int) $primaryImage->height;
-            $img = str_replace('.jpg', '', $primaryImage->url);
-            $parameter = $imageFunctions->resultParameter(
-                $fullImageWidth,
-                $fullImageHeight,
-                $thumbWidth,
-                $thumbHeight
-            );
-            return $img . $parameter;
-        }
-
-        return null;
+        return $imageFunctions->buildThumbnailUrl($primaryImage, $thumbWidth, $thumbHeight);
     }
 
     /**

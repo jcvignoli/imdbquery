@@ -10,7 +10,10 @@ declare(strict_types=1);
 
 namespace Imdb\Title;
 
+use Imdb\Dto\CastMember;
+use Imdb\Dto\Episode;
 use Imdb\Image;
+use Imdb\Support\ValueHelper;
 use Imdb\Title;
 use stdClass;
 
@@ -64,11 +67,7 @@ final class TitleHydrator
      */
     public static function cleanId(?string $rawId, string $prefix): string
     {
-        if ($rawId === null) {
-            return '';
-        }
-
-        return str_replace($prefix, '', $rawId);
+        return ValueHelper::stripPrefix($rawId, $prefix);
     }
 
     /**
@@ -82,36 +81,7 @@ final class TitleHydrator
      */
     public static function buildImageUrls(?object $primaryImage, Image $imageFunctions, int $thumbWidth, int $thumbHeight): array
     {
-        $full = null;
-        $thumb = null;
-
-        if (
-            $primaryImage !== null
-            && isset($primaryImage->url)
-            && is_string($primaryImage->url)
-            && $primaryImage->url !== ''
-        ) {
-            $img = str_replace('.jpg', '', $primaryImage->url);
-            $full = $img . 'QL100_UX1000_.jpg';
-            if (
-                isset($primaryImage->width, $primaryImage->height)
-                && is_int($primaryImage->width)
-                && is_int($primaryImage->height)
-            ) {
-                $parameter = $imageFunctions->resultParameter(
-                    $primaryImage->width,
-                    $primaryImage->height,
-                    $thumbWidth,
-                    $thumbHeight
-                );
-                $thumb = $img . $parameter;
-            }
-        }
-
-        return array(
-            'full' => $full,
-            'thumb' => $thumb,
-        );
+        return $imageFunctions->buildFullAndThumbUrls($primaryImage, $thumbWidth, $thumbHeight);
     }
 
     /**
@@ -164,14 +134,14 @@ final class TitleHydrator
         int $thumbHeight
     ): array {
         $node = $edge->node ?? null;
-        $dateParts = array(
+        $dateParts = [
             'day' => is_object($node) && isset($node->releaseDate->day) && is_int($node->releaseDate->day)
                 ? $node->releaseDate->day : null,
             'month' => is_object($node) && isset($node->releaseDate->month) && is_int($node->releaseDate->month)
                 ? $node->releaseDate->month : null,
             'year' => is_object($node) && isset($node->releaseDate->year) && is_int($node->releaseDate->year)
                 ? $node->releaseDate->year : null,
-        );
+        ];
         $airDate = self::buildHumanDateString($dateParts);
 
         $epNumber = null;
@@ -216,7 +186,7 @@ final class TitleHydrator
         $plotText = is_object($node) && isset($node->plot->plotText->plainText) && is_string($node->plot->plotText->plainText)
             ? $node->plot->plotText->plainText : null;
 
-        return array(
+        return [
             'imdbid' => $epId,
             'title' => $titleText,
             'airdate' => $airDate,
@@ -225,7 +195,7 @@ final class TitleHydrator
             'season' => $seasonYear,
             'episode' => is_int($epNumber) || is_string($epNumber) ? $epNumber : null,
             'imgUrl' => $imgUrl,
-        );
+        ];
     }
 
     /**
@@ -236,7 +206,7 @@ final class TitleHydrator
      */
     public static function extractTextAttributes(mixed $attributes): array
     {
-        $result = array();
+        $result = [];
         if (is_array($attributes)) {
             foreach ($attributes as $attr) {
                 if (is_object($attr) && isset($attr->text) && is_string($attr->text) && $attr->text !== '') {
@@ -245,6 +215,44 @@ final class TitleHydrator
             }
         }
         return $result;
+    }
+
+    /**
+     * Hydrate a cast edge into an immutable CastMember DTO.
+     *
+     * @param stdClass $edge Raw GraphQL edge
+     * @param Image $imageFunctions Image helper
+     * @param int $thumbWidth Configured cast thumbnail width
+     * @param int $thumbHeight Configured cast thumbnail height
+     * @return CastMember
+     */
+    public static function hydrateCastMemberDto(stdClass $edge, Image $imageFunctions, int $thumbWidth, int $thumbHeight): CastMember
+    {
+        return CastMember::fromArray(self::hydrateCastEdge($edge, $imageFunctions, $thumbWidth, $thumbHeight));
+    }
+
+    /**
+     * Hydrate an episode edge into an immutable Episode DTO.
+     *
+     * @param stdClass $edge Raw GraphQL edge
+     * @param int|string $seasonYear Season number or year
+     * @param Image $imageFunctions Image helper
+     * @param bool $thumb Whether to resize to thumbnail dimensions
+     * @param int $thumbWidth Configured episode thumbnail width
+     * @param int $thumbHeight Configured episode thumbnail height
+     * @return Episode
+     */
+    public static function hydrateEpisodeDto(
+        stdClass $edge,
+        int|string $seasonYear,
+        Image $imageFunctions,
+        bool $thumb,
+        int $thumbWidth,
+        int $thumbHeight
+    ): Episode {
+        return Episode::fromArray(
+            self::hydrateEpisodeEdge($edge, $seasonYear, $imageFunctions, $thumb, $thumbWidth, $thumbHeight)
+        );
     }
 
     /**
@@ -259,7 +267,7 @@ final class TitleHydrator
     public static function hydrateCastEdge(stdClass $edge, Image $imageFunctions, int $thumbWidth, int $thumbHeight): array
     {
         $node = $edge->node ?? null;
-        $characters = array();
+        $characters = [];
         if (is_object($node) && isset($node->characters) && is_array($node->characters)) {
             foreach ($node->characters as $char) {
                 if (is_object($char) && isset($char->name) && is_string($char->name) && $char->name !== '') {
@@ -268,7 +276,7 @@ final class TitleHydrator
             }
         }
 
-        $comments = array();
+        $comments = [];
         $nameAlias = null;
         $credited = true;
         if (is_object($node) && isset($node->attributes) && is_array($node->attributes)) {
@@ -293,7 +301,7 @@ final class TitleHydrator
         $rawNameId = is_object($node) ? ($node->name->id ?? null) : null;
         $nameId = is_string($rawNameId) ? self::cleanId($rawNameId, 'nm') : null;
 
-        return array(
+        return [
             'imdb' => $nameId,
             'name' => is_object($node) && isset($node->name->nameText->text) && is_string($node->name->nameText->text)
                 ? $node->name->nameText->text : null,
@@ -302,7 +310,7 @@ final class TitleHydrator
             'character' => $characters,
             'comment' => $comments,
             'thumb' => $images['thumb'],
-        );
+        ];
     }
 
     /**
@@ -315,7 +323,7 @@ final class TitleHydrator
     public static function hydrateCrewEdge(stdClass $edge, Image $imageFunctions): array
     {
         $node = $edge->node ?? null;
-        $jobs = array();
+        $jobs = [];
         if (is_object($node) && isset($node->jobs) && is_array($node->jobs)) {
             foreach ($node->jobs as $job) {
                 if (is_object($job) && isset($job->text) && is_string($job->text) && $job->text !== '') {
@@ -328,13 +336,13 @@ final class TitleHydrator
         if (is_object($node) && isset($node->episodeCredits) && is_object($node->episodeCredits)) {
             $epTotal = $node->episodeCredits->total ?? null;
             $yearRange = $node->episodeCredits->yearRange ?? null;
-            $episodes = array(
+            $episodes = [
                 'total' => is_int($epTotal) ? $epTotal : null,
                 'year' => is_object($yearRange) && isset($yearRange->year) && is_int($yearRange->year)
                     ? $yearRange->year : null,
                 'endYear' => is_object($yearRange) && isset($yearRange->endYear) && is_int($yearRange->endYear)
                     ? $yearRange->endYear : null,
-            );
+            ];
         }
 
         $attributes = self::extractTextAttributes(is_object($node) ? ($node->attributes ?? null) : null);
@@ -347,7 +355,7 @@ final class TitleHydrator
         $rawNameId = is_object($node) ? ($node->name->id ?? null) : null;
         $nameId = is_string($rawNameId) ? self::cleanId($rawNameId, 'nm') : '';
 
-        return array(
+        return [
             'imdb' => $nameId,
             'name' => is_object($node) && isset($node->name->nameText->text) && is_string($node->name->nameText->text)
                 ? $node->name->nameText->text : '',
@@ -356,16 +364,17 @@ final class TitleHydrator
             'episode' => $episodes,
             'titleFullImageUrl' => $images['full'],
             'titleThumbImageUrl' => $images['thumb'],
-        );
+        ];
     }
 
     /**
      * Hydrate genre collection from titleGenres->genres
      *
      * @param array<mixed> $genreArray
+     * @param bool $titleCase Whether to apply ucwords() to sub-genre labels
      * @return list<array{mainGenre: string|null, subGenre: list<string>}>
      */
-    public static function hydrateGenres(array $genreArray): array
+    public static function hydrateGenres(array $genreArray, bool $titleCase = false): array
     {
         $mainGenres = [];
         foreach ($genreArray as $edge) {
@@ -384,17 +393,18 @@ final class TitleHydrator
                         && is_string($subGenre->keyword->text->text)
                         && $subGenre->keyword->text->text !== ''
                     ) {
-                        $subGenres[] = $subGenre->keyword->text->text;
+                        $label = $subGenre->keyword->text->text;
+                        $subGenres[] = $titleCase ? ucwords($label) : $label;
                     }
                 }
             }
             $mainGenre = isset($edge->genre->text) && is_string($edge->genre->text)
                 ? $edge->genre->text
                 : null;
-            $mainGenres[] = array(
+            $mainGenres[] = [
                 'mainGenre' => $mainGenre,
                 'subGenre' => $subGenres,
-            );
+            ];
         }
         return $mainGenres;
     }
@@ -437,10 +447,10 @@ final class TitleHydrator
                         : null;
                     $imdbid = is_string($rawId) ? self::cleanId($rawId, 'nm') : null;
 
-                    $credits[] = array(
+                    $credits[] = [
                         'name' => $name,
                         'imdbid' => $imdbid,
-                    );
+                    ];
                 }
             } elseif ($category === 'Unknown') {
                 continue;
@@ -459,7 +469,7 @@ final class TitleHydrator
     public static function hydrateCompanyCreditEdge(stdClass $edge): array
     {
         $node = $edge->node ?? null;
-        $companyAttribute = array();
+        $companyAttribute = [];
         if (is_object($node) && isset($node->attributes) && is_array($node->attributes)) {
             foreach ($node->attributes as $attr) {
                 if (is_object($attr) && isset($attr->text) && is_string($attr->text)) {
@@ -494,13 +504,13 @@ final class TitleHydrator
             $year = $node->yearsInvolved->year;
         }
 
-        return array(
+        return [
             'name' => $name,
             'id' => $compId,
             'country' => $country,
             'attribute' => $companyAttribute,
             'year' => $year,
-        );
+        ];
     }
 
     /**
@@ -1008,12 +1018,7 @@ final class TitleHydrator
      */
     public static function hydrateNewsEdge(object $edge, Image $imageFunctions): array
     {
-        $thumbUrl = null;
-        if (isset($edge->node->image->url, $edge->node->image->width, $edge->node->image->height) && is_string($edge->node->image->url) && $edge->node->image->url !== '') {
-            $img = str_replace('.jpg', '', $edge->node->image->url);
-            $parameter = $imageFunctions->resultParameter($edge->node->image->width, $edge->node->image->height, 500, 281);
-            $thumbUrl = $img . $parameter;
-        }
+        $thumbUrl = $imageFunctions->buildThumbnailUrl($edge->node->image ?? null, 500, 281);
         $rawNewsId = $edge->node->id ?? null;
         return [
             'id' => is_string($rawNewsId) ? str_replace('ni', '', $rawNewsId) : '',
@@ -1227,14 +1232,9 @@ final class TitleHydrator
      */
     public static function hydrateVideoEdge(stdClass $edge, Image $imageFunctions): array
     {
-        $thumbUrl = null;
         $rawVideoId = $edge->node->id ?? null;
-        $videoId = is_string($rawVideoId) ? str_replace('vi', '', $rawVideoId) : null;
-        if (isset($edge->node->thumbnail->url, $edge->node->thumbnail->width, $edge->node->thumbnail->height) && is_string($edge->node->thumbnail->url) && $edge->node->thumbnail->url !== '') {
-            $img = str_replace('.jpg', '', $edge->node->thumbnail->url);
-            $parameter = $imageFunctions->resultParameter($edge->node->thumbnail->width, $edge->node->thumbnail->height, 500, 281);
-            $thumbUrl = $img . $parameter;
-        }
+        $videoId = ValueHelper::stripPrefixOrNull($rawVideoId, 'vi');
+        $thumbUrl = $imageFunctions->buildThumbnailUrl($edge->node->thumbnail ?? null, 500, 281);
         return [
             'contentType' => $edge->node->contentType->displayName->value,
             'item' => [
@@ -1334,29 +1334,7 @@ final class TitleHydrator
      */
     public static function hydrateGenresTitleCase(array $genreArray): array
     {
-        $genres = [];
-        foreach ($genreArray as $edge) {
-            if (!is_object($edge)) {
-                continue;
-            }
-            $subGenres = [];
-            if (
-                isset($edge->subGenres)
-                && is_array($edge->subGenres)
-                && count($edge->subGenres) > 0
-            ) {
-                foreach ($edge->subGenres as $subGenre) {
-                    if (isset($subGenre->keyword->text->text) && $subGenre->keyword->text->text !== '') {
-                        $subGenres[] = ucwords($subGenre->keyword->text->text);
-                    }
-                }
-            }
-            $genres[] = [
-                'mainGenre' => $edge->genre->text ?? null,
-                'subGenre' => $subGenres,
-            ];
-        }
-        return $genres;
+        return self::hydrateGenres($genreArray, true);
     }
 
     /**

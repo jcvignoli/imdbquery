@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb\Title;
 
+use Imdb\Enum\SortBy;
+use Imdb\Enum\SortOrder;
+
 /**
  * GraphQL queries and fragments used by \Imdb\Title and its traits
  *
@@ -1266,21 +1269,24 @@ EOF;
      * Build AdvancedTitleSearch query for TitleSearchAdvanced
      *
      * @param int $amount Result count limit
-     * @param string $sortBy Sort field
-     * @param string $sortOrder Sort direction
+     * @param SortBy|string $sortBy Sort field
+     * @param SortOrder|string $sortOrder Sort direction
      * @param string $constraints Formatted constraints string
      * @return string
+     * @throws \InvalidArgumentException When $sortBy or $sortOrder is invalid
      */
     public static function buildAdvancedSearchQuery(
         int $amount,
-        string $sortBy,
-        string $sortOrder,
+        SortBy|string $sortBy,
+        SortOrder|string $sortOrder,
         string $constraints
     ): string {
+        $resolvedSortBy = SortBy::fromInput($sortBy)->value;
+        $resolvedSortOrder = SortOrder::fromInput($sortOrder)->value;
         return <<<EOF
 query advancedSearch{
   advancedTitleSearch(
-    first: $amount, sort: {sortBy: $sortBy sortOrder: $sortOrder}
+    first: $amount, sort: {sortBy: $resolvedSortBy sortOrder: $resolvedSortOrder}
     constraints: $constraints
   ) {
     total

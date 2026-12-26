@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb\Company;
 
+use Imdb\Dto\CompanyProfile;
+use Imdb\Support\ValueHelper;
+
 /**
  * Pure static hydration helpers for Company and CompanySearch GraphQL responses.
  *
@@ -29,11 +32,7 @@ final class CompanyHydrator
      */
     public static function stripPrefix(mixed $rawId, string $prefix): ?string
     {
-        if (!is_string($rawId)) {
-            return null;
-        }
-
-        return str_replace($prefix, '', $rawId);
+        return ValueHelper::stripPrefixOrNull($rawId, $prefix);
     }
 
     /**
@@ -155,6 +154,17 @@ final class CompanyHydrator
             'knownFor' => $knownFor,
             'affiliations' => $affiliations
         ];
+    }
+
+    /**
+     * Hydrate a GraphQL company node into an immutable CompanyProfile DTO.
+     *
+     * @param object $company Raw GraphQL company object
+     * @return CompanyProfile
+     */
+    public static function hydrateCompanyInfoDto(object $company): CompanyProfile
+    {
+        return CompanyProfile::fromArray(self::hydrateCompanyInfo($company));
     }
 
     /**

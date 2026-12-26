@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Imdb\Support\ValueHelper;
+
 /**
  * Constraint builder and validator for TitleSearchAdvanced GraphQL queries.
  *
@@ -129,11 +131,7 @@ final class TitleSearchConstraints
      */
     private function validateDate(?string $date): bool
     {
-        if (!is_string($date) || strlen($date) === 0) {
-            return false;
-        }
-        $d = \DateTime::createFromFormat('Y-m-d', $date);
-        return $d !== false && $d->format('Y-m-d') === $date;
+        return ValueHelper::isValidIsoDate($date);
     }
 
     /**

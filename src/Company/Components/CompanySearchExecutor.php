@@ -12,8 +12,7 @@ namespace Imdb\Company\Components;
 
 use Imdb\Company\CompanyHydrator;
 use Imdb\Company\CompanyQueries;
-use Imdb\Config;
-use Imdb\GraphQL;
+use Imdb\Support\AbstractMainSearchExecutor;
 
 /**
  * Executes Company search queries and hydrates matching company entries.
@@ -21,18 +20,8 @@ use Imdb\GraphQL;
  * @see \Imdb\CompanySearch
  * @phpstan-import-type CompanySearchResult from \Imdb\CompanySearch
  */
-final class CompanySearchExecutor
+final class CompanySearchExecutor extends AbstractMainSearchExecutor
 {
-    /**
-     * @param GraphQL $graphql GraphQL client
-     * @param Config $config Library configuration
-     */
-    public function __construct(
-        protected readonly GraphQL $graphql,
-        protected readonly Config $config
-    ) {
-    }
-
     /**
      * Search IMDb for companies matching input search string.
      *
@@ -41,21 +30,16 @@ final class CompanySearchExecutor
      */
     public function searchCompany(string $company): array
     {
-        if (trim($company) === '') {
+        $edges = $this->fetchMainSearchEdges(
+            $company,
+            fn (): string => CompanyQueries::buildCompanySearchQuery($this->config->companySearchAmount, $company),
+            'CompanySearch'
+        );
+
+        if (count($edges) === 0) {
             return [];
         }
 
-        $amount = $this->config->companySearchAmount;
-        $query = CompanyQueries::buildCompanySearchQuery($amount, $company);
-        $data = $this->graphql->query($query, 'CompanySearch');
-        if (
-            !isset($data->mainSearch->edges) ||
-            !is_array($data->mainSearch->edges) ||
-            count($data->mainSearch->edges) === 0
-        ) {
-            return [];
-        }
-
-        return CompanyHydrator::hydrateCompanySearchEdges($data->mainSearch->edges);
+        return CompanyHydrator::hydrateCompanySearchEdges($edges);
     }
 }

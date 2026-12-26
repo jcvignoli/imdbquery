@@ -13,6 +13,7 @@ namespace Imdb\Title\Components;
 use Imdb\Config;
 use Imdb\GraphQL;
 use Imdb\Image;
+use Imdb\Media\PosterMediaTrait;
 use Imdb\MediaDownloader;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
@@ -28,9 +29,7 @@ use Psr\Log\LoggerInterface;
  */
 final class TitleMedia extends AbstractTitleComponent
 {
-    protected ?string $mainPoster = null;
-    protected ?string $mainPosterThumb = null;
-    private ?MediaDownloader $mediaDownloader;
+    use PosterMediaTrait;
 
     /**
      * @param string $imdbID 7-digit IMDb title identifier (without 'tt' prefix)
@@ -53,107 +52,27 @@ final class TitleMedia extends AbstractTitleComponent
     }
 
     /**
-     * Get the main photo image url for thumbnail or full size
-     * @param bool $thumb get the thumbnail (height: 281) or large (max 1000 pixels)
-     * @return string|false photo (string URL if found, FALSE otherwise)
-     * @see IMDB page / (TitlePage)
+     * {@inheritdoc}
      */
-    public function photo(bool $thumb = true): string|bool
+    protected function mediaPrefix(): string
     {
-        if ($this->mainPoster === null || $this->mainPoster === '') {
-            $this->populatePoster();
-        }
-        if (!$thumb && ($this->mainPoster === null || $this->mainPoster === '')) {
-            return false;
-        }
-        if ($thumb) {
-            return ($this->mainPosterThumb === null || $this->mainPosterThumb === '')
-                ? false
-                : $this->mainPosterThumb;
-        }
-        return $this->mainPoster;
-    }
-
-    /**
-     * Save the poster/cover image to disk
-     * @param string $path where to store the file
-     * @param bool $thumb get the thumbnail or the
-     *        bigger variant (max width 1000 pixels - FALSE)
-     * @return boolean success
-     * @see IMDB page / (TitlePage)
-     */
-    public function savephoto(string $path, bool $thumb = true): bool
-    {
-        $photoUrl = $this->photo($thumb);
-        if ($photoUrl === false || $photoUrl === '') {
-            return false;
-        }
-
-        if ($this->mediaDownloader === null) {
-            $this->mediaDownloader = new MediaDownloader($this->config, $this->logger);
-        }
-
-        return $this->mediaDownloader->downloadImage($photoUrl, $path);
-    }
-
-    /**
-     * Get the URL for the movies cover image
-     * @param bool $thumb get the thumbnail (default) or the
-     *        bigger variant (max width 1000 pixels - FALSE)
-     * @return string|bool url (string URL or FALSE if none)
-     * @see IMDB page / (TitlePage)
-     */
-    public function photoLocalurl(bool $thumb = true): string|bool
-    {
-        if ($thumb) {
-            $ext = "";
-        } else {
-            $ext = "_big";
-        }
-        if (!is_dir($this->config->photoroot)) {
-            $this->logger->error("[TitleMedia] Configured image directory [{$this->config->photoroot}] does not exist");
-            return false;
-        }
-        $path = $this->config->photoroot . "tt{$this->imdbID}" . "{$ext}.jpg";
-        if (file_exists($path)) {
-            return $this->config->photodir . "tt{$this->imdbID}" . "{$ext}.jpg";
-        }
-        if (!is_writable($this->config->photoroot)) {
-            $this->logger->error("[TitleMedia] Configured image directory [{$this->config->photoroot}] lacks write permission");
-            return false;
-        }
-        if ($this->savephoto($path, $thumb)) {
-            return $this->config->photodir . "tt{$this->imdbID}" . "{$ext}.jpg";
-        }
-        return false;
+        return 'tt';
     }
 
     /**
      * Setup cover photo (thumbnail and big variant)
      * @see IMDB page / (TitlePage)
      */
-    private function populatePoster(): void
+    protected function populatePoster(): void
     {
         $query = TitleQueries::QUERY_POSTER;
         $data = $this->graphql->query($query, "Poster", ["id" => "tt$this->imdbID"]);
-        if (isset($data->title->primaryImage->url) && is_string($data->title->primaryImage->url) && $data->title->primaryImage->url !== '') {
-            $img = str_replace('.jpg', '', $data->title->primaryImage->url);
-            // full image
-            $this->mainPoster = $img . 'QL100_SX1000_.jpg';
-            // thumb image
-            if (
-                isset($data->title->primaryImage->width, $data->title->primaryImage->height)
-                && $data->title->primaryImage->width !== 0
-                && $data->title->primaryImage->height !== 0
-            ) {
-                $fullImageWidth = $data->title->primaryImage->width;
-                $fullImageHeight = $data->title->primaryImage->height;
-                $newImageWidth = $this->config->photoThumbnailWidth;
-                $newImageHeight = $this->config->photoThumbnailHeight;
-                $parameter = $this->imageFunctions->resultParameter($fullImageWidth, $fullImageHeight, $newImageWidth, $newImageHeight);
-                $this->mainPosterThumb = $img . $parameter;
-            }
-        }
+        $this->populatePosterFromNode(
+            $data->title->primaryImage ?? null,
+            $this->config->photoThumbnailWidth,
+            $this->config->photoThumbnailHeight,
+            'QL100_SX1000_.jpg'
+        );
     }
 
     /**

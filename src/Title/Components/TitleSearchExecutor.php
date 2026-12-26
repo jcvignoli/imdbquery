@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace Imdb\Title\Components;
 
 use Imdb\Config;
+use Imdb\Enum\TitleType;
 use Imdb\GraphQL;
+use Imdb\Support\ValueHelper;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
@@ -44,16 +46,18 @@ final class TitleSearchExecutor
      * Search IMDb for titles matching $searchTerms.
      *
      * @param string $searchTerms Search query string
-     * @param string|null $types Input search types like "MOVIE" or "MOVIE,TV"
+     * @param TitleType|array<int, TitleType|string>|string|null $types Input search types like TitleType::MOVIE, [TitleType::MOVIE, TitleType::TV], "MOVIE", or "MOVIE,TV"
      * @param string $startDate Search from startDate til present date, iso date ("1975-01-01")
      * @param string $endDate Search from endDate and earlier, iso date ("1975-01-01")
      * @return list<array<string, string|null|Title>>
      * @phpstan-return SearchArray
+     * @throws \InvalidArgumentException When any provided title type is invalid
      */
-    public function search(string $searchTerms, ?string $types = null, string $startDate = '', string $endDate = ''): array
+    public function search(string $searchTerms, TitleType|array|string|null $types = null, string $startDate = '', string $endDate = ''): array
     {
+        $normalizedTypes = TitleType::normalizeList($types);
         $amount = $this->config->titleSearchAmount;
-        $results = array();
+        $results = [];
         $inputReleaseDates = $this->checkReleaseDates($startDate, $endDate);
 
         if (trim($searchTerms) === '' || $inputReleaseDates === false) {
@@ -66,7 +70,7 @@ final class TitleSearchExecutor
         $query = TitleQueries::buildMainSearchQuery(
             $amount,
             $searchTerms,
-            $types ?? '',
+            $normalizedTypes,
             $startDateVal,
             $endDateVal
         );
@@ -91,14 +95,14 @@ final class TitleSearchExecutor
                     $this->cache,
                     $this->graphql
                 );
-                $results[] = array(
+                $results[] = [
                     'imdbid' => $hydrated['imdbid'],
                     'title' => $hydrated['title'],
                     'originalTitle' => $hydrated['originalTitle'],
                     'year' => $hydrated['year'],
                     'movietype' => $hydrated['movietype'],
                     'titleSearchObject' => $return
-                );
+                ];
             }
         }
         return $results;
@@ -112,8 +116,7 @@ final class TitleSearchExecutor
      */
     private function validateDate(string $date): bool
     {
-        $d = \DateTime::createFromFormat('Y-m-d', $date);
-        return $d !== false && $d->format('Y-m-d') === $date;
+        return ValueHelper::isValidIsoDate($date);
     }
 
     /**
@@ -126,34 +129,34 @@ final class TitleSearchExecutor
     private function checkReleaseDates(string $startDate, string $endDate): array|false
     {
         if (trim($startDate) === '' && trim($endDate) === '') {
-            return array(
+            return [
                 'startDate' => "null",
                 'endDate' => "null"
-            );
+            ];
         }
         if (trim($startDate) !== '' && trim($endDate) !== '') {
             if ($this->validateDate($startDate) !== false && $this->validateDate($endDate) !== false) {
-                return array(
+                return [
                     'startDate' => '"' . trim($startDate) . '"',
                     'endDate' => '"' . trim($endDate) . '"'
-                );
+                ];
             }
             return false;
         }
         if (trim($startDate) !== '') {
             if ($this->validateDate($startDate) !== false) {
-                return array(
+                return [
                     'startDate' => '"' . trim($startDate) . '"',
                     'endDate' => "null"
-                );
+                ];
             }
             return false;
         }
         if ($this->validateDate($endDate) !== false) {
-            return array(
+            return [
                 'startDate' => "null",
                 'endDate' => '"' . trim($endDate) . '"'
-            );
+            ];
         }
         return false;
     }

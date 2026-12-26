@@ -35,26 +35,7 @@ final class TrailersHydrator
         int $thumbWidth,
         int $thumbHeight
     ): ?string {
-        if (
-            is_object($primaryImage) &&
-            isset($primaryImage->url) &&
-            is_string($primaryImage->url) &&
-            $primaryImage->url !== '' &&
-            isset($primaryImage->width, $primaryImage->height)
-        ) {
-            $fullImageWidth = (int) $primaryImage->width;
-            $fullImageHeight = (int) $primaryImage->height;
-            $img = str_replace('.jpg', '', $primaryImage->url);
-            $parameter = $imageFunctions->resultParameter(
-                $fullImageWidth,
-                $fullImageHeight,
-                $thumbWidth,
-                $thumbHeight
-            );
-            return $img . $parameter;
-        }
-
-        return null;
+        return $imageFunctions->buildThumbnailUrl($primaryImage, $thumbWidth, $thumbHeight);
     }
 
     /**

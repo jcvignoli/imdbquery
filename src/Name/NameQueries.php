@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb\Name;
 
+use Imdb\Enum\SortBy;
+use Imdb\Enum\SortOrder;
+
 /**
  * Central repository of GraphQL query strings and query builders for Name, NameSearch, and NameSearchAdvanced.
  *
@@ -669,21 +672,24 @@ EOF;
      * Build the GraphQL query for NameSearchAdvanced::advancedNameSearch().
      *
      * @param int $amount Maximum number of results
-     * @param string $sortBy Sort field
-     * @param string $sortOrder Sort direction
+     * @param SortBy|string $sortBy Sort field
+     * @param SortOrder|string $sortOrder Sort direction
      * @param string $constraints Serialized GraphQL constraints object
      * @return string GraphQL query
+     * @throws \InvalidArgumentException When $sortBy or $sortOrder is invalid
      */
     public static function buildAdvancedNameSearchQuery(
         int $amount,
-        string $sortBy,
-        string $sortOrder,
+        SortBy|string $sortBy,
+        SortOrder|string $sortOrder,
         string $constraints
     ): string {
+        $resolvedSortBy = SortBy::fromInput($sortBy)->value;
+        $resolvedSortOrder = SortOrder::fromInput($sortOrder)->value;
         return <<<EOF
 query AdvancedNameSearch {
   advancedNameSearch(
-    first: $amount, sort: {sortBy: $sortBy sortOrder: $sortOrder}
+    first: $amount, sort: {sortBy: $resolvedSortBy sortOrder: $resolvedSortOrder}
     constraints: $constraints
   ) {
     total

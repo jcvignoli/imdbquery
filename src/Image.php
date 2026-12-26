@@ -99,6 +99,77 @@ final class Image
     }
 
     /**
+     * Build a resized thumbnail URL from a GraphQL image node (with url, width, height),
+     * or return $default when the image node is missing or invalid.
+     *
+     * @param mixed $imageNode GraphQL image node (e.g. primaryImage, thumbnail, image)
+     * @param int $thumbWidth Desired thumbnail width
+     * @param int $thumbHeight Desired thumbnail height
+     * @param string|null $default Value to return when thumbnail cannot be built
+     * @return string|null
+     */
+    public function buildThumbnailUrl(
+        mixed $imageNode,
+        int $thumbWidth,
+        int $thumbHeight,
+        ?string $default = null
+    ): ?string {
+        if (
+            !is_object($imageNode)
+            || !isset($imageNode->url, $imageNode->width, $imageNode->height)
+            || !is_string($imageNode->url)
+            || $imageNode->url === ''
+        ) {
+            return $default;
+        }
+
+        $fullImageWidth = (int) $imageNode->width;
+        $fullImageHeight = (int) $imageNode->height;
+        if ($fullImageWidth <= 0 || $fullImageHeight <= 0) {
+            return $default;
+        }
+
+        $img = str_replace('.jpg', '', $imageNode->url);
+        $parameter = $this->resultParameter(
+            $fullImageWidth,
+            $fullImageHeight,
+            $thumbWidth,
+            $thumbHeight
+        );
+
+        return $img . $parameter;
+    }
+
+    /**
+     * Build both full (1000px) and thumbnail image URLs from a GraphQL image node.
+     *
+     * @param mixed $imageNode GraphQL image node (url, width, height)
+     * @param int $thumbWidth Desired thumbnail width
+     * @param int $thumbHeight Desired thumbnail height
+     * @return array{full: string|null, thumb: string|null}
+     */
+    public function buildFullAndThumbUrls(
+        mixed $imageNode,
+        int $thumbWidth,
+        int $thumbHeight
+    ): array {
+        $full = null;
+        if (
+            is_object($imageNode)
+            && isset($imageNode->url)
+            && is_string($imageNode->url)
+            && $imageNode->url !== ''
+        ) {
+            $full = str_replace('.jpg', '', $imageNode->url) . 'QL100_UX1000_.jpg';
+        }
+
+        return [
+            'full' => $full,
+            'thumb' => $this->buildThumbnailUrl($imageNode, $thumbWidth, $thumbHeight),
+        ];
+    }
+
+    /**
      * Calculate new width for mainphoto thumbnail images
      * @param int $fullImageWidth the width in pixels of the large original image
      * @param int $fullImageHeight the height in pixels of the large original image

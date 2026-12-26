@@ -12,6 +12,7 @@ namespace Imdb\Company\Components;
 
 use Imdb\Company\CompanyHydrator;
 use Imdb\Company\CompanyQueries;
+use Imdb\Dto\CompanyProfile as CompanyProfileDto;
 use Imdb\GraphQL;
 
 /**
@@ -44,5 +45,22 @@ final class CompanyProfile
         }
 
         return CompanyHydrator::hydrateCompanyInfo($data->company);
+    }
+
+    /**
+     * Get all info about a specific company as an immutable CompanyProfile DTO.
+     *
+     * @param string $companyId IMDb company ID (e.g. 'co0002663')
+     * @return CompanyProfileDto|null
+     */
+    public function companyInfoDto(string $companyId): ?CompanyProfileDto
+    {
+        $query = CompanyQueries::buildCompanyInfoQuery($companyId);
+        $data = $this->graphql->query($query, 'Company');
+        if (!isset($data->company) || !is_object($data->company)) {
+            return null;
+        }
+
+        return CompanyHydrator::hydrateCompanyInfoDto($data->company);
     }
 }

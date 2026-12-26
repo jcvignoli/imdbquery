@@ -79,6 +79,7 @@ final class User extends MdbBase
      * Set and validate the IMDb user ID (accepts numeric IDs or 'ur' prefixed IDs).
      *
      * @param string $id IMDb user ID
+     * @throws \InvalidArgumentException When the IMDb User ID format is invalid
      */
     #[\Override]
     protected function setid(string $id): void
@@ -87,6 +88,7 @@ final class User extends MdbBase
             $this->imdbID = $matches[1];
         } else {
             $this->logger->error("[User] Invalid IMDb User ID [{$id}]");
+            throw new \InvalidArgumentException("Invalid IMDb User ID: '{$id}'.");
         }
     }
 

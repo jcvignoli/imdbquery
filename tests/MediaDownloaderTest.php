@@ -288,8 +288,17 @@ PHP;
         $logger = $this->createMemoryLogger();
         $cache = $this->createStub(CacheInterface::class);
 
-        new \Imdb\Title('invalid-id', $config, $logger, $cache);
-        new User('invalid-user', $config, $logger, $cache);
+        try {
+            new \Imdb\Title('invalid-id', $config, $logger, $cache);
+            $this->fail('Expected InvalidArgumentException for invalid Title ID.');
+        } catch (\InvalidArgumentException) {
+        }
+
+        try {
+            new User('invalid-user', $config, $logger, $cache);
+            $this->fail('Expected InvalidArgumentException for invalid User ID.');
+        } catch (\InvalidArgumentException) {
+        }
 
         $this->assertCount(2, $logger->records);
         foreach ($logger->records as $record) {

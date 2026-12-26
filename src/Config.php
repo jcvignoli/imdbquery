@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb;
 
+use Imdb\Enum\SortBy;
+use Imdb\Enum\SortOrder;
+
 /**
  * Configuration class
  */
@@ -195,7 +198,7 @@ final class Config
      *      https://help.imdb.com/article/contribution/titles/title-formatting/G56U5ERK7YY47CQB
      *      ASC: Earlier (older) titles will be first.
      */
-    public string $sortBy = "POPULARITY";
+    public SortBy|string $sortBy = "POPULARITY";
 
     /**
      * Sort order options
@@ -207,7 +210,7 @@ final class Config
      * DESC
      *      Descending order e.g. 3,2,1
      */
-    public string $sortOrder = "ASC";
+    public SortOrder|string $sortOrder = "ASC";
 
 
     #========================================================[ NameSearchAdvanced options ]===
@@ -238,7 +241,7 @@ final class Config
      *      ASC: Lower popularity score means that the name is more popular, so the most popular names will be first.
      *
      */
-    public string $nameSortBy = "POPULARITY";
+    public SortBy|string $nameSortBy = "POPULARITY";
 
     /**
      * Sort order options
@@ -250,7 +253,7 @@ final class Config
      * DESC
      *      Descending order e.g. 3,2,1
      */
-    public string $nameSortOrder = "ASC";
+    public SortOrder|string $nameSortOrder = "ASC";
 
 
     #========================================================[ Calendar class options ]===
@@ -274,7 +277,7 @@ final class Config
      *      ASC: Lower popularity score means that the name is more popular, so the most popular names will be first.
      *
      */
-    public string $streamSortBy = "LIST_ORDER";
+    public SortBy|string $streamSortBy = "LIST_ORDER";
 
     /**
      * Sort order options (Default: ASC
@@ -286,7 +289,7 @@ final class Config
      * DESC
      *      Descending order e.g. 3,2,1
      */
-    public string $streamSortOrder = "ASC";
+    public SortOrder|string $streamSortOrder = "ASC";
 
     #========================================================[ Thumbnail options ]===
 

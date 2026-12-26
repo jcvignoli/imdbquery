@@ -12,7 +12,10 @@ namespace Imdb;
 
 use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
+use Imdb\Dto\CastMember;
+use Imdb\Dto\Episode;
 use Imdb\Image;
+use Imdb\Title\Components\AbstractTitleComponent;
 use Imdb\Title\Components\TitleBoxOffice;
 use Imdb\Title\Components\TitleCommunity;
 use Imdb\Title\Components\TitleCredits;
@@ -76,9 +79,9 @@ final class Title extends MdbBase
     protected float $mainRating = 0.0;
     protected int $mainRatingVotes = 0;
     /** @phpstan-var PlotDef */
-    protected array $plot = array();
+    protected array $plot = [];
     /** @phpstan-var TaglineDef */
-    protected array $taglines = array();
+    protected array $taglines = [];
     private ?TitleCredits $creditsComponent = null;
     private ?TitleMedia $mediaComponent = null;
     private ?TitleEpisodes $episodesComponent = null;
@@ -280,11 +283,11 @@ final class Title extends MdbBase
             ) {
                 foreach ($data->title->plots->edges as $edge) {
                     if (isset($edge->node->plotText->plainText) && $edge->node->plotText->plainText !== '') {
-                        $this->plot[] = array(
+                        $this->plot[] = [
                             'plot' => $edge->node->plotText->plainText,
                             'author' => isset($edge->node->author) ?
                                             $edge->node->author : null
-                        );
+                        ];
                     }
                 }
             }
@@ -366,23 +369,31 @@ final class Title extends MdbBase
     }
 
     /**
+     * Instantiate a Title domain component with shared collaborators.
+     *
+     * @template T of AbstractTitleComponent
+     * @param class-string<T> $componentClass Component class name
+     * @return T
+     */
+    private function createComponent(string $componentClass): AbstractTitleComponent
+    {
+        return new $componentClass(
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions
+        );
+    }
+
+    /**
      * Get the lazy-loaded cast and crew credits component.
      *
      * @return TitleCredits
      */
     public function credits(): TitleCredits
     {
-        if ($this->creditsComponent === null) {
-            $this->creditsComponent = new TitleCredits(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->creditsComponent;
+        return $this->creditsComponent ??= $this->createComponent(TitleCredits::class);
     }
 
     /**
@@ -392,17 +403,7 @@ final class Title extends MdbBase
      */
     public function media(): TitleMedia
     {
-        if ($this->mediaComponent === null) {
-            $this->mediaComponent = new TitleMedia(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->mediaComponent;
+        return $this->mediaComponent ??= $this->createComponent(TitleMedia::class);
     }
 
     /**
@@ -412,18 +413,14 @@ final class Title extends MdbBase
      */
     public function episodes(): TitleEpisodes
     {
-        if ($this->episodesComponent === null) {
-            $this->episodesComponent = new TitleEpisodes(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions,
-                fn (): string => $this->movietype()
-            );
-        }
-
-        return $this->episodesComponent;
+        return $this->episodesComponent ??= new TitleEpisodes(
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions,
+            fn (): string => $this->movietype()
+        );
     }
 
     /**
@@ -433,17 +430,7 @@ final class Title extends MdbBase
      */
     public function boxOffice(): TitleBoxOffice
     {
-        if ($this->boxOfficeComponent === null) {
-            $this->boxOfficeComponent = new TitleBoxOffice(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->boxOfficeComponent;
+        return $this->boxOfficeComponent ??= $this->createComponent(TitleBoxOffice::class);
     }
 
     /**
@@ -453,17 +440,7 @@ final class Title extends MdbBase
      */
     public function extras(): TitleTrivia
     {
-        if ($this->extrasComponent === null) {
-            $this->extrasComponent = new TitleTrivia(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->extrasComponent;
+        return $this->extrasComponent ??= $this->createComponent(TitleTrivia::class);
     }
 
     /**
@@ -473,17 +450,7 @@ final class Title extends MdbBase
      */
     public function community(): TitleCommunity
     {
-        if ($this->communityComponent === null) {
-            $this->communityComponent = new TitleCommunity(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions
-            );
-        }
-
-        return $this->communityComponent;
+        return $this->communityComponent ??= $this->createComponent(TitleCommunity::class);
     }
 
     /**
@@ -493,18 +460,14 @@ final class Title extends MdbBase
      */
     public function technical(): TitleTechnical
     {
-        if ($this->technicalComponent === null) {
-            $this->technicalComponent = new TitleTechnical(
-                $this->imdbID,
-                $this->graphql,
-                $this->config,
-                $this->logger,
-                $this->imageFunctions,
-                fn (): ?string => $this->originalTitle()
-            );
-        }
-
-        return $this->technicalComponent;
+        return $this->technicalComponent ??= new TitleTechnical(
+            $this->imdbID,
+            $this->graphql,
+            $this->config,
+            $this->logger,
+            $this->imageFunctions,
+            fn (): ?string => $this->originalTitle()
+        );
     }
 
     /**
@@ -711,6 +674,17 @@ final class Title extends MdbBase
     }
 
     /**
+     * Get the actors/actresses as immutable CastMember DTOs.
+     *
+     * @return list<CastMember>
+     * @see IMDB page /fullcredits
+     */
+    public function castDto(): array
+    {
+        return $this->credits()->castDto();
+    }
+
+    /**
      * Get the director(s) of the movie
      * @return array<mixed>
      * @phpstan-return CreditsArrayDef
@@ -820,6 +794,19 @@ final class Title extends MdbBase
     public function episode(bool $thumb = true, int $yearbased = 0): array
     {
         return $this->episodes()->episode($thumb, $yearbased);
+    }
+
+    /**
+     * Get the series episodes as immutable Episode DTOs grouped by season/year.
+     *
+     * @param bool $thumb true for thumbnail image, false for full image
+     * @param int $yearbased 0 for season-based, 1 for year-based
+     * @return array<int|string, list<Episode>>
+     * @see IMDB page /episodes
+     */
+    public function episodeDto(bool $thumb = true, int $yearbased = 0): array
+    {
+        return $this->episodes()->episodeDto($thumb, $yearbased);
     }
 
     /**

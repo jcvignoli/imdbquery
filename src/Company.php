@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Imdb;
 
 use Imdb\Company\Components\CompanyProfile;
+use Imdb\Dto\CompanyProfile as CompanyProfileDto;
 
 /**
  * Obtains information about Company
@@ -74,5 +75,16 @@ final class Company extends MdbBase
     public function companyInfo(string $companyId): array
     {
         return $this->profile()->companyInfo($companyId);
+    }
+
+    /**
+     * Get all info about a specific company as an immutable CompanyProfile DTO.
+     *
+     * @param string $companyId IMDb company ID (e.g. 'co0002663')
+     * @return CompanyProfileDto|null
+     */
+    public function companyInfoDto(string $companyId): ?CompanyProfileDto
+    {
+        return $this->profile()->companyInfoDto($companyId);
     }
 }

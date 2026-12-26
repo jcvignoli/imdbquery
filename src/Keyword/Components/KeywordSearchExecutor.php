@@ -10,10 +10,9 @@ declare(strict_types=1);
 
 namespace Imdb\Keyword\Components;
 
-use Imdb\Config;
-use Imdb\GraphQL;
 use Imdb\Keyword\KeywordHydrator;
 use Imdb\Keyword\KeywordQueries;
+use Imdb\Support\AbstractMainSearchExecutor;
 
 /**
  * Executes Keyword search queries and hydrates matching keyword entries.
@@ -21,18 +20,8 @@ use Imdb\Keyword\KeywordQueries;
  * @see \Imdb\KeywordSearch
  * @phpstan-import-type KeywordSearchResult from \Imdb\KeywordSearch
  */
-final class KeywordSearchExecutor
+final class KeywordSearchExecutor extends AbstractMainSearchExecutor
 {
-    /**
-     * @param GraphQL $graphql GraphQL client
-     * @param Config $config Library configuration
-     */
-    public function __construct(
-        protected readonly GraphQL $graphql,
-        protected readonly Config $config
-    ) {
-    }
-
     /**
      * Search IMDb for keywords matching $keywords.
      *
@@ -41,21 +30,16 @@ final class KeywordSearchExecutor
      */
     public function searchKeyword(string $keywords): array
     {
-        if (trim($keywords) === '') {
+        $edges = $this->fetchMainSearchEdges(
+            $keywords,
+            fn (): string => KeywordQueries::buildKeywordSearchQuery($this->config->keywordSearchAmount, $keywords),
+            'SearchKeyword'
+        );
+
+        if (count($edges) === 0) {
             return [];
         }
 
-        $amount = $this->config->keywordSearchAmount;
-        $query = KeywordQueries::buildKeywordSearchQuery($amount, $keywords);
-        $data = $this->graphql->query($query, 'SearchKeyword');
-        if (
-            !isset($data->mainSearch->edges) ||
-            !is_array($data->mainSearch->edges) ||
-            count($data->mainSearch->edges) === 0
-        ) {
-            return [];
-        }
-
-        return KeywordHydrator::hydrateKeywordSearchEdges($data->mainSearch->edges);
+        return KeywordHydrator::hydrateKeywordSearchEdges($edges);
     }
 }

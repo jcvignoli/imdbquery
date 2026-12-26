@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Imdb\Title\Components;
 
+use Imdb\Dto\CastMember;
 use Imdb\Title;
 use Imdb\Title\TitleHydrator;
 use Imdb\Title\TitleQueries;
@@ -62,6 +63,29 @@ final class TitleCredits extends AbstractTitleComponent
                 $this->config->castThumbnailHeight
             );
         }
+        return $creditsCast;
+    }
+
+    /**
+     * Get the actors/actresses as immutable CastMember DTOs.
+     *
+     * @return list<CastMember>
+     */
+    public function castDto(): array
+    {
+        $creditsCast = [];
+        $filter = ', filter:{categories:["cast"]}';
+        $query = TitleQueries::FRAGMENT_CAST;
+        $data = $this->graphQlGetAll("CreditQuery", "credits", $query, $filter);
+        foreach ($data as $edge) {
+            $creditsCast[] = TitleHydrator::hydrateCastMemberDto(
+                $edge,
+                $this->imageFunctions,
+                $this->config->castThumbnailWidth,
+                $this->config->castThumbnailHeight
+            );
+        }
+
         return $creditsCast;
     }
 
@@ -173,7 +197,7 @@ final class TitleCredits extends AbstractTitleComponent
     private function creditHelper(string $crewCategory): array
     {
         $filter = ', filter: { categories: ["' . $crewCategory . '"] }';
-        $output = array();
+        $output = [];
         $query = TitleQueries::FRAGMENT_CREDIT_CREW;
         $data = $this->graphQlGetAll("CreditCrew", "credits", $query, $filter);
         foreach ($data as $edge) {
